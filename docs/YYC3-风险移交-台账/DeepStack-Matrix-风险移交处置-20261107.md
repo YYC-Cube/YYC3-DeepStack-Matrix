@@ -52,7 +52,7 @@
 1. ~~gates 名单改 glob/显式追加(#2)~~ **✅ 已收口**(v1.1.0,G7 元门禁防复发);
 2. ~~README 品牌加注(#7)~~ **✅ 已收口**(v1.1.0);
 3. **分支保护** ~~建议 Owner 仓库设置开启~~ **✅ 已开启**(v1.1.1,gh api 配置):main 必过 `gates`/`sast`/`lighthouse` 三检查(strict=false 不强制与 HEAD 同步),禁 force-push/删除;`enforce_admins=false` 保留 Owner 直推通道——**dependabot 等任何 PR 合并被三检查阻断,#6 回摆类结构性消灭**;
-4. 版本收敛目标线(#3)~~待 Owner~~ → ~~已裁定双线登记,M1(2026-11-20)复盘收敛~~ → **✅ M1 复盘已收口**(v1.2.0,2026-11-29 补做,详见 §五):锁文件实测**单线收敛达成**;跨域依赖逐个裁决(#5)——仍待 Owner;
+4. 版本收敛目标线(#3)~~待 Owner~~ → ~~已裁定双线登记,M1(2026-11-20)复盘收敛~~ → **✅ M1 复盘已收口**(v1.2.0,2026-11-29 补做,详见 §五):锁文件实测**单线收敛达成**;~~跨域依赖逐个裁决(#5)~~ → **证据档案已备(§六),逐边裁决归 Owner**;
 5. 包级测试分层门禁(#4)——随 P1 批次;
 6. ~~**部署提醒**:生产实例重启用 `bash scripts/deploy-prod.sh`(迁移已编排,勿手动裸重启)~~ **✅ 已执行**(v1.2.1,2026-11-29,Owner 授权):探针通过 → migrate deploy 确认 0 pending(库侧 2026-11-26 已达最新) → 优雅重启,新实例 :3002 应答正常(env prod,登录链路实测 40001 信封),登录防爆破/预置口令 24h 时限闸即日上线;日志 `services/leisure-api/prod-20261129.log`;另登记:本机脚本不识别 `--help` 参数会直接开跑,探测用法勿传参执行;主库 100.65.172.88:5433,生产进程为 wrapper(PID 4875)+Nest(PID 4879) 两级;#1 部署红线就此闭环;**库领先代码窗口期结束**(新代码+新 schema 两态一致)。
 
@@ -75,6 +75,22 @@
 
 **复盘结论:#3 收口**——双线登记退休,改登记「单线 react 19.3.0(mp-artist 随 Taro 18.3.1)+ TS 单线 5.9.3」;后续新应用一律按单线引入,G7 元门禁可增补「react 双线复活断言」作防复发闸(随 P1 批次)。
 
+## 六、#5 跨域依赖证据档案(2026-11-29 实测;建议案——逐边裁决归 Owner)
+
+> 实测口径:packages/*/src 全量 `from "@yyc3*"` 导入扫描(2026-11-29,main@54e12f8 修复后)。移交清单 #5 登记 3 条边,实测全貌 **6 条跨域边 + 2 处域内自引**。
+
+| 边 | 证据 | 定性 | 建议 |
+| ---- | ---- | ---- | ---- |
+| ops→ide(code-editor) | 4 处:`SQLEditor`/`CodeEditor`/`getLanguageLabel`(DatabaseManager/LocalFileManager/HostFileManager/DatabaseConnectionPanel) | **合法复用**:编辑器是重资产,自建成本高;方向正确(功能包消费基础设施包) | **保留**;dependency-cruiser 规则白名单化 |
+| monitor→ai-family | 1 处:`use-aifamily-nav`(1 hook) | **分层倒置**:平台监控层消费业务家族域的导航 hook | **下沉**:use-aifamily-nav 迁入 core/hooks 或复制入 monitor;随 P1 批次 |
+| monitor→ops | 2 处:`operation-chain` 组件 | 跨域但**有真实消费**(AI 建议面板引用运营链展示) | **保留**或抽公共展示组件;随 P1 |
+| shell→admin | 1 处:`PWAInstallPrompt`(Layout.tsx:19) | **方向可疑**:壳层依赖被壳对象(管理域组件) | **下沉**:PWAInstallPrompt 迁 ui 包或 shell 内联;随 P1 |
+| shell→ide | 1 处:`use-terminal` hook(IntegratedTerminal.tsx) | **合法复用**:终端 hook 是 ide 包核心导出 | **保留**;白名单化 |
+| ai-family→business | 5 处:hotel-engines(AIFamilyHotelManager/HOTEL_ROLES/ai-learning-engine/hotel-knowledge-base/hotel-voice-service) | **方向可疑**:家族域消费业务域酒店引擎——业务域含家族专用引擎,归属可疑 | **裁决点**:hotel-engines 是「家族的酒店玩法」还是「business 的能力」?若前者,迁 ai-family;若后者,登记合法 |
+| (域内自引) ops→ops / monitor→monitor | 各 4-13 处子路径自引 | 域内合法 | 无需处置 |
+
+**结构性注记**:①包名双前缀(@yyc3 九包 / @yyc3-deepstack 四包)并存——**统一命名归 Owner 拍板**(此前 ide 改名事故的根因之一即改名不彻底);②dependency-cruiser 边界规则(#5 原始建议)随 P1 批次,规则集可直接以本表为蓝本。
+
 ## 变更记录
 
 | 版本 | 日期 | 说明 | 作者 |
@@ -84,3 +100,4 @@
 | v1.1.1 | 2026-11-07 | **分支保护开启**(Owner 指令「gh 或 ssh 设置」,gh api 落地):main 必过 gates/sast/lighthouse 三检查(strict=false),禁 force-push/删除,enforce_admins=false 保留 Owner 直推;#6 回摆类结构性消灭,待办队列刷新(#2/#7/#6 收口,#3 已裁定,#4/#5 余项) | DeepStack-Matrix 维护会话 |
 | v1.2.0 | 2026-11-29 | **M1 复盘补做收口(#3)**:锁文件实测全仓仅 react 18.3.1+19.3.0 两版本(19.2.x 已不存在)、TS 单线 5.9.3——双线登记事实收敛为单线 19.3.0;4 个滞后 specifier 统一 `^19.3.0`(解析零漂移,203 用例全绿);#3 收口,待办队列刷新;连带登记 #4 测试门禁进展与 #5 仍待 Owner | DeepStack-Matrix 维护会话 |
 | v1.2.1 | 2026-11-29 | **生产部署执行(#1 红线闭环,Owner 授权)**:deploy-prod.sh 全链路——探针通过 → migrate deploy 0 pending(库侧 11-26 已最新) → 优雅重启,新实例 :3002 应答正常,登录防爆破/预置口令 24h 时限闸上线;登记脚本无 `--help` 传参即开跑的坑;库领先代码窗口期结束 | DeepStack-Matrix 维护会话 |
+| v1.2.2 | 2026-11-29 | **main CI 结构性变红修复**(54e12f8)+**#5 跨域依赖证据档案成文(§六)**:①事故根因三层叠加——#15/#29 ide 改名只动包名不动 src 导入(272 处旧名靠陈旧 lockfile 苟活)+#28 引入 tsup 后 exports 指向 dist 而 CI/gates 无包构建步骤+其测试文件未过 tsc 被合入;②修复=272 处导入迁移(99 文件)+G0 包产物构建前置(verify-gates.sh+ci.yml gates/lighthouse 双 job)+core/store/ui 排除 __tests__ 出包 tsc(恢复 #28 前 G1 语义,测试仍 vitest 全量);本地 G0-G7 全绿后推;③#5 实测边全貌 6 条(移交时 3 条),每条附证据/定性/建议,逐边裁决归 Owner;④附记:#28 合并时其自身 CI 已 fail(gates/lighthouse),分支保护未拦——保护规则待 Owner 核验 | DeepStack-Matrix 维护会话 |

@@ -19,7 +19,7 @@ vi.mock("react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 
-vi.mock("@yyc3/ide/hooks/use-terminal", () => ({
+vi.mock("@yyc3-deepstack/ide/hooks/use-terminal", () => ({
   useTerminal: () => ({
     history: [],
     inputValue: "",

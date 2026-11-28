@@ -96,7 +96,7 @@ const CLITerminal = lazy(() =>
   import("./components/CLITerminal").then((m) => ({ default: m.CLITerminal })),
 );
 const IDEPanel = lazy(() =>
-  import("@yyc3/ide").then((m) => ({ default: m.IDEPanel })),
+  import("@yyc3-deepstack/ide").then((m) => ({ default: m.IDEPanel })),
 );
 const OperationAudit = lazy(() =>
   import("@yyc3/admin/operation-audit").then((m) => ({ default: m.OperationAudit })),
@@ -126,7 +126,7 @@ const DatabaseManager = lazy(() =>
   import("@yyc3/ops/database-manager").then((m) => ({ default: m.DatabaseManager })),
 );
 const RefactoringReport = lazy(() =>
-  import("@yyc3/ide/refactoring-report").then((m) => ({ default: m.RefactoringReport })),
+  import("@yyc3-deepstack/ide/refactoring-report").then((m) => ({ default: m.RefactoringReport })),
 );
 const DataEditorPanel = lazy(() =>
   import("@yyc3/admin/data-editor-panel").then((m) => ({ default: m.DataEditorPanel })),
@@ -147,7 +147,7 @@ const StorageManager = lazy(() =>
   import("@yyc3/admin/storage-manager").then((m) => ({ default: m.StorageManager })),
 );
 const ArchitectureAudit = lazy(() =>
-  import("@yyc3/ide/architecture-audit").then((m) => ({ default: m.ArchitectureAudit })),
+  import("@yyc3-deepstack/ide/architecture-audit").then((m) => ({ default: m.ArchitectureAudit })),
 );
 const AIFamilyPage = lazy(() =>
   import("@yyc3/ai-family/ai-family-page").then((m) => ({ default: m.AIFamilyPage })),

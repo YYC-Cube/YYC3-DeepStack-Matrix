@@ -63,7 +63,7 @@ vi.mock("@yyc3/ops/hooks/use-host-file-system", () => ({
   })),
 }));
 
-vi.mock("@yyc3/ide/code-editor", () => ({
+vi.mock("@yyc3-deepstack/ide/code-editor", () => ({
   CodeEditor: ({ value, onChange }: any) => (
     <textarea value={value} onChange={(e) => onChange(e.target.value)} />
   ),

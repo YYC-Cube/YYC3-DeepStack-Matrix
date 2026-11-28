@@ -12,8 +12,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
-import { IDEStatusBar } from "@yyc3/ide/ide-status-bar";
-import type { OpenTab } from "@yyc3/ide/ide-types";
+import { IDEStatusBar } from "@yyc3-deepstack/ide/ide-status-bar";
+import type { OpenTab } from "@yyc3-deepstack/ide/ide-types";
 
 vi.mock("@yyc3-deepstack/core/i18n", () => ({
   useI18n: () => ({
@@ -31,7 +31,7 @@ vi.mock("@yyc3-deepstack/core/i18n", () => ({
   }),
 }));
 
-vi.mock("@yyc3/ide/code-editor", () => ({
+vi.mock("@yyc3-deepstack/ide/code-editor", () => ({
   getLanguageLabel: (filename: string) => {
     const ext = filename.split(".").pop()?.toLowerCase();
     if (ext === "ts" || ext === "tsx") {return "TypeScript";}

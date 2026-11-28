@@ -144,14 +144,14 @@
  *    vi.mock("react-router", () => ({ useNavigate, useLocation }));
  *
  * 5. Hooks — OfflineIndicator/PWAInstallPrompt:
- *    vi.mock("@yyc3/store/useOfflineMode", () => ({ useOfflineMode: ... }));
+ *    vi.mock("@yyc3-deepstack/store/useOfflineMode", () => ({ useOfflineMode: ... }));
  *    vi.mock("../hooks/useInstallPrompt", () => ({ useInstallPrompt: ... }));
  *
  * 6. Recharts — NodeDetailModal.test.tsx:
  *    vi.mock("recharts", () => ({ LineChart: div, ... }));
  *
  * 7. Supabase — Login.test.tsx:
- *    vi.mock("@yyc3/core/supabaseClient", () => ({ supabase: { auth: ... } }));
+ *    vi.mock("@yyc3-deepstack/core/supabaseClient", () => ({ supabase: { auth: ... } }));
  *
  * ============================================================
  *  六、GitHub Actions CI

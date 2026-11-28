@@ -31,7 +31,7 @@ vi.mock("@yyc3-deepstack/ui", () => ({
 
 const defaultMockHistory: Array<{ id: string; input: string; output: string; status: "success" | "error" | "info" }> = [];
 
-vi.mock("@yyc3/ide/hooks/use-terminal", () => ({
+vi.mock("@yyc3-deepstack/ide/hooks/use-terminal", () => ({
   useTerminal: () => ({
     history: defaultMockHistory,
     inputValue: "",

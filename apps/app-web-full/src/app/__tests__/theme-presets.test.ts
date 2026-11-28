@@ -21,7 +21,7 @@ import {
   type ThemeTypography,
   type ThemeShadow,
   type BrandingConfig,
-} from "@yyc3/ide/theme/theme-presets";
+} from "@yyc3-deepstack/ide/theme/theme-presets";
 
 describe("theme-presets", () => {
   describe("DEFAULT_COLORS", () => {

@@ -34,7 +34,7 @@ vi.mock("sonner", () => ({
   },
 }));
 
-vi.mock("@yyc3/ide/code-editor", () => ({
+vi.mock("@yyc3-deepstack/ide/code-editor", () => ({
   SQLEditor: ({ value, onChange, onExecute }: any) => (
     <div>
       <textarea

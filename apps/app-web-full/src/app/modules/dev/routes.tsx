@@ -51,13 +51,13 @@ const CLITerminal = lazy(() =>
   import("./CLITerminal").then((m) => ({ default: m.CLITerminal })),
 );
 const IDEPanel = lazy(() =>
-  import("@yyc3/ide").then((m) => ({ default: m.IDEPanel })),
+  import("@yyc3-deepstack/ide").then((m) => ({ default: m.IDEPanel })),
 );
 const RefactoringReport = lazy(() =>
-  import("@yyc3/ide/refactoring-report").then((m) => ({ default: m.RefactoringReport })),
+  import("@yyc3-deepstack/ide/refactoring-report").then((m) => ({ default: m.RefactoringReport })),
 );
 const ArchitectureAudit = lazy(() =>
-  import("@yyc3/ide/architecture-audit").then((m) => ({ default: m.ArchitectureAudit })),
+  import("@yyc3-deepstack/ide/architecture-audit").then((m) => ({ default: m.ArchitectureAudit })),
 );
 
 export const devRoutes = [

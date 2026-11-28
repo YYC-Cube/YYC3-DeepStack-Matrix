@@ -81,7 +81,7 @@ vi.mock("@yyc3/ops/report-generator", () => ({
   ReportGenerator: () => <div data-testid="report-generator">ReportGenerator</div>,
 }));
 
-vi.mock("@yyc3/ide/code-editor", () => ({
+vi.mock("@yyc3-deepstack/ide/code-editor", () => ({
   CodeEditor: () => <div data-testid="code-editor">CodeEditor</div>,
   getLanguageLabel: vi.fn(() => "Text"),
 }));

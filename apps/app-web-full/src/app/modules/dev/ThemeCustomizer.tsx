@@ -29,8 +29,8 @@ import { ViewContext } from "../../lib/view-context";
 import { useUIPrefsSlice } from "@yyc3-deepstack/store/ui-prefs-slice";
 import { GlassCard } from "@yyc3-deepstack/ui";
 import { YYC3Logo } from "@yyc3-deepstack/ui";
-import { ColorSwatch } from "@yyc3/ide/theme/color-swatch";
-import { formatOklch, hexToOklch, oklchToHex } from "@yyc3/ide/theme/color-utils";
+import { ColorSwatch } from "@yyc3-deepstack/ide/theme/color-swatch";
+import { formatOklch, hexToOklch, oklchToHex } from "@yyc3-deepstack/ide/theme/color-utils";
 import {
   DEFAULT_BRANDING,
   DEFAULT_COLORS,
@@ -42,7 +42,7 @@ import {
   type ThemePreset,
   type ThemeShadow,
   type ThemeTypography,
-} from "@yyc3/ide/theme/theme-presets";
+} from "@yyc3-deepstack/ide/theme/theme-presets";
 
 // ── Section Accordion ───────────────────────────────
 function Section({ title, icon: Icon, children, defaultOpen = false }: {

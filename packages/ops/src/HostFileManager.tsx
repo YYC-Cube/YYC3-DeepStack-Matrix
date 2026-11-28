@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { GlassCard } from "@yyc3-deepstack/ui";
 import { useHostFileSystem, getFileTypeInfo } from "@yyc3/ops/hooks/use-host-file-system";
-import { CodeEditor, getLanguageLabel } from "@yyc3/ide/code-editor";
+import { CodeEditor, getLanguageLabel } from "@yyc3-deepstack/ide/code-editor";
 import { ViewContext } from "@yyc3-deepstack/core/view-context";
 import type { HostFileEntry } from "@yyc3-deepstack/core/types";
 

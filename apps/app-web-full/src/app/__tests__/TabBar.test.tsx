@@ -12,13 +12,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { TabBar } from "@yyc3/ide/tab-bar";
-import type { Panel, Tab } from "@yyc3/ide/ide-layout-types";
+import { TabBar } from "@yyc3-deepstack/ide/tab-bar";
+import type { Panel, Tab } from "@yyc3-deepstack/ide/ide-layout-types";
 
 const mockSwitchTab = vi.fn();
 const mockRemoveTab = vi.fn();
 
-vi.mock("@yyc3/ide/layout-context", () => ({
+vi.mock("@yyc3-deepstack/ide/layout-context", () => ({
   useLayoutContext: () => ({
     switchTab: mockSwitchTab,
     removeTab: mockRemoveTab,

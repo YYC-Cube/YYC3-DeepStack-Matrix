@@ -43,7 +43,7 @@ vi.mock("@yyc3/shell/layout", () => ({
 let currentTab = "monitor";
 const { useState } = React;
 
-vi.mock("@yyc3/ide/ide-layout", () => ({
+vi.mock("@yyc3-deepstack/ide/ide-layout", () => ({
   IDELayout: () => {
     const [activeTab, setActiveTab] = useState("monitor");
 
@@ -137,7 +137,7 @@ vi.mock("@yyc3-deepstack/core/i18n", () => ({
   useI18n: () => ({ t: mockT }),
 }));
 
-import { IDEPanel } from "@yyc3/ide";
+import { IDEPanel } from "@yyc3-deepstack/ide";
 
 describe("IDEPanel", () => {
   beforeEach(() => {

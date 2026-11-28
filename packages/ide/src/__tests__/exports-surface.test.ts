@@ -1,6 +1,6 @@
 /**
  * @file: exports-surface.test.ts
- * @description: @yyc3/ide 导出面冒烟 — package.json 全部 38 子路径逐一 import 断言（dist 三格式存在性 + 自引用解析 + 非空导出）
+ * @description: @yyc3-deepstack/ide 导出面冒烟 — package.json 全部 38 子路径逐一 import 断言（dist 三格式存在性 + 自引用解析 + 非空导出）
  * @author: YanYuCloudCube Team
  * @version: v0.1.0
  * @created: 2026-11-27
@@ -38,7 +38,7 @@ const CJS_SAFE = new Set([
 // 纯类型子路径（编译后运行时命名空间合法为空，仅断言解析/加载成功）
 const TYPE_ONLY = new Set([`${NAME}/ide-types`, `${NAME}/ide-layout-types`]);
 
-describe('@yyc3/ide 导出面冒烟（38 子路径 × 三条件）', () => {
+describe('@yyc3-deepstack/ide 导出面冒烟（38 子路径 × 三条件）', () => {
   it('exports 恰为 38 条子路径 + ./package.json 元条目', () => {
     expect(SUBPATHS).toHaveLength(38);
     expect(pkg.exports['./package.json']).toBe('./package.json');

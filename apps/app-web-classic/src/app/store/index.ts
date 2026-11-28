@@ -12,7 +12,7 @@
  *
  * @details:
  * - 16 件共有 Slices 已上收 @yyc3-deepstack/store（M4-3），此处 re-export 保持符号不变
- * - ide-settings-slice 留端侧（依赖 ide-types，随 M4-7 @yyc3/ide）
+ * - ide-settings-slice 留端侧（依赖 ide-types，随 M4-7 @yyc3-deepstack/ide）
  * - family-* 13 件留端侧 slices/（随 M4-6 @yyc3/ai-family 上收）
  */
 
@@ -47,8 +47,8 @@ export type {
   RadarEntry,
 } from '@yyc3-deepstack/store';
 
-// ── 端侧专属：IDE 设置（依赖 ide-types，随 M4-7 @yyc3/ide 上收）──
-export { useIDESettingsSlice } from '@yyc3/ide/ide-settings-slice';
+// ── 端侧专属：IDE 设置（依赖 ide-types，随 M4-7 @yyc3-deepstack/ide 上收）──
+export { useIDESettingsSlice } from '@yyc3-deepstack/ide/ide-settings-slice';
 
 // ── family 域（随 M4-6 @yyc3/ai-family 上收）──
 export { useFamilyMemberSlice } from '@yyc3/ai-family/store/family-member-slice';

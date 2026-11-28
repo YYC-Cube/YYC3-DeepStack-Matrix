@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useNavigate } from "react-router";
-import { useTerminal } from "@yyc3/ide/hooks/use-terminal";
+import { useTerminal } from "@yyc3-deepstack/ide/hooks/use-terminal";
 import { ViewContext } from "@yyc3-deepstack/core/view-context";
 import { AuthContext } from "@yyc3-deepstack/core/authContext";
 import { isGhostMode } from "@yyc3-deepstack/core/supabaseClient";

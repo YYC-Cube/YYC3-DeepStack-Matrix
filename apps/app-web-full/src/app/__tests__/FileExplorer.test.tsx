@@ -12,7 +12,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
-import { FileExplorer } from "@yyc3/ide/file-explorer";
+import { FileExplorer } from "@yyc3-deepstack/ide/file-explorer";
 
 vi.mock("@yyc3-deepstack/core/i18n", () => ({
   useI18n: () => ({
@@ -34,7 +34,7 @@ vi.mock("@yyc3-deepstack/core/i18n", () => ({
   }),
 }));
 
-vi.mock("@yyc3/ide/git-panel", () => ({
+vi.mock("@yyc3-deepstack/ide/git-panel", () => ({
   GitPanel: () => <div data-testid="git-panel">Git Panel</div>,
 }));
 

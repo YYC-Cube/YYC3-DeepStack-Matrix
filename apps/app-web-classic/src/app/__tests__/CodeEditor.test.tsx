@@ -54,7 +54,7 @@ vi.mock("@codemirror/view", () => ({
 }));
 vi.mock("@codemirror/state", () => ({}));
 
-import { CodeEditor, SQLEditor, getLanguageLabel } from "@yyc3/ide/code-editor";
+import { CodeEditor, SQLEditor, getLanguageLabel } from "@yyc3-deepstack/ide/code-editor";
 
 describe("getLanguageLabel", () => {
   beforeEach(() => {

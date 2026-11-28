@@ -21,6 +21,13 @@ BUILD_CMD() {
   esac
 }
 
+# G0 包产物构建前置(2026-11-29 CI 修复):core/store/ui/ide 等包经 #28 引入 tsup,
+# exports 指向 ./dist/* —— 任何消费方 tsc/build 前必须先产出 dist,否则全链 TS2307
+step "G0 包产物构建(exports 指向 dist 的 tsup 包)"
+P0=0
+pnpm -r --filter './packages/*' build > /dev/null 2>&1 || P0=1
+check $P0 "包产物构建全绿"
+
 step "G1 十三包 tsc"
 P=0
 for pkg in "${PKGS[@]}"; do

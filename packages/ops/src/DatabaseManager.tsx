@@ -38,7 +38,7 @@ import { useCallback, useContext, useState } from "react";
 import { useLocalDatabase } from "@yyc3/ops/hooks/use-local-database";
 import { ViewContext } from "@yyc3-deepstack/core/view-context";
 import type { DatabaseType } from "@yyc3-deepstack/core/types";
-import { SQLEditor } from "@yyc3/ide/code-editor";
+import { SQLEditor } from "@yyc3-deepstack/ide/code-editor";
 import { GlassCard } from "@yyc3-deepstack/ui";
 import { InlineEditableTable } from "./InlineEditableTable";
 

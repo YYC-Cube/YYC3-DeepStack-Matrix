@@ -12,7 +12,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
-import { IDELayout } from "@yyc3/ide/ide-layout";
+import { IDELayout } from "@yyc3-deepstack/ide/ide-layout";
 
 const mockNavigate = vi.fn();
 
@@ -28,44 +28,44 @@ vi.mock("@yyc3-deepstack/core/i18n", () => ({
   }),
 }));
 
-vi.mock("@yyc3/ide/ai-chat-panel", () => ({
+vi.mock("@yyc3-deepstack/ide/ai-chat-panel", () => ({
   AIChatPanel: () => <div>AI Chat Panel</div>,
 }));
 
-vi.mock("@yyc3/ide/file-explorer", () => ({
+vi.mock("@yyc3-deepstack/ide/file-explorer", () => ({
   FileExplorer: () => <div>File Explorer</div>,
 }));
 
-vi.mock("@yyc3/ide/code-preview-panel", () => ({
+vi.mock("@yyc3-deepstack/ide/code-preview-panel", () => ({
   CodePreviewPanel: () => <div>Code Preview</div>,
 }));
 
-vi.mock("@yyc3/ide/ide-terminal", () => ({
+vi.mock("@yyc3-deepstack/ide/ide-terminal", () => ({
   IDETerminal: () => <div>Terminal</div>,
 }));
 
-vi.mock("@yyc3/ide/ide-status-bar", () => ({
+vi.mock("@yyc3-deepstack/ide/ide-status-bar", () => ({
   IDEStatusBar: () => <div>Status Bar</div>,
 }));
 
-vi.mock("@yyc3/ide/ide-top-bar", () => ({
+vi.mock("@yyc3-deepstack/ide/ide-top-bar", () => ({
   IDETopBar: () => <div>Top Bar</div>,
 }));
 
-vi.mock("@yyc3/ide/ide-view-switcher", () => ({
+vi.mock("@yyc3-deepstack/ide/ide-view-switcher", () => ({
   IDEViewSwitcher: () => <div>View Switcher</div>,
 }));
 
-vi.mock("@yyc3/ide/layout-context", () => ({
+vi.mock("@yyc3-deepstack/ide/layout-context", () => ({
   LayoutProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("@yyc3/ide/workspace", () => ({
+vi.mock("@yyc3-deepstack/ide/workspace", () => ({
   Workspace: () => <div>Workspace</div>,
 }));
 
 // ── Import the Zustand store after mocks ───────────────────────
-import { useIDESettingsSlice } from "@yyc3/ide/ide-settings-slice";
+import { useIDESettingsSlice } from "@yyc3-deepstack/ide/ide-settings-slice";
 
 describe("IDELayout", () => {
   beforeEach(() => {

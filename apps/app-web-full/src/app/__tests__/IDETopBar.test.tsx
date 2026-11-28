@@ -27,7 +27,7 @@ vi.mock("@yyc3-deepstack/ui", () => ({
   ),
 }));
 
-vi.mock("@yyc3/ide/ide-mock-data", () => ({
+vi.mock("@yyc3-deepstack/ide/ide-mock-data", () => ({
   AI_MODELS: [
     { id: "glm-4-flash", name: "GLM-4 Flash", provider: "Z.ai", status: "online" },
     { id: "gpt-4o", name: "GPT-4o", provider: "OpenAI", status: "online" },
@@ -37,7 +37,7 @@ vi.mock("@yyc3/ide/ide-mock-data", () => ({
   ],
 }));
 
-import { IDETopBar } from "@yyc3/ide/ide-top-bar";
+import { IDETopBar } from "@yyc3-deepstack/ide/ide-top-bar";
 
 // ─── Helpers ───────────────────────────────────────────────
 

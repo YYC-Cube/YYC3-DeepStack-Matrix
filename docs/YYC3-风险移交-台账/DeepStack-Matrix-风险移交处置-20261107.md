@@ -45,7 +45,7 @@
 
 1. **HEAD 基线互登记**:apps 仓 = `c54293e`(feat(ops): P2 Stage-B 迁移,与 origin/main 同步)· 本仓(接收时)= `b99e5f7` → 本笔处置后为新 HEAD。两仓收敛裁决前不做单侧演进;
 2. apps 仓 P1(Packages workspace 骨架)借鉴范围:仅读本仓根配置形态(pnpm-workspace.yaml allowBuilds/overrides/auditConfig)与 gates 脚本模式——**注意 g2/g4 名单滞后(#2)未修前,其 gates 模式不建议照抄**;
-3. music 试点两条路仍为 Owner 待裁决项,本台账不预设结论。
+3. ~~music 试点两条路仍为 Owner 待裁决项~~ → **✅ 已裁定(2026-11-29):自包含优先**——音乐逻辑链留驻 apps/app-ai-assistant(不建 packages/music,app 不新增 workspace 依赖),music 试点改为「app 内能力预研」;其他端复用时另行裁决;「包+副本双源」方案否决(双源漂移风险)。
 
 ## 四、待办队列(本仓)
 
@@ -101,3 +101,4 @@
 | v1.2.0 | 2026-11-29 | **M1 复盘补做收口(#3)**:锁文件实测全仓仅 react 18.3.1+19.3.0 两版本(19.2.x 已不存在)、TS 单线 5.9.3——双线登记事实收敛为单线 19.3.0;4 个滞后 specifier 统一 `^19.3.0`(解析零漂移,203 用例全绿);#3 收口,待办队列刷新;连带登记 #4 测试门禁进展与 #5 仍待 Owner | DeepStack-Matrix 维护会话 |
 | v1.2.1 | 2026-11-29 | **生产部署执行(#1 红线闭环,Owner 授权)**:deploy-prod.sh 全链路——探针通过 → migrate deploy 0 pending(库侧 11-26 已最新) → 优雅重启,新实例 :3002 应答正常,登录防爆破/预置口令 24h 时限闸上线;登记脚本无 `--help` 传参即开跑的坑;库领先代码窗口期结束 | DeepStack-Matrix 维护会话 |
 | v1.2.2 | 2026-11-29 | **main CI 结构性变红修复**(54e12f8)+**#5 跨域依赖证据档案成文(§六)**:①事故根因三层叠加——#15/#29 ide 改名只动包名不动 src 导入(272 处旧名靠陈旧 lockfile 苟活)+#28 引入 tsup 后 exports 指向 dist 而 CI/gates 无包构建步骤+其测试文件未过 tsc 被合入;②修复=272 处导入迁移(99 文件)+G0 包产物构建前置(verify-gates.sh+ci.yml gates/lighthouse 双 job)+core/store/ui 排除 __tests__ 出包 tsc(恢复 #28 前 G1 语义,测试仍 vitest 全量);本地 G0-G7 全绿后推;③#5 实测边全貌 6 条(移交时 3 条),每条附证据/定性/建议,逐边裁决归 Owner;④附记:#28 合并时其自身 CI 已 fail(gates/lighthouse),分支保护未拦——保护规则待 Owner 核验 | DeepStack-Matrix 维护会话 |
+| v1.2.3 | 2026-11-29 | **music 试点形态 Owner 裁决落档:自包含优先**——不建 packages/music,音乐逻辑链留驻 app-ai-assistant(与 2026-11-27 自包含红线一致),试点转为 app 内能力预研;§三.3 在案事项清空 | DeepStack-Matrix 维护会话 |

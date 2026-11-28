@@ -33,7 +33,7 @@
   "dependencies": {
     "@yyc3/admin": "workspace:*",
     "@yyc3-deepstack/core": "workspace:*",
-    "@yyc3/ide": "workspace:*",
+    "@yyc3-deepstack/ide": "workspace:*",
     "@yyc3-deepstack/store": "workspace:*",
     "@yyc3-deepstack/ui": "workspace:*"
   },

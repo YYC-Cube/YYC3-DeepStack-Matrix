@@ -1,6 +1,6 @@
 {
   "name": "@yyc3-deepstack/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "YYC³ 四端统一逻辑核心库 — 数据/横切能力单源（主文档 Phase 3）",
   "author": "YanYuCloudCube Team <admin@0379.email>",
   "license": "MIT",

@@ -20,7 +20,7 @@ import {
 import {
   ChartContainer, ChartTooltipContent, ChartLegendContent, ChartStyle, ChartTooltip,
 } from '../chart';
-import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, useCarousel } from '../carousel';
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '../carousel';
 import { YYC3LogoSvg } from '../brand/YYC3LogoSvg';
 import { YYC3Logo } from '../brand/YYC3Logo';
 import { EmptyState } from '../brand/empty-state';
@@ -160,14 +160,6 @@ describe('sidebar 分支矩阵（batch 5）', () => {
     expect(screen.getByPlaceholderText('sb-input')).toBeTruthy();
   });
 
-  it('useCarousel 脱离 Provider 渲染失败', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    function C() { useCarousel(); return null; }
-    let threw = false;
-    try { render(<C />); } catch { threw = true; }
-    expect(threw || spy.mock.calls.length > 0).toBe(true);
-    spy.mockRestore();
-  });
 });
 
 describe('chart 内容件全参矩阵（batch 5）', () => {

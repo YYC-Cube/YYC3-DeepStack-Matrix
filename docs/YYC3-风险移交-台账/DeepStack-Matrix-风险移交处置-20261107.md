@@ -54,7 +54,7 @@
 3. **分支保护** ~~建议 Owner 仓库设置开启~~ **✅ 已开启**(v1.1.1,gh api 配置):main 必过 `gates`/`sast`/`lighthouse` 三检查(strict=false 不强制与 HEAD 同步),禁 force-push/删除;`enforce_admins=false` 保留 Owner 直推通道——**dependabot 等任何 PR 合并被三检查阻断,#6 回摆类结构性消灭**;
 4. 版本收敛目标线(#3)~~待 Owner~~ → ~~已裁定双线登记,M1(2026-11-20)复盘收敛~~ → **✅ M1 复盘已收口**(v1.2.0,2026-11-29 补做,详见 §五):锁文件实测**单线收敛达成**;跨域依赖逐个裁决(#5)——仍待 Owner;
 5. 包级测试分层门禁(#4)——随 P1 批次;
-6. **部署提醒**:生产实例重启用 `bash scripts/deploy-prod.sh`(迁移已编排,勿手动裸重启)。
+6. ~~**部署提醒**:生产实例重启用 `bash scripts/deploy-prod.sh`(迁移已编排,勿手动裸重启)~~ **✅ 已执行**(v1.2.1,2026-11-29,Owner 授权):探针通过 → migrate deploy 确认 0 pending(库侧 2026-11-26 已达最新) → 优雅重启,新实例 :3002 应答正常(env prod,登录链路实测 40001 信封),登录防爆破/预置口令 24h 时限闸即日上线;日志 `services/leisure-api/prod-20261129.log`;另登记:本机脚本不识别 `--help` 参数会直接开跑,探测用法勿传参执行;主库 100.65.172.88:5433,生产进程为 wrapper(PID 4875)+Nest(PID 4879) 两级;#1 部署红线就此闭环;**库领先代码窗口期结束**(新代码+新 schema 两态一致)。
 
 ## 五、M1 复盘(2026-11-29 补做;#3 版本线收敛裁定 2026-11-20 复盘,时点已过)
 
@@ -71,7 +71,7 @@
 **连带进展登记**(复盘范围内):
 - #4 包级测试:三包(core/store/ui)经 PR #28 达 85.93/89.39/89.03 过 85% 门禁;app-ai-assistant 逻辑层 81.31%(28 文件/203 用例)过 80% 门禁——分层门禁(85/80/60)随 P1 批次全量铺开的证据已足;
 - #5 跨域依赖(ops→ide、monitor→ai-family+ops、shell→admin+ide):**仍待 Owner 逐个裁决**,本复盘不预设结论;
-- #1 预置口令部署红线不变:生产实例重启用 `bash scripts/deploy-prod.sh`(迁移已编排,勿手动裸重启)。
+- #1 预置口令部署红线:**已履行**(2026-11-29 deploy-prod.sh 执行,详见待办队列 #6,新防护即日上线)。
 
 **复盘结论:#3 收口**——双线登记退休,改登记「单线 react 19.3.0(mp-artist 随 Taro 18.3.1)+ TS 单线 5.9.3」;后续新应用一律按单线引入,G7 元门禁可增补「react 双线复活断言」作防复发闸(随 P1 批次)。
 
@@ -83,3 +83,4 @@
 | v1.1.0 | 2026-11-07 | #2 收口:verify-gates G1→13 包/G2-G3→6 端(mp-artist 映射 build:weapp)/G5 补两新应用路径/**新增 G7 元门禁(目录全覆盖断言,名单滞后错误类结构性消灭)**;gates 深挖连带修复三件——mp-artist webpack 精确 peer 对齐(5.91.0,taro runner 隔离断链根因)、webpackbar 垫片条件化(validate 钩子仅 webpack≥5.94 存在)、图片模块声明(#2 潜伏面实证)。#3 裁定:双线登记(家族 19.2.5+leisure 19.3.0 合法并存,mp-artist 随 Taro),M1(2026-11-20)复盘收敛。#7 收口:README 加注命名说明+计数更新(六端一核/十三包)。部署红线收口:scripts/deploy-prod.sh 编排(迁移→优雅重启,备好未执行,时机归 Owner)+ main.ts 启动自防(assertDbSchemaUpToDate 缺列 fail-fast)。#6 修正:CI(ci.yml)本就每笔跑 gates,回摆真因疑为无分支保护直合,建议 Owner 仓库设置启用分支保护。**勘误**:commit 03e2038 的 git add -A 卷入并发会话在途工作(app-mp-artist chat/tasks 页+metrics 模块+app.module.ts),内容已验证类型全绿,提交归属与两会话约定需 Owner 协调;自本笔起本会话弃用 add -A,按显式路径暂存 | DeepStack-Matrix 维护会话 |
 | v1.1.1 | 2026-11-07 | **分支保护开启**(Owner 指令「gh 或 ssh 设置」,gh api 落地):main 必过 gates/sast/lighthouse 三检查(strict=false),禁 force-push/删除,enforce_admins=false 保留 Owner 直推;#6 回摆类结构性消灭,待办队列刷新(#2/#7/#6 收口,#3 已裁定,#4/#5 余项) | DeepStack-Matrix 维护会话 |
 | v1.2.0 | 2026-11-29 | **M1 复盘补做收口(#3)**:锁文件实测全仓仅 react 18.3.1+19.3.0 两版本(19.2.x 已不存在)、TS 单线 5.9.3——双线登记事实收敛为单线 19.3.0;4 个滞后 specifier 统一 `^19.3.0`(解析零漂移,203 用例全绿);#3 收口,待办队列刷新;连带登记 #4 测试门禁进展与 #5 仍待 Owner | DeepStack-Matrix 维护会话 |
+| v1.2.1 | 2026-11-29 | **生产部署执行(#1 红线闭环,Owner 授权)**:deploy-prod.sh 全链路——探针通过 → migrate deploy 0 pending(库侧 11-26 已最新) → 优雅重启,新实例 :3002 应答正常,登录防爆破/预置口令 24h 时限闸上线;登记脚本无 `--help` 传参即开跑的坑;库领先代码窗口期结束 | DeepStack-Matrix 维护会话 |

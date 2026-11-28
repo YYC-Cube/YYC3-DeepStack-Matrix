@@ -17,6 +17,7 @@ import { AISuggestionPanel } from "./components/AISuggestionPanel";
 import { AIDiagnostics } from "./components/AIDiagnostics";
 import { ConfigCenter } from "./components/ConfigCenter";
 import { UserManagement } from "./components/UserManagement";
+import { CLITerminal } from "./components/CLITerminal";
 import { CommandPalette } from "./components/CommandPalette";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { BottomNav } from "./components/BottomNav";
@@ -207,6 +208,14 @@ export const router = createHashRouter([
     element: (
       <Protected>
         <UserManagement />
+      </Protected>
+    ),
+  },
+  {
+    path: "/cli-terminal",
+    element: (
+      <Protected>
+        <CLITerminal />
       </Protected>
     ),
   },

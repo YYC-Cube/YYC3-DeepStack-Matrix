@@ -38,6 +38,7 @@ import {
   Shield,
   Sliders,
   Sparkles,
+  Terminal,
   Trash2,
   Users,
   X,
@@ -127,6 +128,7 @@ const APP_PAGES: AppPageEntry[] = [
   { path: "/ai-family/settings", icon: Sliders, name: "Family 设置", desc: "生态控制中心 · 13 模块测通", color: "#ff9900" },
   { path: "/models-panel", icon: Cpu, name: "模型管理", desc: "服务商注册表 · 已配置模型", color: "#aa55ff" },
   { path: "/settings", icon: Sliders, name: "系统设置", desc: "13 项配置 · 网络连接 · 安全", color: "#ff9900" },
+  { path: "/cli-terminal", icon: Terminal, name: "CLI 终端", desc: "Family π³ CLI · 命令注册表", color: "#66ddff" },
 ];
 
 /** 浮窗内嵌地址:同源 + embed=1(AppShell 识别后只渲染页面本体) */

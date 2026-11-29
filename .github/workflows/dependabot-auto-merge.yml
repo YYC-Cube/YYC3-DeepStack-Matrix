@@ -10,7 +10,11 @@ jobs:
     steps:
       - uses: dependabot/fetch-metadata@v2
         id: meta
-      - if: contains(fromJSON(steps.meta.outputs.update_type), 'version-update:semver-patch') || contains(fromJSON(steps.meta.outputs.update_type), 'version-update:semver-minor')
+      # contains 直接对字符串做子串判定;fromJSON 包裹会把非 JSON 字符串
+      # "version-update:semver-*" 解析炸掉(表达式抛错=步骤失败,auto-merge 永不生效)
+      - if: >-
+          ${{ contains(steps.meta.outputs.update_type, 'version-update:semver-patch')
+          || contains(steps.meta.outputs.update_type, 'version-update:semver-minor') }}
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}

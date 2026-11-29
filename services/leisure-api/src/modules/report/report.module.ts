@@ -5,6 +5,7 @@
  * 导出格式:CSV + UTF-8 BOM(Excel 直开;xlsx 真格式 II 期,04-API format 参数兼容)
  */
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -693,6 +694,9 @@ export class ReportController {
     @Req() req: Request,
     @Query('businessDate') businessDate: string,
   ): Promise<unknown> {
+    if (!businessDate || Number.isNaN(new Date(businessDate).getTime())) {
+      throw new BadRequestException('businessDate 必填(YYYY-MM-DD)')
+    }
     const user = (req as ReqWithUser).user
     return this.svc.reconList(user?.storeId ?? 1, businessDate)
   }

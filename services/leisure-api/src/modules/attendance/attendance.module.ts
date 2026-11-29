@@ -3,6 +3,7 @@
  * 营业日与时限计算 import @yyc3/leisure-core(单源,禁止复制实现)
  */
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -588,6 +589,9 @@ export class AttendanceController {
     @Req() req: Request,
     @Query('businessDate') businessDate: string,
   ): Promise<unknown> {
+    if (!businessDate || Number.isNaN(new Date(businessDate).getTime())) {
+      throw new BadRequestException('businessDate 必填(YYYY-MM-DD)')
+    }
     const user = (req as ReqWithUser).user
     return this.svc.summary({ storeId: user?.storeId ?? 1, businessDate })
   }

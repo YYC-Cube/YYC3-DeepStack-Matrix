@@ -426,9 +426,14 @@ export class CommService {
     return { rows }
   }
 
-  async chatGroupMembers(storeId: number, chatGroupId: number): Promise<{ rows: Array<{ id: number; name: string; scope: string; title: string | null }>; total: number }> {
+  async chatGroupMembers(storeId: number, chatGroupId: number, viewer?: { scope: string; id: number }): Promise<{ rows: Array<{ id: number; name: string; scope: string; title: string | null }>; total: number }> {
     const g = await this.prisma.chatGroup.findFirst({ where: { id: chatGroupId, storeId } })
     if (g === null) throw new BadRequestException('群不存在')
+    // 组别群名单可见性(2026-11-26 权限审核补:ARTIST 仅本组成员可看组别群名单;店群全员公开)
+    if (viewer !== undefined && viewer.scope === 'ARTIST' && g.groupId !== null) {
+      const a = await this.prisma.artist.findUnique({ where: { id: viewer.id }, select: { groupId: true } })
+      if ((a?.groupId ?? null) !== g.groupId) throw new ForbiddenException('仅本组别成员可查看该群名单')
+    }
     if (g.groupId === null) {
       const [artists, admins] = await Promise.all([
         this.prisma.artist.findMany({
@@ -1832,7 +1837,7 @@ export class ChatController {
   @Get('groups/:id/members')
   async groupMembers(@Req() req: Request, @Param('id', ParseIntPipe) id: number): Promise<unknown> {
     const u = op(req)
-    return this.svc.chatGroupMembers(u.storeId, id)
+    return this.svc.chatGroupMembers(u.storeId, id, u)
   }
 
   /** 读水位上报(2026-11-19 已读回执轻量版;幂等 upsert) */

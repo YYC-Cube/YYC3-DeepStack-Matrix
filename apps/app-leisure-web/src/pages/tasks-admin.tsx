@@ -319,7 +319,12 @@ export default function TasksAdminPage(): React.JSX.Element {
                     const to = new Date(from.getTime() + tpl.days * 86_400_000)
                     const fmt = (d: Date): string => d.toISOString().slice(0, 10)
                     setForm({ ...form, title: tpl.title, type: tpl.type, targetCount: String(tpl.targetCount), startAt: fmt(from), endAt: fmt(to), recurrence: tpl.recurrence })
-                    void req('POST', '/tasks/templates/' + String(tpl.id) + '/apply', {}).catch(() => undefined)
+                    void req('POST', '/tasks/templates/' + String(tpl.id) + '/apply', {})
+                      .then(() => {
+                        // 即时生效:回读模板库(套用次数「(用过N次)」标注与高频排序即时刷新)
+                        void req<{ rows: TplRow[] }>('GET', '/tasks/templates').then((r) => setTemplates(r.rows)).catch(() => undefined)
+                      })
+                      .catch(() => undefined)
                     toast.success('模板已套用:' + tpl.name)
                   }}
                   options={[{ value: '', label: '选择模板…' }, ...[...templates].sort((a, b) => b.applyCount - a.applyCount).map((t) => ({ value: String(t.id), label: t.name + (t.applyCount > 0 ? ' (用过' + String(t.applyCount) + '次)' : '') }))]}

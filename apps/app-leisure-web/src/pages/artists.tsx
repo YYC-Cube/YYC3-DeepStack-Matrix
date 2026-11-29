@@ -314,7 +314,7 @@ export default function ArtistsPage() {
                 size="sm"
                 onClick={() => {
                   void req('POST', '/artists/' + String(r.id) + '/transfer-to-sell', { reason: '资源转销售申请' })
-                    .then(() => { toast.success('转入销售申请已提交,待审批(审批人≠申请人)') })
+                    .then(() => { toast.success('转入销售申请已提交,待审批(审批人≠申请人)'); return load() })
                     .catch((e) => toastError(e))
                 }}
               >

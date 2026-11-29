@@ -183,8 +183,23 @@ export default function MChatPage(): React.JSX.Element {
     }
     ws.onmessage = (ev) => {
       try {
-        const payload = JSON.parse(String(ev.data)) as { event?: string; data?: MsgRow }
-        if (payload.event === 'chat:react' && payload.data !== undefined) {
+        const payload = JSON.parse(String(ev.data)) as { event?: string; data?: MsgRow & { groupId?: number; userScope?: string; userId?: number; watermark?: number } }
+        if (payload.event === 'chat:read' && payload.data !== undefined && payload.data.groupId === active.id && typeof payload.data.watermark === 'number') {
+          // 已读即时推送(2026-11-30):合并成员水位,「已读 N」免等轻刷
+          const scope = payload.data.userScope ?? ''
+          const uid = payload.data.userId ?? 0
+          const wm = payload.data.watermark
+          setReadStates((s) => {
+            const i = s.findIndex((x) => x.userScope === scope && x.userId === uid)
+            if (i >= 0) {
+              if (s[i].watermark >= wm) return s
+              const n = [...s]
+              n[i] = { ...n[i], watermark: wm }
+              return n
+            }
+            return [...s, { userScope: scope, userId: uid, watermark: wm }]
+          })
+        } else if (payload.event === 'chat:react' && payload.data !== undefined) {
           const rid = payload.data.id
           const rr = payload.data.reactions
           setMsgs((s2) => s2.map((x) => (x.id === rid ? { ...x, reactions: rr } : x)))

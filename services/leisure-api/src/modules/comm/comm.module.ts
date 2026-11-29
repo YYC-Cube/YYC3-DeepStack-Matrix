@@ -418,6 +418,8 @@ export class CommService {
       create: { storeId, chatGroupId, userScope: viewer.scope, userId: uid, watermark },
       update: { watermark, updatedAt: new Date() },
     })
+    // 已读即时推送(2026-11-30:「已读 N」免等 10s 轻刷;全店广播小载荷,双端按 groupId 过滤)
+    this.chatServer?.toStore(storeId).emit('chat:read', { groupId: chatGroupId, userScope: viewer.scope, userId: uid, watermark })
   }
 
   /** 已读态(2026-11-19:群成员读水位列表;「已读 N」本地计算数据源) */

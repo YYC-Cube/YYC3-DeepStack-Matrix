@@ -210,8 +210,23 @@ export default function Chat() {
     }
     ws.onmessage = (ev) => {
       try {
-        const p = JSON.parse(String(ev.data)) as { event?: string; data?: { id: number; reactions?: Array<{ emoji: string; by: Array<{ scope: string; id: number; name: string }> }>; senderName?: string; content?: string; type?: string; images?: string[] } }
-        if (p.event === 'chat:react' && p.data !== undefined && p.data.reactions !== undefined) {
+        const p = JSON.parse(String(ev.data)) as { event?: string; data?: { id: number; reactions?: Array<{ emoji: string; by: Array<{ scope: string; id: number; name: string }> }>; senderName?: string; content?: string; type?: string; images?: string[]; groupId?: number; userScope?: string; userId?: number; watermark?: number } }
+        if (p.event === 'chat:read' && p.data !== undefined && typeof p.data.watermark === 'number' && p.data.groupId === activeRef.current?.id) {
+          // 已读即时推送(2026-11-30):合并成员水位,「已读 N」免等轻刷
+          const scope = p.data.userScope ?? ''
+          const uid = p.data.userId ?? 0
+          const wm = p.data.watermark
+          setReadStates((s) => {
+            const i = s.findIndex((x) => x.userScope === scope && x.userId === uid)
+            if (i >= 0) {
+              if (s[i].watermark >= wm) return s
+              const n = [...s]
+              n[i] = { ...n[i], watermark: wm }
+              return n
+            }
+            return [...s, { userScope: scope, userId: uid, watermark: wm }]
+          })
+        } else if (p.event === 'chat:react' && p.data !== undefined && p.data.reactions !== undefined) {
           const rid = p.data.id
           const rr = p.data.reactions
           setMsgs((s) => s.map((x) => (x.id === rid ? { ...x, reactions: rr } : x)))

@@ -88,6 +88,7 @@ export default function SettingsArtistPage() {
         stageAssignMode: s.stageAssignMode,
       })
       toast.success('门店参数已保存(逐键审计;进行中场次按上钟快照不受影响)')
+      await load() // 即时生效:回读服务端权威态(门店级与 env 默认合并后的结果)
     } catch (e) {
       toastError(e)
     } finally {

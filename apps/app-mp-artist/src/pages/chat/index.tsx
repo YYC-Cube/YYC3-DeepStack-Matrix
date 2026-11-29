@@ -67,6 +67,8 @@ function myName(): string {
 
 export default function Chat() {
   const [groups, setGroups] = useState<GroupRow[]>([])
+  /** 群成员读水位(2026-11-26 已读回执对齐;「已读 n」本地计算) */
+  const [readStates, setReadStates] = useState<Array<{ userScope: string; userId: number; watermark: number }>>([])
   const [active, setActive] = useState<GroupRow | null>(null)
   const [msgs, setMsgs] = useState<MsgRow[]>([])
   const [draft, setDraft] = useState('')
@@ -249,6 +251,28 @@ export default function Chat() {
         setMsgs(res.rows)
         lastIdRef.current = res.rows.length > 0 ? Math.max(...res.rows.map((m) => m.id)) : 0
         if (lastIdRef.current > 0) writeRead(g.id, lastIdRef.current)
+        // 读水位服务端上报+成员水位拉取(2026-11-26 已读回执对齐;chat_read_state)
+        const auth = loadAuth()
+        if (lastIdRef.current > 0 && auth !== null) {
+          void Taro.request({
+            url: apiBase() + '/chat/groups/' + String(g.id) + '/read',
+            method: 'POST',
+            data: { watermark: lastIdRef.current },
+            header: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth.token },
+            timeout: 8000,
+          }).catch(() => undefined)
+        }
+        void Taro.request({
+          url: apiBase() + '/chat/groups/' + String(g.id) + '/read-state',
+          method: 'GET',
+          header: auth !== null ? { Authorization: 'Bearer ' + auth.token } : {},
+          timeout: 8000,
+        })
+          .then((rs) => {
+            const json = rs.data as { code: number; data?: { rows: Array<{ userScope: string; userId: number; watermark: number }> } }
+            if (json.code === 0 && json.data !== undefined) setReadStates(json.data.rows)
+          })
+          .catch(() => undefined)
       })
       .catch((e) => setMsg_(errText(e)))
   }
@@ -442,6 +466,12 @@ export default function Chat() {
                       <Text style={{ fontSize: '11px', color: '#8b9bb4' }}>↩ {m.reply.senderName}:{m.reply.content}</Text>
                     </View>
                   )}
+                  {mine && m.id > 0 && (() => {
+                    const readCnt = readStates.filter((r) => r.watermark >= m.id).length
+                    return readCnt > 0 ? (
+                      <Text style={{ fontSize: '10px', color: '#37d67a', display: 'block', textAlign: 'right', marginTop: '2px' }}>已读 {String(readCnt)}</Text>
+                    ) : null
+                  })()}
                   {!mine && (
                     <Text style={{ fontSize: '10px', color: '#8b9bb4', marginTop: '2px', display: 'block' }} onClick={() => setReplyTo({ id: m.id, senderName: m.senderName, content: m.type === 'IMAGE' ? '[图片]' : m.content.slice(0, 40) })}>
                       ↩ 引用

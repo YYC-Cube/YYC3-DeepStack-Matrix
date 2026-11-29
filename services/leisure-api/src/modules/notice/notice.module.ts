@@ -9,6 +9,7 @@ import {
   Controller,
   Delete,
   Get,
+  BadRequestException,
   Injectable,
   Module,
   NotFoundException,
@@ -24,6 +25,15 @@ import { PrismaService } from '../../prisma/prisma.service.js'
 import { RequirePerm, type ReqWithUser } from '../../common/guards/jwt.guard.js'
 
 const TITLE_SET = ['VP', 'MANAGER_DIRECTOR', 'MANAGER', 'CASHIER', 'FINANCE'] as const
+
+/** 跳转路径白名单(2026-11-26:仅站内相对路径前缀;防空串外链) */
+const NOTICE_LINK_ALLOWED = [/^\/orders\/queue/, /^\/customers/, /^\/m\/tasks/, /^\/tickets/, /^\/bookings/, /^\/reports/, /^\/m\/chat/]
+function validateNoticeLink(link: string | undefined | null): string | null {
+  if (link === undefined || link === null || link === '') return null
+  if (!link.startsWith('/')) return '跳转路径须以 / 开头(站内路径)'
+  if (NOTICE_LINK_ALLOWED.some((re) => re.test(link))) return null
+  return '跳转路径不在站内白名单(orders/customers/tasks/tickets/bookings/reports/m)'
+}
 
 class CreateNoticeDto {
   @IsString()
@@ -158,6 +168,8 @@ export class NoticeService {
   }
 
   async create(storeId: number, body: CreateNoticeDto, operatorId: number): Promise<{ id: number }> {
+    const linkErr = validateNoticeLink(body.link)
+    if (linkErr !== null) throw new BadRequestException(linkErr)
     const created = await this.prisma.notice.create({
       data: {
         storeId,
@@ -182,6 +194,8 @@ export class NoticeService {
   async update(id: number, storeId: number, body: UpdateNoticeDto, operatorId: number): Promise<void> {
     const before = await this.prisma.notice.findFirst({ where: { id, storeId, deletedAt: null } })
     if (before === null) throw new NotFoundException('通告不存在')
+    const linkErr = validateNoticeLink(body.link)
+    if (linkErr !== null) throw new BadRequestException(linkErr)
     const after = await this.prisma.notice.update({
       where: { id },
       data: {

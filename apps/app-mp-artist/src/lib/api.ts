@@ -70,6 +70,18 @@ export function loadAuth(): MpAuth | null {
   }
 }
 
+/** 当前销售经理 id(JWT payload sub;本地解码无需密钥;2026-11-29 气泡 mine 判定用) */
+export function myId(): number | null {
+  const a = loadAuth()
+  if (a === null) return null
+  try {
+    const payload = JSON.parse(atob(a.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { sub?: number }
+    return typeof payload.sub === 'number' ? payload.sub : null
+  } catch {
+    return null
+  }
+}
+
 export function saveAuth(a: MpAuth): void {
   rawSet(AUTH_KEY, JSON.stringify(a))
 }

@@ -41,5 +41,20 @@ if [ "$GB" = "200" ] || [ "$GB" = "401" ]; then echo "[ OK ] GitBucket HTTP $GB"
 DBUP="$(curl -s --max-time 6 http://127.0.0.1:3002/api/v1/metrics 2>/dev/null | grep '^lm_db_up ' | awk '{print $2}')"
 if [ "$DBUP" = "1" ]; then echo "[ OK ] 生产 API lm_db_up=1"; else echo "[FAIL] lm_db_up=$DBUP(查库异常/槽满)"; FAILS=$((FAILS+1)); fi
 
+# 6) 公网链路(2026-11-29 502 事故固化;五跳=Mac frp→ECS sshd:8802→socat→edge→traefik;
+#    公网 200=全链通短路判 OK;失败再定位 frp 进程/ECS 绑定给处置提示)
+PUB="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://lm.0379.pro/api/v1/metrics 2>/dev/null)"
+if [ "$PUB" = "200" ]; then
+  echo "[ OK ] 公网链路 https 200(五跳全通)"
+else
+  echo "[FAIL] 公网链路 https $PUB(502=隧道断)"; FAILS=$((FAILS+1))
+  FRP_PID="$(launchctl list com.yyc3.leisure-frp 2>/dev/null | awk 'NR==2{print $1}')"
+  if [ -z "$FRP_PID" ] || [ "$FRP_PID" = "-" ]; then
+    echo "       └ frp 进程未运行: launchctl kickstart -k gui/$(id -u)/com.yyc3.leisure-frp"
+  fi
+  BOUND="$(ssh -o BatchMode=yes -o ConnectTimeout=8 root@39.97.53.176 'ss -ltn 2>/dev/null | grep -c "127.0.0.1:8802"' 2>/dev/null)"
+  [ "$BOUND" = "1" ] || echo "       └ ECS 8802 未绑定(隧道未建立;查 /tmp/leisure-frp.err)"
+fi
+
 echo "── 结果: $FAILS 项 FAIL ──"
 exit "$FAILS"

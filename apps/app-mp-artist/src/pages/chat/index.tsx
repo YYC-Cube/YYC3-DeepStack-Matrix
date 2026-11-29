@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, Text, Button, Image } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { EMOJI_GROUPS, REACTION_QUICK } from '@yyc3/leisure-core'
-import { apiBase, loadAuth, chatGroups, chatMessages, chatSend, chatRetract, chatReact, chatEmojiStats, errText } from '../../lib/api'
+import { apiBase, loadAuth, myId, chatGroups, chatMessages, chatSend, chatRetract, chatReact, chatEmojiStats, errText } from '../../lib/api'
 
 interface GroupRow {
   id: number
@@ -167,6 +167,28 @@ export default function Chat() {
     }, 3000)
     return () => clearInterval(timer)
   }, [active, wsOk])
+
+  // 已读水位定时刷新(2026-11-29 补:读事件无 WS 推送,仅进房拉一次会滞后;房内每 10s 轻刷)
+  useEffect(() => {
+    if (active === null) return
+    const gid = active.id
+    const timer = setInterval(() => {
+      const auth = loadAuth()
+      if (auth === null) return
+      void Taro.request({
+        url: apiBase() + '/chat/groups/' + String(gid) + '/read-state',
+        method: 'GET',
+        header: { Authorization: 'Bearer ' + auth.token },
+        timeout: 8000,
+      })
+        .then((rs) => {
+          const json = rs.data as { code: number; data?: { rows: Array<{ userScope: string; userId: number; watermark: number }> } }
+          if (json.code === 0 && json.data !== undefined) setReadStates(json.data.rows)
+        })
+        .catch(() => undefined)
+    }, 10_000)
+    return () => clearInterval(timer)
+  }, [active])
 
   // WS 实时通道(优先;2026-11-07):join 当前群→chat:message 追加/chat:react 更新/chat:retract 标记;断线自动回落轮询
   const wsRef = useRef<WebSocket | null>(null)
@@ -448,7 +470,8 @@ export default function Chat() {
             return (
               <View>
                 {shown.map((m) => {
-            const mine = m.senderScope === 'ADMIN' && m.senderName === myName()
+            // mine 判定(2026-11-29 修复:此前只认 ADMIN+同名,销售端自己消息永远靠左/已读不渲染;现按 scope+id 主判,ADMIN 同名兜底)
+            const mine = (m.senderScope === 'ARTIST' && m.senderId === myId()) || (m.senderScope === 'ADMIN' && m.senderName === myName())
             if (m.type === 'RETRACTED') {
               return (
                 <View key={m.id} style={{ textAlign: 'center', margin: '4px 0' }}>

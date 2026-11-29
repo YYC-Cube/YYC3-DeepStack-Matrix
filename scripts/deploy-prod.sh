@@ -62,19 +62,27 @@ MIGRATE_URL="$(sed -n 's/^DATABASE_URL_OWNER=//p' "$PROD_ENV" | tr -d '\r')"
 [ -n "$MIGRATE_URL" ] || { echo "❌ $PROD_ENV 缺 DATABASE_URL_OWNER(迁移需所有者账号)"; exit 1; }
 (cd services/leisure-api && DATABASE_URL="$MIGRATE_URL" pnpm exec prisma migrate deploy)
 
-# 3) 优雅重启:按端口精确定位(严禁 pkill dist/main.js 一刀切——会误伤 dev/他方会话)
-OLD_PID="$(lsof -t -iTCP:"$PORT" -sTCP:LISTEN 2>/dev/null || true)"
-if [ -n "$OLD_PID" ]; then
-  echo "── 停旧实例 PID=$OLD_PID(:$PORT)"
-  kill "$OLD_PID" 2>/dev/null || true
-  for _ in 1 2 3 4 5; do kill -0 "$OLD_PID" 2>/dev/null || break; sleep 1; done
-  kill -0 "$OLD_PID" 2>/dev/null && { echo "  强制终止"; kill -9 "$OLD_PID" 2>/dev/null || true; sleep 1; }
-fi
+# 3) 优雅重启:优先 launchd 托管(2026-11-29 治理「手动实例错位」:此前 nohup 实例读 env 文件
+#    PORT=3001,与公网链路 3002(plist)错位,每次部署残留 3001 僵尸;现检测到 launchd 托管
+#    即 kickstart 强制重启,单实例归一;未托管才回退手动路径且显式导出 PORT)
+LABEL="com.yyc3.leisure-api-prod"
+if launchctl list "$LABEL" >/dev/null 2>&1; then
+  echo "── launchd 托管($LABEL):kickstart 强制重启"
+  launchctl kickstart -k "gui/$(id -u)/$LABEL"
+else
+  OLD_PID="$(lsof -t -iTCP:"$PORT" -sTCP:LISTEN 2>/dev/null || true)"
+  if [ -n "$OLD_PID" ]; then
+    echo "── 停旧实例 PID=$OLD_PID(:$PORT)"
+    kill "$OLD_PID" 2>/dev/null || true
+    for _ in 1 2 3 4 5; do kill -0 "$OLD_PID" 2>/dev/null || break; sleep 1; done
+    kill -0 "$OLD_PID" 2>/dev/null && { echo "  强制终止"; kill -9 "$OLD_PID" 2>/dev/null || true; sleep 1; }
+  fi
 
-# 4) 起新实例(nohup 脱离会话;日志按日追加)
-LOG="services/leisure-api/prod-$(date +%Y%m%d).log"
-echo "── 启动新实例 :$PORT(日志 $LOG)"
-nohup node --env-file="$PROD_ENV" services/leisure-api/dist/main.js >> "$LOG" 2>&1 &
+  # 4) 起新实例(nohup 脱离会话;日志按日追加;显式 PORT 压过 env 文件的 3001)
+  LOG="services/leisure-api/prod-$(date +%Y%m%d).log"
+  echo "── 启动手动实例 :$PORT(日志 $LOG;显式 PORT 防错位)"
+  PORT="$PORT" nohup node --env-file="$PROD_ENV" services/leisure-api/dist/main.js >> "$LOG" 2>&1 &
+fi
 
 # 5) 就绪探针(生产关 Swagger,探公开路由的任意 HTTP 应答而非特定码)
 for _ in $(seq 1 10); do

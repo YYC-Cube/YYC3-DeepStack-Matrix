@@ -154,6 +154,18 @@ export default function MChatPage(): React.JSX.Element {
     return () => { stop = true; clearInterval(timer) }
   }, [active, wsOk])
 
+  // 已读水位轻刷(2026-11-29 补:读事件无 WS 推送,仅进房拉一次会滞后;房内每 10s,与 WS/轮询无关)
+  useEffect(() => {
+    if (active === null) return
+    const gid = active.id
+    const rsTimer = setInterval(() => {
+      void req<{ rows: Array<{ userScope: string; userId: number; watermark: number }> }>('GET', '/chat/groups/' + String(gid) + '/read-state')
+        .then((r) => setReadStates(r.rows))
+        .catch(() => undefined)
+    }, 10_000)
+    return () => { clearInterval(rsTimer) }
+  }, [active])
+
   // WS 实时通道(深化:连接→join 房间→onmessage 增量;失败静默回落轮询)
   useEffect(() => {
     if (active === null || token === null || token === '') return

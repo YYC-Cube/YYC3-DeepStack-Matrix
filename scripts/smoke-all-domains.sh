@@ -5,7 +5,7 @@
 #      需账号:SMOKE_ACCOUNT/SMOKE_PASSWORD(缺省 admin/123456;生产用临时冒烟号,跑完即删)
 #      生产:SMOKE_ACCOUNT=手机号 bash scripts/smoke-all-domains.sh https://lm.0379.pro
 # 输出逐域 PASS/FAIL;exit=FAIL 数
-BASE="${1:-http://127.0.0.1:3001/api/v1}"
+BASE="${1:-http://127.0.0.1:3001}"
 API_URL="${BASE%/}/api/v1"
 ACCOUNT="${SMOKE_ACCOUNT:-admin}"
 PASSWORD="${SMOKE_PASSWORD:-123456}"

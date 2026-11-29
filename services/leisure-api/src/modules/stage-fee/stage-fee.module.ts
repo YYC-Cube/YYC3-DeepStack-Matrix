@@ -548,6 +548,11 @@ export class StageFeeController {
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string,
   ): Promise<unknown> {
+    if (!businessDateFrom || !businessDateTo ||
+        Number.isNaN(new Date(businessDateFrom).getTime()) ||
+        Number.isNaN(new Date(businessDateTo).getTime())) {
+      throw new BadRequestException('businessDateFrom/businessDateTo 必填(YYYY-MM-DD)')
+    }
     const user = (req as ReqWithUser).user
     return this.svc.txns({
       storeId: user?.storeId ?? 1,

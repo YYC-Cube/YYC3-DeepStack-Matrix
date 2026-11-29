@@ -89,7 +89,7 @@
 | ai-family→business | 5 处:hotel-engines(AIFamilyHotelManager/HOTEL_ROLES/ai-learning-engine/hotel-knowledge-base/hotel-voice-service) | **方向可疑**:家族域消费业务域酒店引擎——业务域含家族专用引擎,归属可疑 | **裁决点**:hotel-engines 是「家族的酒店玩法」还是「business 的能力」?若前者,迁 ai-family;若后者,登记合法 |
 | (域内自引) ops→ops / monitor→monitor | 各 4-13 处子路径自引 | 域内合法 | 无需处置 |
 
-**结构性注记**:①包名双前缀(@yyc3 九包 / @yyc3-deepstack 四包)并存——**统一命名归 Owner 拍板**(此前 ide 改名事故的根因之一即改名不彻底);②dependency-cruiser 边界规则(#5 原始建议)随 P1 批次,规则集可直接以本表为蓝本。
+**结构性注记**:①包名双前缀=**谱系定案非债务**(YYC3-Package-Ops 治理台账 sess_99c446d8 已拍板:`@yyc3/*`=Family 血统、`@yyc3-deepstack/*`=DeepStack 血统;DeepStack 四包 core/store/ui/ide 已迁 scope 并 npm 首发 0.1.0/ide 0.2.1,九包留 `@yyc3/*` 属 Family 血统寄居 DeepStack 仓,是否续迁 DeepStack scope 仍待 Owner);②dependency-cruiser 边界规则(#5 原始建议)随 P1 批次,规则集可直接以本表为蓝本;③IDEPanel 纳入已**明确放弃**(Owner 2026-11-29 裁决:整族 38 导出已在 packages/ide,拷入=重资产重复,消费=破自包含红线)。
 
 ## 变更记录
 
@@ -104,3 +104,4 @@
 | v1.2.3 | 2026-11-29 | **music 试点形态 Owner 裁决落档:自包含优先**——不建 packages/music,音乐逻辑链留驻 app-ai-assistant(与 2026-11-27 自包含红线一致),试点转为 app 内能力预研;§三.3 在案事项清空 | DeepStack-Matrix 维护会话 |
 | v1.3.0 | 2026-11-29 | **CI 修复第二波:四端测试步转绿**。第一波修复后 gates 脚本全绿但 CI 测试步首度真正执行(此前因 gates 前置失败被 skip 数周),存量债现形:app-web-full 18/289 文件失败。根因=dist 形制(#28)下 vi.mock 以包子路径注册而 dist 产物内部相对导入,mock 按 resolved id 拦截两 id 不一致全部失效。修复=web-full vitest 源码解析插件(kebab↔PascalCase 大小写+连字符不敏感定位包 src,import 与 mock 落同一 id;裸包名根出口映射 ide→IDEPanel/core/store/ui→index.ts),定位失败落回 dist 不改既有可用路径;桌面/经典/沙箱三端以 dist 直采通过不动。验证:web-full 289 文件/5065 用例全绿,desktop/classic 本地预检 exit 0 | DeepStack-Matrix 维护会话 |
 | v1.3.1 | 2026-11-29 | **main CI 全绿恢复**(ac47403,run 46182482336:gates+lighthouse+sast 三 job success,自 bb373c4 起 8 笔红后首绿)。第三波=web-classic/desktop 同病(web-full/sandbox 同款源码解析插件),本地显式退出码验证 classic 265/4649+desktop 265/4649 全绿;四端 CI 串行实证 web-full 289/5065→sandbox 118/1865→classic 265/4649→desktop 265/4649 逐波转绿。连带完成:CLITerminal 复用批次(app-ai-assistant 页面卡第 9 张,自包含维持)。**流程教训再强化:验证退出码严禁经管道**(classic/desktop 首轮预检被 |tail 假绿骗过,四端 CI 才现形;纪律=日志落文件+显式 $?) | DeepStack-Matrix 维护会话 |
+| v1.4.0 | 2026-11-29 | **IDEPanel Owner 裁决落档:明确放弃** + **§六 双前缀定性修正**(谱系定案非债务,引 Package-Ops sess_99c446d8: @yyc3/*=Family 血统|@yyc3-deepstack/*=DeepStack 血统,四包已迁 scope 并 npm 首发,九包是否续迁仍待 Owner)+**远程分支治理**:删除已合并陈旧分支 origin/feat/app-ai-assistant-tests;12 npm+5 actions=17 个 dependabot PR 全量 `@dependabot rebase` 到绿 main(patch/minor 8 个将走 auto-merge workflow 自动收口;major 7 个[zod3→4/vitest4×2/nestjs10→11/actions 系 5 个]留评审) | DeepStack-Matrix 维护会话 |

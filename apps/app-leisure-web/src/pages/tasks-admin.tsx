@@ -321,8 +321,8 @@ export default function TasksAdminPage(): React.JSX.Element {
                     setForm({ ...form, title: tpl.title, type: tpl.type, targetCount: String(tpl.targetCount), startAt: fmt(from), endAt: fmt(to), recurrence: tpl.recurrence })
                     void req('POST', '/tasks/templates/' + String(tpl.id) + '/apply', {})
                       .then(() => {
-                        // 即时生效:回读模板库(套用次数「(用过N次)」标注与高频排序即时刷新)
-                        void req<{ rows: TplRow[] }>('GET', '/tasks/templates').then((r) => setTemplates(r.rows)).catch(() => undefined)
+                        // 即时生效:load() 一并回读模板库(套用次数「(用过N次)」标注与高频排序即时刷新)
+                        return load()
                       })
                       .catch(() => undefined)
                     toast.success('模板已套用:' + tpl.name)

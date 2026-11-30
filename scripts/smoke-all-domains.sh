@@ -20,6 +20,14 @@ TOKEN="$(curl -s --max-time 8 -X POST "$API_URL/auth/admin/login" -H 'Content-Ty
 if [ -z "$TOKEN" ]; then echo "[FAIL] 登录失败,冒烟中止"; exit 99; fi
 AUTH="Authorization: Bearer $TOKEN"
 g() { curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "$AUTH" "$API_URL$1"; }
+# 群 id 动态化(2026-11-30:取首群,不再写死 1;e2e-ui python 脚本仍按 id=1 约定)
+GID="$(curl -s --max-time 8 -H "$AUTH" "$API_URL/chat/groups" | python3 -c "
+import json,sys
+d=json.load(sys.stdin)
+rows=(d.get('data') or {})
+rows=rows.get('rows') if isinstance(rows,dict) else rows
+print(rows[0]['id'] if rows else '')" 2>/dev/null)"
+GID="${GID:-1}"
 
 echo "── 档案域 ──"
 chk 艺人列表 200 "$(g /artists)"
@@ -55,8 +63,8 @@ chk 商品管理 200 "$(g /goods)"
 echo "── 沟通域 ──"
 chk 群列表 200 "$(g /chat/groups)"
 chk 表情统计 200 "$(g /chat/emoji-stats)"
-chk 群成员名单 200 "$(g /chat/groups/1/members)"
-chk 读水位列表 200 "$(g /chat/groups/1/read-state)"
+chk 群成员名单 200 "$(g "/chat/groups/$GID/members")"
+chk 读水位列表 200 "$(g "/chat/groups/$GID/read-state")"
 chk "建群负例·空名400" 400 "$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 -X POST -H "$AUTH" -H 'Content-Type: application/json' -d '{}' "$API_URL/chat/groups")"
 
 echo "── 员工/组织域 ──"

@@ -124,7 +124,7 @@ export default function MChatPage(): React.JSX.Element {
 
   // 聊天室轮询(3s;增量 after=lastId)
   useEffect(() => {
-    if (active === null || wsOk) return
+    if (active === null) return
     let stop = false
     const pull = async (): Promise<void> => {
       try {
@@ -149,22 +149,24 @@ export default function MChatPage(): React.JSX.Element {
         /* 轮询静默 */
       }
     }
-    void pull()
-    const timer = setInterval(() => { void pull() }, 3000)
-    return () => { stop = true; clearInterval(timer) }
+    void pull() // 挂载/wsOk 翻转(重连)即拉一次:补断线窗口漏掉的 chat:message 推送
+    const timer = wsOk ? null : setInterval(() => { void pull() }, 3000)
+    return () => { stop = true; if (timer !== null) clearInterval(timer) }
   }, [active, wsOk])
 
   // 已读水位轻刷(2026-11-29 补:读事件无 WS 推送,仅进房拉一次会滞后;房内每 10s,与 WS/轮询无关)
   useEffect(() => {
     if (active === null) return
     const gid = active.id
-    const rsTimer = setInterval(() => {
+    const fetchRs = (): void => {
       void req<{ rows: Array<{ userScope: string; userId: number; watermark: number }> }>('GET', '/chat/groups/' + String(gid) + '/read-state')
         .then((r) => setReadStates(r.rows))
         .catch(() => undefined)
-    }, 10_000)
+    }
+    fetchRs() // 挂载/wsOk 翻转(重连)即拉快照:补断线窗口漏掉的 chat:read 推送
+    const rsTimer = setInterval(fetchRs, 10_000)
     return () => { clearInterval(rsTimer) }
-  }, [active])
+  }, [active, wsOk])
 
   // WS 实时通道(深化:连接→join 房间→onmessage 增量;失败静默回落轮询)
   useEffect(() => {

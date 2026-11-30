@@ -135,10 +135,10 @@ export default function Chat() {
     return () => clearInterval(timer)
   }, [loadGroups])
 
-  // 聊天室 3s 增量轮询(fallback;WS 已连通时不打)
+  // 聊天室增量轮询(fallback;WS 已连通时不打定时;挂载/wsOk 翻转(重连)即拉一次补断线窗口)
   useEffect(() => {
-    if (active === null || wsOk) return
-    const timer = setInterval(() => {
+    if (active === null) return
+    const pullOnce = (): void => {
       const g = activeRef.current
       if (g === null) return
       void chatMessages(g.id, lastIdRef.current)
@@ -164,15 +164,17 @@ export default function Chat() {
           writeRead(g.id, lastIdRef.current)
         })
         .catch(() => undefined)
-    }, 3000)
-    return () => clearInterval(timer)
+    }
+    pullOnce()
+    const timer = wsOk ? null : setInterval(pullOnce, 3000)
+    return () => { if (timer !== null) clearInterval(timer) }
   }, [active, wsOk])
 
   // 已读水位定时刷新(2026-11-29 补:读事件无 WS 推送,仅进房拉一次会滞后;房内每 10s 轻刷)
   useEffect(() => {
     if (active === null) return
     const gid = active.id
-    const timer = setInterval(() => {
+    const fetchRs = (): void => {
       const auth = loadAuth()
       if (auth === null) return
       void Taro.request({
@@ -186,9 +188,11 @@ export default function Chat() {
           if (json.code === 0 && json.data !== undefined) setReadStates(json.data.rows)
         })
         .catch(() => undefined)
-    }, 10_000)
+    }
+    fetchRs() // 挂载/wsOk 翻转(重连)即拉快照:补断线窗口漏掉的 chat:read 推送
+    const timer = setInterval(fetchRs, 10_000)
     return () => clearInterval(timer)
-  }, [active])
+  }, [active, wsOk])
 
   // WS 实时通道(优先;2026-11-07):join 当前群→chat:message 追加/chat:react 更新/chat:retract 标记;断线自动回落轮询
   const wsRef = useRef<WebSocket | null>(null)

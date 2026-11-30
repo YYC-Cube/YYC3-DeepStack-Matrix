@@ -42,6 +42,15 @@ async function assertDbSchemaUpToDate(): Promise<void> {
 }
 
 async function bootstrap(): Promise<void> {
+  // 进程级守卫(2026-11-30:dev 实测一次漏网 Promise 拒绝即整进程退出——Node 默认 unhandledRejection=crash;
+  // 生产靠 launchd 拉起=静默闪断。现:拒绝=响亮记录续跑;同步异常=退出交 launchd 干净重启)
+  process.on('unhandledRejection', (reason) => {
+    new Logger('process').error('unhandledRejection: ' + (reason instanceof Error ? (reason.stack ?? reason.message) : String(reason)))
+  })
+  process.on('uncaughtException', (err) => {
+    new Logger('process').error('uncaughtException: ' + (err.stack ?? err.message) + ' —— 退出,交由进程管理器重启')
+    process.exit(1)
+  })
   await assertDbSchemaUpToDate()
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     // 生产置于 LB/nginx 之后

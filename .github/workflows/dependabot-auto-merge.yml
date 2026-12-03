@@ -8,7 +8,7 @@ jobs:
     if: github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: dependabot/fetch-metadata@v2
+      - uses: dependabot/fetch-metadata@v3
         id: meta
       # contains 直接对字符串做子串判定;fromJSON 包裹会把非 JSON 字符串
       # "version-update:semver-*" 解析炸掉(表达式抛错=步骤失败,auto-merge 永不生效)

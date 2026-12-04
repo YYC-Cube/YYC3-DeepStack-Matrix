@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.yyc3.leisure-alert-notify</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/yanyu/YYC-Cube/personal/YYC3-DeepStack-Matrix/scripts/alert-mac-notify.sh</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>120</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/tmp/yyc3-leisure-alert-notify.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/yyc3-leisure-alert-notify.err</string>
+</dict>
+</plist>

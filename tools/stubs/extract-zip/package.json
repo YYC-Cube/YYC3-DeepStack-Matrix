@@ -1,0 +1,8 @@
+{
+  "name": "extract-zip",
+  "version": "2.0.1",
+  "private": true,
+  "description": "安全 stub：替代 extract-zip@2（@puppeteer/browsers 的 Chrome 解压依赖）。上游 latest 仍 2.0.1，GHSA-jmr9-qjv8-65gv / GHSA-7pqw-9j4j-h8q3（high，symlink 路径穿越）无补丁；3.x 为 ESM-only 且 @puppeteer/browsers 2.x 为 CJS require，无法升级。CI 与本地 Lighthouse 均使用系统 Chrome（浏览器下载路径不触达），此 stub 使漏洞包物理移出依赖树；误用时显式报错。",
+  "main": "index.js",
+  "license": "MIT"
+}

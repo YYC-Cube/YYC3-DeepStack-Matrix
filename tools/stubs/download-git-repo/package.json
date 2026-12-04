@@ -1,0 +1,8 @@
+{
+  "name": "download-git-repo",
+  "version": "3.0.2",
+  "private": true,
+  "description": "安全 stub：替代 download-git-repo@3（@tarojs/cli 的 taro init 模板下载依赖）。上游 2021 停维护，传递 decompress@4（2 critical + 2 moderate）/git-clone@0.1（high）/got@8 等无补丁漏洞。本项目禁用 taro init（模板本地化），此 stub 使漏洞链物理移出依赖树；误用时显式报错而非静默失败。",
+  "main": "index.js",
+  "license": "MIT"
+}

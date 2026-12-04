@@ -6,7 +6,7 @@
 
 > **命名说明**(移交清单 #7 处置,2026-11-07):本仓 slug 为 **DeepStack-Matrix**——即 CloudPivot Matrix 家族的 monorepo 底座实现(后端服务/领域单源包/共享组件库);品牌叙事沿用家族名 CloudPivot Intelli-Matrix,两者并存不冲突。
 
-**言启象限 · 语枢未来 | 六端一核 · 十三包同源 · 全链路质量门禁(G1-G7 元门禁全覆盖)**
+**言启象限 · 语枢未来 | 七端 · 十三包 · 服务一栈 · 全链路质量门禁(G0-G7) · 依赖安全零告警**
 
 `一码四形态` `Monorepo` `React 19` `TypeScript strict` `Vite 8` `pnpm workspace` `shadcn/ui + Radix`
 
@@ -19,7 +19,13 @@
 [![tsc](https://img.shields.io/badge/tsc-13%20pkgs%20%2B%206%20apps%20%C2%B7%200%20errors-blue)](scripts/verify-gates.sh)
 [![复用率](https://img.shields.io/badge/%E4%B8%89%E7%AB%AF%E5%87%80%E6%89%BF%E6%8E%A5%E7%8E%87-83.5%25%20%C2%B7%20DoD%E2%89%A580%25-success)](scripts/reuse-report.mjs)
 [![i18n 裸键](https://img.shields.io/badge/i18n%E8%A3%B8%E9%94%AE-0%20%C2%B7%201220%20keys-success)](scripts/i18n-bare-key-scan.mjs)
-[![视觉基线](https://img.shields.io/badge/%E8%A7%86%E8%A7%89%E5%9F%BA%E7%BA%BF-61%E5%BC%A0%20%C2%B7%20diff%E2%89%A40.5%25-purple)](docs/YYC3-组件拆分-指导文档/)
+[![视觉基线](https://img.shields.io/badge/%E8%A7%86%E8%A7%89%E5%9F%BA%E7%BA%BF-61%E5%BC%A0%20%C2%B7%20diff%E2%89%A40.5%25-purple)](docs/YYC3-质量-测试覆盖率实况-20261204.md   # 覆盖率实况（7 包 ≥85 + 端侧路线）
+docs/YYC3-质量-依赖安全闭环-20261204.md     # 依赖安全闭环（176→0 全程）
+docs/YYC3-风险移交-台账/                     # 风险移交处置台账（含 v1.6.0 安全批次）
+docs/YYC3-组件拆分-指导文档/)
+[![audit](https://img.shields.io/badge/pnpm%20audit-0%20vulnerabilities-success)](docs/YYC3-质量-依赖安全闭环-20261204.md)
+[![覆盖率](https://img.shields.io/badge/%E5%8C%85%E8%A6%86%E7%9B%96%E7%8E%87-7%20%E5%8C%85%C3%9785%25%EF%BC%88%E5%9B%9B%E9%A1%B9%EF%BC%89-brightgreen)](docs/YYC3-质量-测试覆盖率实况-20261204.md)
+[![测试](https://img.shields.io/badge/%E6%B5%8B%E8%AF%95-13%E5%8C%85%2B%E4%BA%94%E7%AB%AF%20%C2%B7%20CI%20%E5%9B%9B%20job-blue)](.github/workflows/ci.yml)
 
 <!-- ━━ ③ 技术栈 ━━ -->
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
@@ -50,19 +56,24 @@
 > **Words Initiate Quadrants, Language Serves as Core for the Future**
 > **万象归元于云枢 · 深栈智启新纪元**
 
-**YYC³ CloudPivot Intelli-Matrix** 是「YYC³ Family 本地闭环多端推理矩阵数据看盘系统」——由四个同源历史项目（P1 结构范式 / P2 沙箱韧性 / P3 工程门禁 / P4 功能纵深）经统一拆分收敛而成的 **pnpm Monorepo**：四端应用共享 **@yyc3/* 十二包**，覆盖 AI Family 智能体矩阵、监控中心、运维管理、智慧酒店、通讯基站、IDE 开发工具等八大业务域。工作区目录名 **YYC3-DeepStack-Matrix（深栈矩阵）**——出处「深栈智启新纪元」：十二包深栈能力层托举四端。
+**YYC³ CloudPivot Intelli-Matrix** 是「YYC³ Family 本地闭环多端推理矩阵数据看盘系统」——由四个同源历史项目（P1 结构范式 / P2 沙箱韧性 / P3 工程门禁 / P4 功能纵深）经统一拆分收敛而成的 **pnpm Monorepo**：
+
+> 🧩 **七端**（4 同源 Web/桌面 + 沙箱 + 小程序 + 独立浮窗应用） · 📦 **十三包**（`@yyc3/*` 九包 + `@yyc3-deepstack/*` 四包） · ⚙️ **服务一栈**（`services/leisure-api`：Nest 11 + Prisma/Postgres + Redis）
+
+覆盖 AI Family 智能体矩阵、监控中心、运维管理、智慧酒店、通讯基站、IDE 开发工具、AI 音乐创作等业务域。工作区目录名 **YYC3-DeepStack-Matrix（深栈矩阵）**——出处「深栈智启新纪元」：十三包深栈能力层托举七端。
 
 ---
 
 ## 目录
 
 1. [快速开始](#一快速开始)
-2. [仓库拓扑：四端 + 十二包](#二仓库拓扑四端--十二包)
-3. [图文可视化体系设计](#三图文可视化体系设计)
-4. [质量门禁体系](#四质量门禁体系)
-5. [开发者工作流](#五开发者工作流)
-6. [文档体系索引](#六文档体系索引)
-7. [社区与贡献](#七社区与贡献)
+2. [仓库拓扑：七端 · 十三包 · 服务一栈](#二仓库拓扑七端--十三包--服务一栈)
+3. [架构总览（图标可视化）](#三架构总览图标可视化)
+4. [视觉资产分层](#四视觉资产分层l1-l4)
+5. [质量门禁与安全体系](#五质量门禁与安全体系)
+6. [开发者工作流](#六开发者工作流)
+7. [文档体系索引](#七文档体系索引)
+8. [社区与贡献](#八社区与贡献)
 
 ---
 
@@ -72,15 +83,21 @@
 # 环境要求：Node ≥ 22 / pnpm ≥ 10（packageManager 锁 12.11.2）/ Python 3（可选：视觉比对脚本）
 pnpm install                 # 安装（workspace 全量）
 
-# 四端并行开发（端口纪律：3030 起，占用即上移）
-pnpm --filter @yyc3/app-web-full dev       # P1 完整版   → http://localhost:3030
-pnpm --filter @yyc3/app-sandbox-lite dev   # P2 沙箱版   → http://localhost:3031
-pnpm --filter @yyc3/app-desktop dev        # P3 桌面版   → http://localhost:3032（Electron: electron:dev）
-pnpm --filter @yyc3/app-web-classic dev    # P4 经典版   → http://localhost:3033
+# 七端开发（端口纪律：3030 起，占用即上移）
+pnpm --filter @yyc3/app-web-full dev         # P1 完整版        → http://localhost:3030（首页时钟环）
+pnpm --filter @yyc3/app-sandbox-lite dev     # P2 沙箱版        → http://localhost:3031
+pnpm --filter @yyc3/app-desktop dev          # P3 桌面版        → http://localhost:3032（Electron: electron:dev）
+pnpm --filter @yyc3/app-web-classic dev      # P4 经典版        → http://localhost:3033
+pnpm --filter @yyc3/app-leisure-web dev      # 休闲管理 Web 端  → http://localhost:3040（消费 leisure-api）
+pnpm --filter @yyc3/app-ai-assistant dev     # AI 浮窗独立应用  → http://localhost:3120（双形态：独立/可插拔）
+pnpm --filter @yyc3/app-mp-artist build:weapp # 小程序端（Taro4 构建产物）
 
 # 一键质量门禁（提交前必过）
 pnpm gates                  # 全量六阶段（含四端 build）
 pnpm gates:quick            # 快速四阶段（跳 build）
+
+# 安全审计（提交前必过；当前 0 告警）
+pnpm audit
 
 # 测试
 pnpm --filter @yyc3/app-web-full test -- --run
@@ -93,110 +110,127 @@ pnpm -r --filter './packages/*' test:coverage
 pnpm --filter @yyc3/app-ai-assistant test:coverage
 ```
 
-> **覆盖率实况（2026-12-04）**：**7 个包四项 ≥85**（core/store/ui/ide/leisure-core/theme/business）；
-> 端侧 ai-assistant 77.78%、web-full 64.4%、sandbox-lite 38.2%——达标路线（P1-P5 分批）见
+> **覆盖率实况（2026-12-04）**：**7 个包四项 ≥85**（core/store/ui/ide/leisure-core/theme/business，
+> CI coverage job 强门禁）；端侧 ai-assistant **81.38%**（31 文件/259 用例）、web-full 64.4%、classic 52.1%、
+> desktop 52.0%、sandbox-lite 38.2%——端侧达标路线（P1-P5 分批）见
 > [docs/YYC3-质量-测试覆盖率实况-20261204.md](docs/YYC3-质量-测试覆盖率实况-20261204.md)。
+> **依赖安全**：`pnpm audit` **0 告警**（176→0 全程见 [docs/YYC3-质量-依赖安全闭环-20261204.md](docs/YYC3-质量-依赖安全闭环-20261204.md)）。
 
 > **认证进入**：未登录访问任意路由会重定向 Login；点击 **GHOST MODE** 可全权进入（开发/演示态）。
 
 ---
 
-## 二、仓库拓扑：四端 + 十二包
+## 二、仓库拓扑：七端 · 十三包 · 服务一栈
 
 ```text
 YYC3-DeepStack-Matrix/
-├── apps/                          # 四端应用（同源四形态）
-│   ├── app-web-full/              # P1 完整版 —— 结构最规范（modules 域组织 + 首页时钟环）
-│   ├── app-sandbox-lite/          # P2 沙箱版 —— Figma Make 特化（React 18 独立演进）
-│   ├── app-desktop/               # P3 桌面版 —— Electron + 工程化最强（CI/Docker 遗产源）
-│   └── app-web-classic/           # P4 经典版 —— 功能纵深（8 角色 Agent 全集）
+├── 🖥️ apps/                          # 七端应用
+│   ├── app-web-full/                # P1 完整版 —— 结构最规范（modules 域组织 + 首页时钟环）  :3030
+│   ├── app-sandbox-lite/            # P2 沙箱版 —— Figma Make 特化（React 18 独立演进）        :3031
+│   ├── app-desktop/                 # P3 桌面版 —— Electron 42（打包/CI 遗产源）              :3032
+│   ├── app-web-classic/             # P4 经典版 —— 功能纵深（8 角色 Agent 全集）              :3033
+│   ├── app-leisure-web/             # 休闲管理 Web 端 —— 消费 leisure-api + leisure-core      :3040
+│   ├── app-ai-assistant/            # AI 浮窗独立应用 —— 双形态（独立 / 宿主可插拔），自包含红线 :3120
+│   └── app-mp-artist/               # 小程序端 —— Taro 4（weapp 构建产物）
 │
-├── packages/                      # @yyc3/* 十二包（源码直编：exports → src/*.ts）
-│   ├── theme/    → 主题令牌单源（8 域主题）
-│   ├── ui/       → 49 件 shadcn/Radix 同源组件（GlassCard/YYC3Logo 品牌）
-│   ├── core/     → 引擎层（db-adapter 注册表 + database 引擎 + i18n + hooks + types 1714L）
-│   ├── store/    → zustand 状态域（slices + offline）
-│   ├── ai/       → AI 域组件（4 组件）
-│   ├── monitor/  → 监控中心（21 组件）
-│   ├── ops/      → 运维管理（20 组件 + full-backup）
-│   ├── admin/    → 系统管理（16 组件）
-│   ├── business/ → 业务引擎（hotel-engines + comm-station）
-│   ├── ai-family/→ AI Family 特深域（87 件：组件+slices+hotel-bridge+HotelDashboard）
-│   ├── ide/      → IDE 开发工具（39 件：CodeEditor/theme-presets/ArchitectureAudit）
-│   └── shell/    → 壳层（Layout/Sidebar/CommandPalette + NavRegistry 单源）
+├── 📦 packages/                      # 十三包（源码直编：exports → src/*.ts）
+│   ├─ 基础层
+│   │   ├── theme/       → 主题令牌单源（8 域主题；覆盖率 96）
+│   │   ├── ui/          → shadcn/Radix 同源组件（GlassCard/YYC3Logo 品牌）
+│   │   ├── core/        → 引擎层（types 单源 + db-adapter/database + i18n + hooks + CRDT）
+│   │   └── store/       → zustand 状态域（slices + offline）
+│   ├─ 业务域层
+│   │   ├── ai-family/   → AI Family 特深域（87 件：组件+slices+HotelDashboard）
+│   │   ├── monitor/     → 监控中心（21 组件 + AISuggestion）
+│   │   ├── ops/         → 运维管理（20 组件 + full-backup）
+│   │   ├─ admin/        → 系统管理（16 组件）
+│   │   ├── business/    → 业务引擎（hotel-engines + comm-station；含知识库/语音/学习引擎）
+│   │   ├── ai/          → AI 域组件（模型面板/诊断）
+│   │   └─ ide/          → IDE 开发工具（CodeEditor/theme-presets/ArchitectureAudit）
+│   ├─ 壳层
+│   │   └─ shell/        → Layout/Sidebar/CommandPalette + NavRegistry 单源
+│   └─ 领域单源
+│       └─ leisure-core/ → 营业日/台费/台票/定价/API Client（Web+PWA+Taro+后端共用）
 │
-├── scripts/                       # 质量门禁工具链
-│   ├── verify-gates.sh            # G1-G6 六阶段一键门禁
-│   ├── mock-audit.mjs             # 失效 vi.mock 扫描（STALE=0）
-│   ├── i18n-bare-key-scan.mjs     # i18n 裸键扫描（字符级 lexer 解析语言包）
-│   └── reuse-report.mjs           # 复用率双口径报表（import / 域组件承接率）
+├── ⚙️ services/
+│   └── leisure-api/                 # Nest 11 + Prisma/Postgres + Redis（业务后端，prod :3002）
 │
-├── .github/workflows/
-│   ├── ci.yml                     # push/PR：gates + SAST(CodeQL) + Lighthouse(≥0.9)
-│   └── release.yml                # tag v*：Electron 三平台 matrix + Docker GHCR
+├── 🛡️ tools/stubs/                  # 安全 stub（无补丁漏洞链物理移出）：download-git-repo / extract-zip
 │
-├── public/                        # 静态资产 + 视觉基线截图归档
-└── docs/                          # 指导文档体系（见 §六）
+├── 🧰 scripts/                      # 质量门禁工具链
+│   ├── verify-gates.sh              # G0-G7 一键门禁（G0 包构建 → G7 目录全覆盖断言）
+│   ├── mock-audit.mjs               # 失效 vi.mock 扫描（STALE=0）
+│   ├── i18n-bare-key-scan.mjs       # i18n 裸键扫描（字符级 lexer 解析语言包）
+│   ├── reuse-report.mjs             # 复用率双口径报表（import / 域组件承接率）
+│   └── smoke-all-domains.sh         # 全域冒烟（38 域，部署后验证）
+│
+├── 🔁 .github/workflows/
+│   ├── ci.yml                       # push/PR：gates + coverage(85×4) + SAST(CodeQL) + Lighthouse(≥0.9)
+│   ├── dependabot-auto-merge.yml    # patch/minor 自动 rebase 合并（仓库仅允许 rebase）
+│   └── release.yml                  # tag v*：Electron 三平台 matrix + Docker GHCR
+│
+├── 🖼️ public/                       # 静态资产 + 视觉基线截图归档
+└── 📚 docs/                         # 指导文档体系（见 §六）
 ```
-
-**系统架构总览（ASCII · 分层全景）**：
-
-```text
-╔══════════════════════════════════════════════════════════════════════════════╗
-║  质量门禁环绕层   pnpm gates → G1 十二包tsc / G2 四端tsc / G3 四端build      ║
-║  （verify-gates.sh） G4 vi.mock / G5 i18n裸键 / G6 复用率83.5%               ║
-║                   ci.yml: gates+SAST+Lighthouse≥0.9 ⇢ release.yml: tag v*    ║
-╠══════════════════════════════════════════════════════════════════════════════╣
-║  四端应用层 apps/          （hash 路由 + GHOST MODE 认证门禁）               ║
-║  ┌──────────────┬──────────────┬──────────────┬──────────────┐               ║
-║  │ app-web-full │app-sandbox-  │ app-desktop  │app-web-      │               ║
-║  │ P1 完整版    │lite P2 沙箱  │ P3 桌面版    │classic P4    │               ║
-║  │ :3030        │React18 独立  │Electron      │经典版 :3033  │               ║
-║  │ 首页时钟环   │壳层留端      │:3032         │功能纵深      │               ║
-║  └──────┬───────┴──────┬───────┴──────┬───────┴──────┬───────┘               ║
-║         └──────────────┴──────┬───────┴──────────────┘                       ║
-║                                ▼  workspace:* 源码直编                       ║
-╠══════════════════════════════════════════════════════════════════════════════╣
-║  壳层 @yyc3/shell（13 件）  Layout/Sidebar/TopBar/BottomNav/CommandPalette⌘K ║
-║                            Login/ErrorBoundary + NavRegistry 导航单源        ║
-╠══════════════════════════════════════════════════════════════════════════════╣
-║  业务域包层（七大域 · 八大导航全覆盖）                                       ║
-║  ┌─────────────┬─────────────┬─────────────┬─────────────────────────┐       ║
-║  │ ai-family   │ monitor     │ ops         │ admin                   │       ║
-║  │ 87 件特深域 │ 监控 21 组件│ 运维 20 组件│ 系统 16 组件             │      ║
-║  │ +HotelDash  │ +AISuggest  │ +full-backup│                         │       ║
-║  ├─────────────┼─────────────┴─────────────┼─────────────────────────┤       ║
-║  │ business    │ ai（AI 域 4 组件）         │ ide                    │       ║
-║  │ hotel引擎   │                           │ 39 件 CodeEditor       │        ║
-║  │ +comm基站   │                           │ +ArchitectureAudit     │        ║
-║  └──────┬──────┴────────────┬──────────────┴───────────┬─────────────┘       ║
-║         │        ai-family→business 单向（防环）        │                    ║
-║         ▼                                            ▼                       ║
-╠══════════════════════════════════════════════════════════════════════════════╣
-║  状态层 @yyc3/store   zustand slices + offline + useOfflineMode              ║
-╠══════════════════════════════════════════════════════════════════════════════╣
-║  引擎层 @yyc3/core    types 单源 1714L（24 纯桥翻正）· i18n zh+en 双契约     ║
-║                      db-adapter 注册表 · database 引擎 9 件 · hooks · CRDT   ║
-╠══════════════════════════════════════════════════════════════════════════════╣
-║  基础层 @yyc3/ui      49 件 shadcn/Radix 同源（GlassCard/YYC3Logo 品牌）     ║
-║         @yyc3/theme   主题令牌单源（8 域主题）                               ║
-╚══════════════════════════════════════════════════════════════════════════════╝
-        │                                       │
-        ▼                                       ▼
-┌─────────────────────┐              ┌────────────────────────────┐
-│ 视觉资产（L3/L4）    │              │ 发布管线（release.yml）      │
-│ visual-baseline 61张 │              │ Electron 三平台 matrix      │
-│ toHaveScreenshot 参照│              │ Docker GHCR（monorepo 化）  │
-│ 历史截图 69 张 before │              │ gates 前置 → notify 汇总   │
-└─────────────────────┘              └────────────────────────────┘
-```
-
-> 依赖方向自上而下严格单向（无环）：apps → shell → 业务域 → store → core → ui/theme；
-> 类型唯一真源在 core/types，端侧 24 分件已翻正为纯 re-export 桥。
 
 ---
 
-## 三、图文可视化体系设计
+## 三、架构总览（图标可视化）
+
+> 图例：🎨 品牌/主题 ｜ 🧱 基础件 ｜ 🔌 引擎 ｜ 🗃️ 状态 ｜ 🧩 业务域 ｜ 🛰️ 服务 ｜ 🖥️ 端 ｜ ✅ 门禁 ｜ 🛡️ 安全
+
+```text
+╔══════════════════════════════════════════════════════════════════════════════════════╗
+║  ✅ 质量与安全环绕层（本地 pnpm gates ↔ CI 四 job 双轨）                              ║
+║  ┌──────────────────────────────────────┬───────────────────────────────────────┐   ║
+║  │ 🧪 G0 包产物构建（tsup → dist）        │ 🔐 coverage job（7 包 85%×4 强门禁）    │   ║
+║  │ 🔎 G1 十三包 tsc · G2 七端 tsc          │ 🛡️ SAST CodeQL（每笔）                  │   ║
+║  │ 🏗️ G3 七端 build（含 Taro weapp）       │ 🚦 Lighthouse perf ≥0.9（实测 0.94）    │   ║
+║  │ 🧹 G4 vi.mock · G5 i18n · G6 复用率     │ 📦 pnpm audit 0 告警（安全 override 制）│   ║
+║  │ 🧭 G7 目录全覆盖断言（新增端/包必入册）  │ 🤖 dependabot auto-merge（rebase）      │   ║
+║  └──────────────────────────────────────┴───────────────────────────────────────┘   ║
+╠══════════════════════════════════════════════════════════════════════════════════════╣
+║  🖥️ 端层（7 端 · hash 路由 + 认证门禁 + 测试矩阵五端）                                ║
+║  ┌────────────┬────────────┬────────────┬────────────┐   ┌──────────────────────┐   ║
+║  │🖥️ web-full │🧪 sandbox  │💻 desktop  │📱 web-     │   │🌐 leisure-web :3040 │   ║
+║  │:3030 P1    │:3031 P2    │:3032 P3    │classic :3033│  │🤖 ai-assistant :3120│   ║
+║  │时钟环首页   │React18 独立│Electron 42 │8 角色 Agent│  │📦 mp-artist (weapp)  │   ║
+║  └─────┬──────┴─────┬──────┴─────┬──────┴─────┬──────┘   └──────────┬───────────┘   ║
+║        └────────────┴──── workspace:* ────────┴─────────────────────┘              ║
+╠══════════════════════════════════════════════════════════════════════════════════════╣
+║  🧩 业务域包层（八大导航全覆盖）                                                     ║
+║  ┌───────────────┬───────────────┬───────────────┬───────────────────────────┐      ║
+║  │🪄 ai-family   │📊 monitor     │🛠️ ops         │🗂️ admin                   │      ║
+║  │87 件特深域    │21 组件        │20 组件+备份   │16 组件                    │      ║
+║  ├───────────────┼───────────────┼───────────────┼───────────────────────────┤      ║
+║  │🏨 business    │🤖 ai          │🧑‍💻 ide        │📡 leisure-core（领域单源）│      ║
+║  │hotel 引擎束   │模型面板/诊断  │CodeEditor     │营业日/台费/台票/定价/Client│     ║
+║  └───────┬───────┴───────┬───────┴───────┬───────┴─────────────┬─────────────┘      ║
+║          └─── 依赖单向（apps → shell → 业务域 → store → core → ui/theme）───┘        ║
+╠══════════════════════════════════════════════════════════════════════════════════════╣
+║  🚪 壳层 @yyc3/shell   Layout · Sidebar · BottomNav · CommandPalette(⌘K) · Login     ║
+╠══════════════════════════════════════════════════════════════════════════════════════╣
+║  🗃️ 状态层 @yyc3-deepstack/store   zustand slices + offline + useOfflineMode         ║
+╠══════════════════════════════════════════════════════════════════════════════════════╣
+║  🔌 引擎层 @yyc3-deepstack/core     types 单源 · i18n 三语契约 · db-adapter · CRDT    ║
+╠══════════════════════════════════════════════════════════════════════════════════════╣
+║  🧱 基础层 🎨 @yyc3/theme（8 域令牌） · @yyc3-deepstack/ui（shadcn/Radix 同源件）     ║
+╠══════════════════════════════════════════════════════════════════════════════════════╣
+║  🛰️ 服务层 services/leisure-api（Nest 11 · Prisma/Postgres · Redis · JWT/RBAC/幂等） ║
+║      ✓ 迁移→优雅重启编排（deploy-prod.sh） ✓ 全域冒烟 38/38                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════╝
+
+     🎯 交付形态：独立应用 / 宿主可插拔(widget) / Electron 桌面 / Taro 小程序 / 服务端 API
+     🛡️ 供应链：pnpm overrides 补丁线 + 无补丁链 stub 物理移除 + dependabot 自动合并
+```
+
+> 依赖方向自上而下严格单向（无环）：apps → shell → 业务域包 → store → core → ui/theme；
+> 类型唯一真源在 `@yyc3-deepstack/core/types`，端侧分件为纯 re-export 桥。
+> 服务端（services/leisure-api）依赖 `@yyc3/leisure-core` 领域单源，与七端共享同一契约。
+
+---
+
+## 四、视觉资产分层（L1-L4）
 
 本项目文档体系采用**四层图文资产**，各层职责与引用规范如下：
 
@@ -225,34 +259,54 @@ YYC3-DeepStack-Matrix/
 
 ---
 
-## 四、质量门禁体系
+## 五、质量门禁与安全体系
 
-### 本地六阶段（`pnpm gates`）
+### 本地八阶段（`pnpm gates` = `scripts/verify-gates.sh`）
 
 | 阶段 | 门禁 | 当前状态 |
 | ---- | ---- | ---- |
-| G1 | 十二包 tsc 全 0 | ✅ |
-| G2 | 四端 tsc 全 0 | ✅ |
-| G3 | 四端 build 全绿 | ✅ |
+| **G0** | 包产物构建（tsup：core/store/ui/ide 等 exports→dist） | ✅ 全绿（G1/测试消费前置） |
+| G1 | 十三包 tsc 全 0 | ✅ |
+| G2 | 七端 tsc 全 0 | ✅ |
+| G3 | 七端 build 全绿（含 Taro weapp） | ✅ |
 | G4 | 失效 vi.mock 扫描 STALE=0 | ✅ |
-| G5 | i18n 裸键扫描（三端+十一包，1220 keys） | ✅ 归零 |
+| G5 | i18n 裸键扫描（端+包全覆盖） | ✅ 归零 |
 | G6 | 复用率双口径报表 | ✅ 三端净 **83.5%**（DoD ≥80%） |
+| **G7** | 目录全覆盖断言（apps/* 与 packages/* 必须入册） | ✅ |
 
-### CI/CD（GitHub Actions）
+### CI/CD（GitHub Actions · 四 job）
 
-- **push/PR** → `ci.yml`：gates + 包测试（13 包）+ 端测试（五端，含 app-ai-assistant）+ **coverage job（包层 85%×4 强门禁）** + SAST（CodeQL）+ Lighthouse（performance ≥0.9，本地实测 **0.94**）
+| job | 内容 | 当前 |
+| ---- | ---- | ---- |
+| **gates** | verify-gates（G0-G7）+ 13 包测试（串行防 OOM）+ 五端 vitest（web-full/sandbox/classic/desktop/ai-assistant） | ✅ |
+| **coverage** | `pnpm -r --filter './packages/*' test:coverage`——7 包 85%×4 强门禁 + lcov 归档 | ✅ |
+| **sast** | CodeQL（javascript-typescript） | ✅ |
+| **lighthouse** | app-desktop 构建 + 起服 + perf ≥0.9（本地实测 0.94） | ✅ |
+
 - **tag v\*** → `release.yml`：发布必过质量关 → Electron 三平台 matrix（mac dmg / win nsis / linux AppImage+deb）+ Docker GHCR（monorepo 化 Dockerfile）→ 产物 artifact 上传 + 通知汇总
+
+### 🔐 依赖安全体系（`pnpm audit` = 0 告警）
+
+| 机制 | 说明 |
+| ---- | ---- |
+| **补丁线 overrides** | 根 `pnpm-workspace.yaml` 统一管理；runtime 优先、构建链分层（含 tar 8 / swiper 12 / WDS 5 / glob 14 等大版本跨越，七端 build 实证） |
+| **发布隔离窗** | CI 强制 24h `minimumReleaseAge`——新发版依赖须精确钉 ≥24h 的补丁版本（如 tar 8.0.3），防供应链投毒 |
+| **无补丁链物理移除** | `tools/stubs/`（download-git-repo / extract-zip）——上游停维护且无补丁，整链移出依赖树；误用显式报错，能力禁用令见安全闭环报告 |
+| **exemption 台账** | `auditConfig.ignoreGhsas` 每条注明理由+补偿控制；**当前为空**（无残余豁免） |
+| **自动补丁合并** | `dependabot-auto-merge.yml`：patch/minor 绿测后 `--auto --rebase` 自动合并（仓库仅允许 rebase） |
+
+> 全程见 [docs/YYC3-质量-依赖安全闭环-20261204.md](docs/YYC3-质量-依赖安全闭环-20261204.md)：176 漏洞 → 0 的分层处置、Nest 11 升级与运行时验证、豁免/禁用台账。
 
 ### 核心纪律
 
-- **验证矩阵**：任何改动后十二包 + 四端 tsc=0 保持（`pnpm gates:quick` 一键）
-- **端口纪律**：3030 起，被占用即上移（不 kill 外部进程）
+- **验证矩阵**：任何改动后十三包 + 七端 tsc=0、`pnpm audit` 0 告警保持（`pnpm gates:quick` 一键）
+- **端口纪律**：3030 起（3120 ai-assistant / 3040 leisure-web），被占用即上移（不 kill 外部进程）
 - **不盲猜**：类型补录必须从真源文件取定义；遗产配置（CI/构建/overrides）必须本地首跑实证
 - **偏差编号登记**：所有执行偏差沉淀至对应 phase ledger
 
 ---
 
-## 五、开发者工作流
+## 六、开发者工作流
 
 ```text
 新特性/修复
@@ -276,18 +330,23 @@ YYC3-DeepStack-Matrix/
 
 | 项 | 约定 |
 | ---- | ---- |
-| 包消费 | `import { X } from "@yyc3/<pkg>"` 或子路径 `"@yyc3/<pkg>/<kebab-file>"` |
+| 包消费 | `import { X } from "@yyc3-deepstack/<pkg>"`（四包）或 `"@yyc3/<pkg>"`（九包）；子路径 kebab-file |
 | 新包组件 | `packages/<pkg>/src/Foo.tsx` + exports 加 `"./foo": "./src/Foo.tsx"` + index barrel |
 | 类型 | 唯一真源 `@yyc3/core/types`；分件只做 `export type {...} from` 桥 |
 | 环境声明 | d.ts 环境声明必须独立非模块文件（无顶层 import，否则降级为模块增强失效） |
 | Electron 打包 | `CSC_IDENTITY_AUTO_DISCOVERY=false` + `electron-builder --mac --dir --publish never` |
 | 视觉回归 | 改 UI 后重采四端截图 vs `visual-baseline/`（阈值 0.5%） |
+| 依赖升级 | 一律 `pnpm audit` + 24h 隔离窗 + 七端 build 实证；新增无补丁依赖须走 stub/豁免台账 |
+| 能力禁用 | `taro init` 远程模板下载、Chrome 自动下载（见安全闭环报告「能力禁用令」） |
 
 ---
 
-## 六、文档体系索引
+## 七、文档体系索引
 
 ```text
+docs/YYC3-质量-测试覆盖率实况-20261204.md   # 覆盖率实况（7 包 ≥85 + 端侧路线）
+docs/YYC3-质量-依赖安全闭环-20261204.md     # 依赖安全闭环（176→0 全程）
+docs/YYC3-风险移交-台账/                     # 风险移交处置台账（含 v1.6.0 安全批次）
 docs/YYC3-组件拆分-指导文档/
 ├── YYC3-四项目实况对比-统一拆分实施流程.md   # 主文档（v1.22）：四项目审计 + Phase 0-6 全程实录
 ├── YYC3-Phase6-执行日志.md                   # Phase 6 持续发布执行日志
@@ -302,13 +361,16 @@ docs/YYC3-组件拆分-指导文档/
 | 架构与包拓扑怎么定型的 | 主文档 Phase 2-5 + 各 phase ledger |
 | 架构全景（交互式可视化） | [YYC3-开发者-架构总纲](docs/YYC3-团队资产-标准规范/YYC3-开发者-架构总纲.md) · [YYC3-可视化架构文档.html](docs/YYC3-代码组件-复用规划/YYC3-可视化架构文档.html) |
 | 徽章体系怎么维护 | [YYC3-徽章体系-简要说明](docs/YYC3-徽章体系-简要说明.md) |
-| 质量门禁怎么用 | 本文 §四 + `scripts/verify-gates.sh` 头注释 |
+| 质量门禁怎么用 | 本文 §五 + `scripts/verify-gates.sh` 头注释 |
+| 覆盖率现状与路线 | [YYC3-质量-测试覆盖率实况-20261204](docs/YYC3-质量-测试覆盖率实况-20261204.md)（7 包 85×4 / 端侧 P1-P5） |
+| 依赖安全怎么闭环 | [YYC3-质量-依赖安全闭环-20261204](docs/YYC3-质量-依赖安全闭环-20261204.md)（176→0 / stub 禁用令 / Nest 11） |
+| 风险移交与版本裁定 | [风险移交处置台账](docs/YYC3-风险移交-台账/DeepStack-Matrix-风险移交处置-20261107.md)（v1.6.0） |
 | 视觉基线怎么比对 | `phase6-ledger/03/04` 台账 |
 | 每一步的坑与教训 | 各 Phase 执行日志「关键实证」+ 偏差编号 |
 
 ---
 
-## 七、社区与贡献
+## 八、社区与贡献
 
 YYC³ 遵循开源社区标准治理三件套，欢迎任何形式的贡献：
 

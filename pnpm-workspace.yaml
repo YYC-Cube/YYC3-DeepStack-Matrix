@@ -93,8 +93,8 @@ overrides:
   http-cache-semantics: ^4.3.0         # HIGH ReDoS（与仓内既有 4.3.0 归一）
   esbuild: ^0.25.0                     # MODERATE dev server 任意请求（构建 API 兼容）
   serialize-javascript: ^7.1.3         # HIGH/LOW XSS 转义（7.x API 兼容）
-  html-minifier: ^5.0.1                # HIGH 正则回溯（minify API 兼容）
-  tar: ^8.0.0                          # HIGH×多数 解压缓冲/路径穿越（electron-builder 打包链，release 实证）
+  html-minifier: 5.0.1                 # HIGH 正则回溯（minify API 兼容；精确钉版避 24h 发布隔离窗，5.5.x 为昨日新发）
+  tar: 8.0.3                           # HIGH×多数 解压缓冲/路径穿越（8.x 线；精确钉 8.0.3 避 24h 隔离窗，8.1.x 为昨日新发）
   swiper: ^12.1.2                      # CRITICAL 原型污染（@tarojs/components 传递，weapp build 实证）
   "postcss@<8.0.0": ^8.5.23            # HIGH/MODERATE 旧 sourcemap 路径穿越（miniprogram-simulate 传递）
   "webpack-dev-server@<5.2.6": ^5.2.6  # MODERATE×6 DoS（Taro dev-server 传递）

@@ -9,7 +9,7 @@
  * @tags: [hook],[clipboard]
  */
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 
 /**
  * 复制到剪贴板 + 临时反馈
@@ -34,9 +34,24 @@ export function useCopyFeedback<T extends string | number | boolean = boolean>(
       navigator.clipboard?.writeText(text).catch(() => {});
       setCopiedId(id);
       clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopiedId(null), resetMs);
+      // 环境拆除守卫:jsdom/SSR 下组件卸载后定时器仍可能触发,
+      // react-dom 更新路径要读 window → ReferenceError(CI unhandled error 根因)
+      timerRef.current = setTimeout(() => {
+        if (typeof window === "undefined") {
+          return;
+        }
+        setCopiedId(null);
+      }, resetMs);
     },
     [resetMs],
+  );
+
+  // 卸载清理:反馈定时器随之取消(avoid setState-after-unmount / 环境拆除后回调)
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+    },
+    [],
   );
 
   return [copiedId, copy];

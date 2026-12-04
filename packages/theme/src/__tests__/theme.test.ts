@@ -127,7 +127,7 @@ describe('设计系统覆盖持久化', () => {
   });
 
   it('save → load 往返并附 updatedAt', () => {
-    saveDesignSystemOverrides({ colors: { primary: '#abcdef' } });
+    saveDesignSystemOverrides({ colors: { primary: '#abcdef' }, updatedAt: Date.now() });
     const loaded = loadDesignSystemOverrides();
     expect(loaded?.colors?.primary).toBe('#abcdef');
     expect(typeof loaded?.updatedAt).toBe('number');
@@ -141,17 +141,17 @@ describe('设计系统覆盖持久化', () => {
   it('apply 覆盖已知色彩 token（PascalCase 名）→ 写入 CSS 变量', () => {
     const primaryToken = COLOR_TOKENS.find((t) => t.name === 'Primary');
     expect(primaryToken).toBeTruthy();
-    applyDesignSystemOverrides({ colors: { Primary: '#010203' } });
+    applyDesignSystemOverrides({ colors: { Primary: '#010203' }, updatedAt: Date.now() });
     expect(document.documentElement.style.getPropertyValue(primaryToken!.cssVar)).toBe('#010203');
   });
 
   it('apply 未知 token 名 → 忽略不写', () => {
-    applyDesignSystemOverrides({ colors: { 'no-such-token': '#ffffff' } });
+    applyDesignSystemOverrides({ colors: { 'no-such-token': '#ffffff' }, updatedAt: Date.now() });
     expect(document.documentElement.style.cssText).toBe('');
   });
 
   it('apply 字体覆盖 → --font-<name> 变量', () => {
-    applyDesignSystemOverrides({ fonts: { display: 'Orbitron' } });
+    applyDesignSystemOverrides({ fonts: { display: 'Orbitron' }, updatedAt: Date.now() });
     expect(document.documentElement.style.getPropertyValue('--font-display')).toBe('Orbitron');
   });
 
@@ -164,7 +164,7 @@ describe('设计系统覆盖持久化', () => {
       configurable: true,
     });
     try {
-      saveDesignSystemOverrides({ colors: { primary: '#111111' } });
+      saveDesignSystemOverrides({ colors: { primary: '#111111' }, updatedAt: Date.now() });
       resetDesignSystemOverrides();
       expect(localStorage.getItem('yyc3-design-system-overrides')).toBeNull();
       expect(reload).toHaveBeenCalledTimes(1);

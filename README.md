@@ -84,7 +84,18 @@ pnpm gates:quick            # 快速四阶段（跳 build）
 
 # 测试
 pnpm --filter @yyc3/app-web-full test -- --run
+
+# 包测试（13 包；7 包带 85%×4 覆盖阈值，见 docs/YYC3-质量-测试覆盖率实况-20261204.md）
+pnpm -r --filter './packages/*' test
+pnpm -r --filter './packages/*' test:coverage
+
+# 端覆盖率（四端 coverage provider 已与 vitest 5.0.4 对齐）
+pnpm --filter @yyc3/app-ai-assistant test:coverage
 ```
+
+> **覆盖率实况（2026-12-04）**：**7 个包四项 ≥85**（core/store/ui/ide/leisure-core/theme/business）；
+> 端侧 ai-assistant 77.78%、web-full 64.4%、sandbox-lite 38.2%——达标路线（P1-P5 分批）见
+> [docs/YYC3-质量-测试覆盖率实况-20261204.md](docs/YYC3-质量-测试覆盖率实况-20261204.md)。
 
 > **认证进入**：未登录访问任意路由会重定向 Login；点击 **GHOST MODE** 可全权进入（开发/演示态）。
 
@@ -229,7 +240,7 @@ YYC3-DeepStack-Matrix/
 
 ### CI/CD（GitHub Actions）
 
-- **push/PR** → `ci.yml`：gates + vitest 分片 + SAST（CodeQL）+ Lighthouse（performance ≥0.9，本地实测 **0.94**）
+- **push/PR** → `ci.yml`：gates + 包测试（13 包）+ 端测试（五端，含 app-ai-assistant）+ **coverage job（包层 85%×4 强门禁）** + SAST（CodeQL）+ Lighthouse（performance ≥0.9，本地实测 **0.94**）
 - **tag v\*** → `release.yml`：发布必过质量关 → Electron 三平台 matrix（mac dmg / win nsis / linux AppImage+deb）+ Docker GHCR（monorepo 化 Dockerfile）→ 产物 artifact 上传 + 通知汇总
 
 ### 核心纪律

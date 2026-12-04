@@ -13,6 +13,8 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // tsconfig 无 jsx 字段 → esbuild 默认 classic；测试文件用 JSX 时须自动导入 React
+  esbuild: { jsx: 'automatic' },
   test: {
     environment: 'jsdom',
     globals: true,

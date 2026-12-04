@@ -34,15 +34,44 @@ jobs:
         run: node scripts/check-test-sync.mjs
       - name: 质量门禁（tsc × 十二包/四端 + build + vi.mock + i18n + 复用率）
         run: bash scripts/verify-gates.sh
-      - name: 测试（四端全量 vitest，串行防 worker OOM）
+      - name: 包测试（13 包全量；含 85% 覆盖门禁的 7 包）
+        run: pnpm -r --workspace-concurrency=1 --filter './packages/*' test
+      - name: 测试（五端全量 vitest，串行防 worker OOM）
         run: |
           pnpm --filter @yyc3/app-web-full test -- --run && \
           pnpm --filter @yyc3/app-sandbox-lite test -- --run && \
           pnpm --filter @yyc3/app-web-classic test -- --run && \
-          pnpm --filter @yyc3/app-desktop test -- --run
+          pnpm --filter @yyc3/app-desktop test -- --run && \
+          pnpm --filter @yyc3/app-ai-assistant test -- --run
         env:
           # web-full 套件体量大（289 文件），防 vitest worker fork 触发 V8 默认堆上限 OOM
           NODE_OPTIONS: --max-old-space-size=4096
+
+  # ── 覆盖率门禁（包层 85% 四项 · 2026-12-04 新增）──────────────
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      - name: 包产物构建（消费方解析 dist 前置）
+        run: pnpm -r --filter './packages/*' build
+      - name: 包覆盖率（core/store/ui/ide/leisure-core/theme/business 门槛 85×4）
+        run: pnpm -r --workspace-concurrency=1 --filter './packages/*' test:coverage
+      - name: 归档包覆盖率报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-coverage
+          path: |
+            packages/*/coverage/lcov.info
+            packages/*/coverage/coverage-summary.json
+          if-no-files-found: ignore
 
   # ── SAST（静态应用安全测试）────────────────────────────
   sast:

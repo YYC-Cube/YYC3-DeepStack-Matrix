@@ -652,8 +652,11 @@ export class HotelKnowledgeBase {
   }
 
   private tokenize(text: string): string[] {
+    // 修正(2026-12-04,测试驱动):原正则尾部多一个 `]` → 字符类提前闭合、`]+` 退化为
+    // 字面量匹配,tokenize 恒返回整串、检索相关度恒 0(知识库搜索从未生效)。
+    // 字符类口径:空白 / CJK 标点 / 引号 / 全角括号 / 方括号。
     return text
-      .split(/[\s,，。！？、；：""''（）[\]]]+/)
+      .split(/[\s,，。！？、；：""''（）[\]]+/)
       .filter(token => token.length > 0);
   }
 }

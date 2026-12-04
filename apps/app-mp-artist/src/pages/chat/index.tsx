@@ -195,22 +195,28 @@ export default function Chat() {
   }, [active, wsOk])
 
   // WS 实时通道(优先;2026-11-07):join 当前群→chat:message 追加/chat:react 更新/chat:retract 标记;断线自动回落轮询
+  // 2026-12-04 补:断线指数退避自动重连(1s 起 ×2 封顶 30s+抖动,连上归零)——此前断线只回落轮询永不重连
   const wsRef = useRef<WebSocket | null>(null)
   useEffect(() => {
     if (typeof WebSocket === 'undefined') return // weapp 端暂走轮询
     const auth = loadAuth()
     if (auth === null) return
-    let ws: WebSocket
-    try {
-      ws = new WebSocket(apiBase().replace(/^http/, 'ws') + '/ws/chat?token=' + encodeURIComponent(auth.token))
-    } catch {
-      return
-    }
-    wsRef.current = ws
+    let ws: WebSocket | null = null
+    let closed = false
+    let retry: ReturnType<typeof setTimeout> | null = null
+    let attempt = 0
+    const connect = (): void => {
+      try {
+        ws = new WebSocket(apiBase().replace(/^http/, 'ws') + '/ws/chat?token=' + encodeURIComponent(auth.token))
+      } catch {
+        return
+      }
+      wsRef.current = ws
     ws.onopen = () => {
+      attempt = 0
       setWsOk(true)
       const g = activeRef.current
-      if (g !== null) ws.send(JSON.stringify({ event: 'chat:join', data: { groupId: g.id } }))
+      if (g !== null) ws?.send(JSON.stringify({ event: 'chat:join', data: { groupId: g.id } }))
     }
     ws.onmessage = (ev) => {
       try {
@@ -263,11 +269,22 @@ export default function Chat() {
         }
       } catch { /* 非 JSON 静默 */ }
     }
-    ws.onclose = () => { setWsOk(false) }
-    ws.onerror = () => { setWsOk(false) }
-    return () => {
+    ws.onclose = () => {
       setWsOk(false)
-      try { ws.close() } catch { /* 已断 */ }
+      if (!closed) {
+        attempt += 1
+        const delay = Math.min(30_000, 1000 * 2 ** Math.min(attempt, 5) ) * (0.7 + Math.random() * 0.6)
+        retry = setTimeout(connect, delay)
+      }
+    }
+    ws.onerror = () => { setWsOk(false) }
+    }
+    connect()
+    return () => {
+      closed = true
+      if (retry !== null) clearTimeout(retry)
+      setWsOk(false)
+      try { ws?.close() } catch { /* 已断 */ }
       wsRef.current = null
     }
   }, [])

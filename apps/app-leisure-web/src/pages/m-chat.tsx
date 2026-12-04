@@ -171,22 +171,28 @@ export default function MChatPage(): React.JSX.Element {
   // WS 实时通道(深化:连接→join 房间→onmessage 增量;失败静默回落轮询)
   useEffect(() => {
     if (active === null || token === null || token === '') return
+    const gid = active.id
     const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-    let ws: WebSocket
-    try {
-      ws = new WebSocket(proto + '://' + location.host + '/api/v1/ws/chat?token=' + encodeURIComponent(token))
-    } catch {
-      return
-    }
-    wsRef.current = ws
-    ws.onopen = () => {
-      setWsOk(true)
-      ws.send(JSON.stringify({ event: 'chat:join', data: { groupId: active.id } }))
-    }
+    let ws: WebSocket | null = null
+    let closed = false
+    let retry: ReturnType<typeof setTimeout> | null = null
+    let attempt = 0
+    const connect = (): void => {
+      try {
+        ws = new WebSocket(proto + '://' + location.host + '/api/v1/ws/chat?token=' + encodeURIComponent(token))
+      } catch {
+        return
+      }
+      wsRef.current = ws
+      ws.onopen = () => {
+        attempt = 0
+        setWsOk(true)
+        ws?.send(JSON.stringify({ event: 'chat:join', data: { groupId: gid } }))
+      }
     ws.onmessage = (ev) => {
       try {
         const payload = JSON.parse(String(ev.data)) as { event?: string; data?: MsgRow & { groupId?: number; userScope?: string; userId?: number; watermark?: number } }
-        if (payload.event === 'chat:read' && payload.data !== undefined && payload.data.groupId === active.id && typeof payload.data.watermark === 'number') {
+        if (payload.event === 'chat:read' && payload.data !== undefined && payload.data.groupId === gid && typeof payload.data.watermark === 'number') {
           // 已读即时推送(2026-11-30):合并成员水位,「已读 N」免等轻刷
           const scope = payload.data.userScope ?? ''
           const uid = payload.data.userId ?? 0
@@ -222,17 +228,28 @@ export default function MChatPage(): React.JSX.Element {
           })
           try {
             const rm = JSON.parse(localStorage.getItem('yyc3-chat-read') ?? '{}') as Record<string, number>
-            rm[String(active.id)] = Math.max(rm[String(active.id)] ?? 0, m.id)
+            rm[String(gid)] = Math.max(rm[String(gid)] ?? 0, m.id)
             localStorage.setItem('yyc3-chat-read', JSON.stringify(rm))
           } catch { /* 静默 */ }
         }
       } catch { /* 非 JSON 静默 */ }
     }
-    ws.onerror = () => { setWsOk(false) }
-    ws.onclose = () => { setWsOk(false) }
+      ws.onerror = () => { setWsOk(false) }
+      ws.onclose = () => {
+        setWsOk(false)
+        if (!closed) {
+          attempt += 1
+          const delay = Math.min(30_000, 1000 * 2 ** Math.min(attempt, 5)) * (0.7 + Math.random() * 0.6)
+          retry = setTimeout(connect, delay)
+        }
+      }
+    }
+    connect()
     return () => {
-      try { ws.send(JSON.stringify({ event: 'chat:leave', data: { groupId: active.id } })) } catch { /* 静默 */ }
-      ws.close()
+      closed = true
+      if (retry !== null) clearTimeout(retry)
+      try { ws?.send(JSON.stringify({ event: 'chat:leave', data: { groupId: gid } })) } catch { /* 静默 */ }
+      try { ws?.close() } catch { /* 静默 */ }
       wsRef.current = null
       setWsOk(false)
     }

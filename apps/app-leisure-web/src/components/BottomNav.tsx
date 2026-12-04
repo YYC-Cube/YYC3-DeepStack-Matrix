@@ -56,17 +56,19 @@ export function BottomNav(): React.JSX.Element {
     return () => { clearInterval(timer) }
   }, [refresh])
 
-  // 沟通角标 WS 化:常驻监听 chat:ping 全店广播(免 join)→防抖刷新;断线 5s 重连
+  // 沟通角标 WS 化:常驻监听 chat:ping 全店广播(免 join)→防抖刷新;断线指数退避重连(1s 起 ×2 封顶 30s+抖动,连上归零)
   useEffect(() => {
     if (token === null || token === '') return
     let ws: WebSocket | null = null
     let closed = false
     let retry: ReturnType<typeof setTimeout> | null = null
+    let attempt = 0
     const connect = (): void => {
       try {
         const proto = window.location.protocol === 'https:' ? 'wss' : 'ws'
         ws = new WebSocket(proto + '://' + window.location.host + '/api/v1/ws/chat?token=' + encodeURIComponent(token))
       } catch { return }
+      ws.onopen = () => { attempt = 0 }
       ws.onmessage = (ev) => {
         try {
           const payload = JSON.parse(String(ev.data)) as { event?: string }
@@ -77,7 +79,11 @@ export function BottomNav(): React.JSX.Element {
         } catch { /* 非 JSON 静默 */ }
       }
       ws.onclose = () => {
-        if (!closed) retry = setTimeout(connect, 5000)
+        if (!closed) {
+          attempt += 1
+          const delay = Math.min(30_000, 1000 * 2 ** Math.min(attempt, 5)) * (0.7 + Math.random() * 0.6)
+          retry = setTimeout(connect, delay)
+        }
       }
     }
     connect()

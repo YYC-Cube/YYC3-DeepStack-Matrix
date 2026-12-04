@@ -10,6 +10,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { PrismaClient } from '@prisma/client'
 import { AppModule } from './app.module.js'
 import { CommModule, CommService } from './modules/comm/comm.module.js'
+import { ProcessGuards } from './modules/metrics/metrics.module.js'
 import { PrismaService } from './prisma/prisma.service.js'
 import { JwtService } from '@nestjs/jwt'
 import { LeisureExceptionFilter } from './common/filters/leisure-exception.filter.js'
@@ -43,11 +44,14 @@ async function assertDbSchemaUpToDate(): Promise<void> {
 
 async function bootstrap(): Promise<void> {
   // 进程级守卫(2026-11-30:dev 实测一次漏网 Promise 拒绝即整进程退出——Node 默认 unhandledRejection=crash;
-  // 生产靠 launchd 拉起=静默闪断。现:拒绝=响亮记录续跑;同步异常=退出交 launchd 干净重启)
+  // 生产靠 launchd 拉起=静默闪断。现:拒绝=响亮记录续跑;同步异常=退出交 launchd 干净重启;
+  // 2026-12-04 观测化:计数入 ProcessGuards → /metrics lm_unhandled_total/lm_uncaught_total(NAS prometheus 告警)
   process.on('unhandledRejection', (reason) => {
-    new Logger('process').error('unhandledRejection: ' + (reason instanceof Error ? (reason.stack ?? reason.message) : String(reason)))
+    ProcessGuards.unhandled += 1
+    new Logger('process').error('unhandledRejection#' + String(ProcessGuards.unhandled) + ': ' + (reason instanceof Error ? (reason.stack ?? reason.message) : String(reason)))
   })
   process.on('uncaughtException', (err) => {
+    ProcessGuards.uncaught += 1
     new Logger('process').error('uncaughtException: ' + (err.stack ?? err.message) + ' —— 退出,交由进程管理器重启')
     process.exit(1)
   })

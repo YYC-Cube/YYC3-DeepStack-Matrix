@@ -12,6 +12,12 @@ import { PrismaService } from '../../prisma/prisma.service.js'
 
 const BOOT_AT = Date.now()
 
+/** 进程守卫计数(2026-12-04 观测化:main.ts unhandledRejection/uncaughtException 处理器递增;/metrics 暴露供告警) */
+export const ProcessGuards = {
+  unhandled: 0,
+  uncaught: 0,
+}
+
 interface BizCache {
   at: number
   artists: number
@@ -97,6 +103,12 @@ export class MetricsService {
       '# HELP lm_uptime_seconds Process uptime in seconds',
       '# TYPE lm_uptime_seconds gauge',
       'lm_uptime_seconds ' + String(uptime),
+      '# HELP lm_unhandled_total Unhandled promise rejections since boot (logged and kept alive)',
+      '# TYPE lm_unhandled_total counter',
+      'lm_unhandled_total ' + String(ProcessGuards.unhandled),
+      '# HELP lm_uncaught_total Uncaught exceptions since boot (process exits after logging)',
+      '# TYPE lm_uncaught_total counter',
+      'lm_uncaught_total ' + String(ProcessGuards.uncaught),
       '# HELP lm_db_up Database reachable (SELECT 1; 1=up 0=down)',
       '# TYPE lm_db_up gauge',
       'lm_db_up ' + String(dbUp),

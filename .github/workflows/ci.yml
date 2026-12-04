@@ -65,7 +65,7 @@ jobs:
         run: pnpm -r --workspace-concurrency=1 --filter './packages/*' test:coverage
       - name: 归档包覆盖率报告
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packages-coverage
           path: |
@@ -113,7 +113,7 @@ jobs:
           npx lhci autorun
       - name: 归档 Lighthouse 报告
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lighthouse-report
           path: apps/app-desktop/.lighthouseci

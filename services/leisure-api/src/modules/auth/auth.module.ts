@@ -3,6 +3,7 @@
  */
 import { Body, Controller, Get, Module, Post, Req, UnauthorizedException, Injectable, ConflictException } from '@nestjs/common'
 import { JwtModule, JwtService } from '@nestjs/jwt'
+import type { JwtSignOptions } from '@nestjs/jwt'
 import type { Request } from 'express'
 import bcrypt from 'bcryptjs'
 import { PrismaService } from '../../prisma/prisma.service.js'
@@ -274,13 +275,19 @@ export class AuthService {
     name: string
     mustChangePassword: boolean
   }> {
+    // @nestjs/jwt v11（jsonwebtoken 9 类型）将 expiresIn 收紧为 number | ms.StringValue；
+    // env 值是运行时校验过的 '2h'/'7d' 形态字符串，按 JwtSignOptions 契约窄化断言
+    type ExpiresIn = NonNullable<JwtSignOptions['expiresIn']>
     const accessToken = await this.jwt.signAsync(payload, {
       secret: env().JWT_SECRET,
-      expiresIn: env().JWT_ACCESS_TTL,
+      expiresIn: env().JWT_ACCESS_TTL as ExpiresIn,
     })
     const refreshToken = await this.jwt.signAsync(
       { sub: payload.sub, typ: 'REFRESH' },
-      { secret: env().JWT_REFRESH_SECRET, expiresIn: env().JWT_REFRESH_TTL },
+      {
+        secret: env().JWT_REFRESH_SECRET,
+        expiresIn: env().JWT_REFRESH_TTL as ExpiresIn,
+      },
     )
     return {
       accessToken,

@@ -32,10 +32,13 @@ allowBuilds:
   # 明确禁跑：显式 false 以消 ERR_PNPM_IGNORED_BUILDS，同时不执行任何采集
   '@scarf/scarf': false
 
-# pnpm 12 默认拦截 git 直连的子依赖（exotic subdeps）；@electron/rebuild 官方
-# 声明 @electron/node-gyp 为 github: 直连（electron 工具链 fork），属可信上游，
-# 显式放行
-blockExoticSubdeps: false
+# 供应链策略（2026-12-05 收紧）：禁止 git/tarball 型「异域子依赖」。
+# 历史：@electron/rebuild@3.x 声明 @electron/node-gyp 为 github 直连 tarball，
+# 曾以 blockExoticSubdeps: false 整体放行（等于对所有 git 直连子依赖开门）。
+# 现改为断源：三步 @electron/rebuild 升至 ^4.2.1（依赖 registry node-gyp），
+# 并显式钉 true，防 pnpm 版本漂移后静默放宽。若上游确需 fork，用 registry 别名：
+#   '@electron/node-gyp': 'npm:@electron/node-gyp@10.2.0-electron.2'
+blockExoticSubdeps: true
 
 overrides:
   lodash: ^4.18.0

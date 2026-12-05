@@ -27,7 +27,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - name: 安装依赖（含安全审查）
-        run: pnpm install --frozen-lockfile && pnpm audit --audit-level high || true
+        run: |
+          node scripts/check-exotic-deps.mjs
+          pnpm install --frozen-lockfile && pnpm audit --audit-level high || true
       - name: 包产物构建（core/store/ui/ide tsup 包，exports 指向 dist，G1/测试前置）
         run: pnpm -r --filter './packages/*' build
       - name: 三端同源一致性校验（测试/electron/deploy，2026-10-16 新增）

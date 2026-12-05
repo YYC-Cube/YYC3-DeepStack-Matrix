@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/yyc3-matrix.png" width="1729" alt="YYC³ CloudPivot Intelli-Matrix 品牌顶图" title="YYC³ CloudPivot Intelli-Matrix（原图 1729×432）" />
+<img src="public/yyc3-family.png" width="1800" alt="YYC³ AI Family 家族顶图" title="YYC³ AI Family（原图 1800×450）" />
 
 # YYC³ CloudPivot Intelli-Matrix
 
@@ -10,51 +10,53 @@
 
 `一码四形态` `Monorepo` `React 19` `TypeScript strict` `Vite 8` `pnpm workspace` `shadcn/ui + Radix`
 
-<!-- ━━ ① 实时状态（GitHub Actions 直出 · push 自动刷新）━━ -->
-[![CI 质量门禁](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/actions/workflows/ci.yml/badge.svg)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/actions/workflows/ci.yml)
-[![发布管线](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/actions/workflows/release.yml/badge.svg)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/actions/workflows/release.yml)
+<!-- ═══════════════ 徽章体系 · 组① 品牌与仓库（静态真链 · 不伪造状态） ═══════════════ -->
+[![License](https://img.shields.io/badge/license-MIT-grey)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/pulls)
+[![DeepStack 血统](https://img.shields.io/badge/%40yyc3--deepstack-%E5%9B%9B%E4%BB%B6%E5%A5%97%200.2.x-06b6d4?logo=npm)](https://www.npmjs.com/org/yyc3-deepstack)
+[![Version](https://img.shields.io/badge/monorepo-v1.0.0-f59e0b)](package.json)
 
-<!-- ━━ ② 质量门禁基线（本地 gates 实证快照）━━ -->
+<!-- ═══════════════ 组② CI 与发布（本仓公开仓 · CI push→main 直出实时状态） ═══════════════ -->
+[![CI 质量门禁](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/actions/workflows/ci.yml/badge.svg)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/actions/workflows/ci.yml)
+[![发布](https://img.shields.io/badge/%E5%8F%91%E5%B8%83-tag%20v%2A%20%E2%86%92%20release.yml-9ca3af)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/actions/workflows/release.yml)
+
+<!-- ═══════════════ 组③ 质量门禁基线（本地 gates 实证快照） ═══════════════ -->
 [![G1-G7](https://img.shields.io/badge/%E9%97%A8%E7%A6%81-verify--gates%20G1--G7%20%E5%85%A8%E7%BB%BF-brightgreen)](scripts/verify-gates.sh)
-[![tsc](https://img.shields.io/badge/tsc-13%20pkgs%20%2B%206%20apps%20%C2%B7%200%20errors-blue)](scripts/verify-gates.sh)
-[![复用率](https://img.shields.io/badge/%E4%B8%89%E7%AB%AF%E5%87%80%E6%89%BF%E6%8E%A5%E7%8E%87-83.5%25%20%C2%B7%20DoD%E2%89%A580%25-success)](scripts/reuse-report.mjs)
-[![i18n 裸键](https://img.shields.io/badge/i18n%E8%A3%B8%E9%94%AE-0%20%C2%B7%201220%20keys-success)](scripts/i18n-bare-key-scan.mjs)
-[![视觉基线](https://img.shields.io/badge/%E8%A7%86%E8%A7%89%E5%9F%BA%E7%BA%BF-61%E5%BC%A0%20%C2%B7%20diff%E2%89%A40.5%25-purple)](docs/YYC3-质量-测试覆盖率实况-20261204.md   # 覆盖率实况（7 包 ≥85 + 端侧路线）
-docs/YYC3-质量-依赖安全闭环-20261204.md     # 依赖安全闭环（176→0 全程）
-docs/YYC3-风险移交-台账/                     # 风险移交处置台账（含 v1.6.0 安全批次）
-docs/YYC3-组件拆分-指导文档/)
-[![audit](https://img.shields.io/badge/pnpm%20audit-0%20vulnerabilities-success)](docs/YYC3-质量-依赖安全闭环-20261204.md)
+[![tsc](https://img.shields.io/badge/tsc-13%20pkgs%20%C2%B7%207%20apps%20%C2%B7%200%20errors-blue)](scripts/verify-gates.sh)
 [![覆盖率](https://img.shields.io/badge/%E5%8C%85%E8%A6%86%E7%9B%96%E7%8E%87-7%20%E5%8C%85%C3%9785%25%EF%BC%88%E5%9B%9B%E9%A1%B9%EF%BC%89-brightgreen)](docs/YYC3-质量-测试覆盖率实况-20261204.md)
+[![i18n 裸键](https://img.shields.io/badge/i18n%E8%A3%B8%E9%94%AE-0%20%C2%B7%201220%20keys-success)](scripts/i18n-bare-key-scan.mjs)
+[![复用率](https://img.shields.io/badge/%E4%B8%89%E7%AB%AF%E5%87%80%E6%89%BF%E6%8E%A5%E7%8E%87-83.5%25%20%C2%B7%20DoD%E2%89%A580%25-success)](scripts/reuse-report.mjs)
+[![audit](https://img.shields.io/badge/pnpm%20audit-0%20vulnerabilities-success)](docs/YYC3-质量-依赖安全闭环-20261204.md)
+[![视觉基线](https://img.shields.io/badge/%E8%A7%86%E8%A7%89%E5%9F%BA%E7%BA%BF-61%E5%BC%A0%20%C2%B7%20diff%E2%89%A40.5%25-purple)](docs/YYC3-组件拆分-指导文档/)
 [![测试](https://img.shields.io/badge/%E6%B5%8B%E8%AF%95-13%E5%8C%85%2B%E4%BA%94%E7%AB%AF%20%C2%B7%20CI%20%E5%9B%9B%20job-blue)](.github/workflows/ci.yml)
 
-<!-- ━━ ③ 技术栈 ━━ -->
+<!-- ═══════════════ 组④ 技术栈（package.json 实测锚定） ═══════════════ -->
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Electron](https://img.shields.io/badge/Electron-41-47848F?logo=electron&logoColor=white)
+![Electron](https://img.shields.io/badge/Electron-42-47848F?logo=electron&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-Radix-black?logo=shadcnui&logoColor=white)
-
-<!-- ━━ ④ 工程与安全 ━━ -->
 ![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?logo=nodedotjs&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-workspace%2012-F69220?logo=pnpm&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-%E5%88%86%E7%89%87-6E9F18?logo=vitest&logoColor=white)
+
+<!-- ═══════════════ 组⑤ 文档与治理 ═══════════════ -->
+[![Docs](https://img.shields.io/badge/docs-%E6%96%87%E6%A1%A3%E6%80%BB%E5%AF%BC%E8%88%AA-8b5cf6)](docs/README.md)
 [![CodeQL](https://img.shields.io/badge/SAST-CodeQL-0969DA?logo=github&logoColor=white)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/security/code-scanning)
 [![Lighthouse](https://img.shields.io/badge/Lighthouse-perf%E2%89%A50.9%20%C2%B7%20%E5%AE%9E%E6%B5%8B0.94-F5A623?logo=lighthouse&logoColor=white)](.github/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-MIT-grey)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/pulls)
-
-<!-- ━━ ⑤ 社区治理 ━━ -->
-[![Contributor Covenant](https://img.shields.io/badge/Contributor_Covenant-v2.1-4c1.svg)](CODE_OF_CONDUCT.md)
 [![贡献指南](https://img.shields.io/badge/%E8%B4%A1%E7%8C%AE%E6%8C%87%E5%8D%97-CONTRIBUTING-blue)](CONTRIBUTING.md)
+[![Contributor Covenant](https://img.shields.io/badge/Contributor_Covenant-v2.1-4c1.svg)](CODE_OF_CONDUCT.md)
 [![安全政策](https://img.shields.io/badge/%E5%AE%89%E5%85%A8%E6%94%BF%E7%AD%96-SECURITY.md-2ea44f)](SECURITY.md)
 
 </div>
 
 ---
 
-> **Words Initiate Quadrants, Language Serves as Core for the Future**
-> **万象归元于云枢 · 深栈智启新纪元**
+> **_YYC³_**（YanYuCloudCube™ · 注册商标）｜ 言启象限 | 语枢未来
+> ***Words Initiate Quadrants, Language Serves as Core for the Future***
+> 万象归元于云枢 ｜ 深栈智启新纪元
+> ***All things converge in the cloud pivot; Deep stacks ignite a new era of intelligence***
 
 **YYC³ CloudPivot Intelli-Matrix** 是「YYC³ Family 本地闭环多端推理矩阵数据看盘系统」——由四个同源历史项目（P1 结构范式 / P2 沙箱韧性 / P3 工程门禁 / P4 功能纵深）经统一拆分收敛而成的 **pnpm Monorepo**：
 
@@ -62,18 +64,21 @@ docs/YYC3-组件拆分-指导文档/)
 
 覆盖 AI Family 智能体矩阵、监控中心、运维管理、智慧酒店、通讯基站、IDE 开发工具、AI 音乐创作等业务域。工作区目录名 **YYC3-DeepStack-Matrix（深栈矩阵）**——出处「深栈智启新纪元」：十三包深栈能力层托举七端。
 
+> 🧬 **双 scope 血统注记**（Package-Ops 包治理定案）：`@yyc3-deepstack/*` 四件套（core/store/ui/ide）= **DeepStack 血统**独立 npm 发布线 **0.2.x**（core/store/ui `0.2.0` · ide `0.2.1`，2026-11-28 线，[npm org 实证](https://www.npmjs.com/org/yyc3-deepstack)）；`@yyc3/*` 九包 = **Family 血统** `0.1.x` workspace 内消费线。版本锚定与发布治理唯一台账见 [YYC3-Package-Ops](https://github.com/YYC-Cube/YYC3-Package-Ops)。
+
 ---
 
 ## 目录
 
 1. [快速开始](#一快速开始)
 2. [仓库拓扑：七端 · 十三包 · 服务一栈](#二仓库拓扑七端--十三包--服务一栈)
-3. [架构总览（图标可视化）](#三架构总览图标可视化)
+3. [架构总览（图标可视化 + 依赖拓扑）](#三架构总览图标可视化--依赖拓扑)
 4. [视觉资产分层](#四视觉资产分层l1-l4)
 5. [质量门禁与安全体系](#五质量门禁与安全体系)
-6. [开发者工作流](#六开发者工作流)
+6. [开发者工作流（含 FAQ）](#六开发者工作流含-faq)
 7. [文档体系索引](#七文档体系索引)
 8. [社区与贡献](#八社区与贡献)
+9. [变更历史](#九变更历史)
 
 ---
 
@@ -136,9 +141,9 @@ YYC3-DeepStack-Matrix/
 ├── 📦 packages/                      # 十三包（源码直编：exports → src/*.ts）
 │   ├─ 基础层
 │   │   ├── theme/       → 主题令牌单源（8 域主题；覆盖率 96）
-│   │   ├── ui/          → shadcn/Radix 同源组件（GlassCard/YYC3Logo 品牌）
-│   │   ├── core/        → 引擎层（types 单源 + db-adapter/database + i18n + hooks + CRDT）
-│   │   └── store/       → zustand 状态域（slices + offline）
+│   │   ├── ui/          → shadcn/Radix 同源组件（GlassCard/YYC3Logo 品牌）〔DeepStack 血统〕
+│   │   ├── core/        → 引擎层（types 单源 + db-adapter/database + i18n + hooks + CRDT）〔DeepStack 血统〕
+│   │   └── store/       → zustand 状态域（slices + offline）〔DeepStack 血统〕
 │   ├─ 业务域层
 │   │   ├── ai-family/   → AI Family 特深域（87 件：组件+slices+HotelDashboard）
 │   │   ├── monitor/     → 监控中心（21 组件 + AISuggestion）
@@ -146,11 +151,11 @@ YYC3-DeepStack-Matrix/
 │   │   ├─ admin/        → 系统管理（16 组件）
 │   │   ├── business/    → 业务引擎（hotel-engines + comm-station；含知识库/语音/学习引擎）
 │   │   ├── ai/          → AI 域组件（模型面板/诊断）
-│   │   └─ ide/          → IDE 开发工具（CodeEditor/theme-presets/ArchitectureAudit）
+│   │   └── ide/         → IDE 开发工具（CodeEditor/theme-presets/ArchitectureAudit）〔DeepStack 血统〕
 │   ├─ 壳层
 │   │   └─ shell/        → Layout/Sidebar/CommandPalette + NavRegistry 单源
 │   └─ 领域单源
-│       └─ leisure-core/ → 营业日/台费/台票/定价/API Client（Web+PWA+Taro+后端共用）
+│       └── leisure-core/ → 营业日/台费/台票/定价/API Client（Web+PWA+Taro+后端共用）
 │
 ├── ⚙️ services/
 │   └── leisure-api/                 # Nest 11 + Prisma/Postgres + Redis（业务后端，prod :3002）
@@ -170,12 +175,14 @@ YYC3-DeepStack-Matrix/
 │   └── release.yml                  # tag v*：Electron 三平台 matrix + Docker GHCR
 │
 ├── 🖼️ public/                       # 静态资产 + 视觉基线截图归档
-└── 📚 docs/                         # 指导文档体系（见 §六）
+└── 📚 docs/                         # 指导文档体系（实况导航见 docs/README.md）
 ```
+
+> 〔DeepStack 血统〕标注 = `@yyc3-deepstack/*` scope 四件套（npm 独立发布线 0.2.x）；其余九包为 `@yyc3/*` Family 血统 0.1.x。见 §三 血统注记。
 
 ---
 
-## 三、架构总览（图标可视化）
+## 三、架构总览（图标可视化 + 依赖拓扑）
 
 > 图例：🎨 品牌/主题 ｜ 🧱 基础件 ｜ 🔌 引擎 ｜ 🗃️ 状态 ｜ 🧩 业务域 ｜ 🛰️ 服务 ｜ 🖥️ 端 ｜ ✅ 门禁 ｜ 🛡️ 安全
 
@@ -224,9 +231,65 @@ YYC3-DeepStack-Matrix/
      🛡️ 供应链：pnpm overrides 补丁线 + 无补丁链 stub 物理移除 + dependabot 自动合并
 ```
 
-> 依赖方向自上而下严格单向（无环）：apps → shell → 业务域包 → store → core → ui/theme；
-> 类型唯一真源在 `@yyc3-deepstack/core/types`，端侧分件为纯 re-export 桥。
+> 依赖方向自上而下严格单向（无环）；类型唯一真源在 `@yyc3-deepstack/core/types`，端侧分件为纯 re-export 桥。
 > 服务端（services/leisure-api）依赖 `@yyc3/leisure-core` 领域单源，与七端共享同一契约。
+
+### 包依赖拓扑（Mermaid · 十三包 package.json 实测）
+
+依赖边取自各 `packages/*/package.json` 的 `dependencies`（`workspace:*`），非叙述推断：
+
+```mermaid
+flowchart TB
+    APPS["🖥️ 七端 apps/*<br/>（workspace:* 消费）"]
+
+    subgraph BIZ["🧩 @yyc3 壳层与业务域（Family 血统 · 0.1.x）"]
+        SHELL["@yyc3/shell<br/>Layout · CommandPalette"]
+        ADMIN["@yyc3/admin"]
+        OPS["@yyc3/ops"]
+        MONITOR["@yyc3/monitor"]
+        AIFAMILY["@yyc3/ai-family"]
+        AICOMP["@yyc3/ai"]
+        BUSINESS["@yyc3/business"]
+    end
+
+    subgraph DS["📦 @yyc3-deepstack 四件套（DeepStack 血统 · npm 0.2.x 已发布）"]
+        IDE["@yyc3-deepstack/ide · 0.2.1<br/>CodeEditor · xterm"]
+        STORE["@yyc3-deepstack/store · 0.2.0<br/>zustand slices + offline"]
+        CORE["@yyc3-deepstack/core · 0.2.0<br/>types 单源 · i18n · db-adapter"]
+        UI["@yyc3-deepstack/ui · 0.2.0<br/>shadcn/Radix 同源件"]
+    end
+
+    subgraph BASE["🎨 零依赖基础单源"]
+        THEME["@yyc3/theme<br/>8 域主题令牌"]
+        LC["@yyc3/leisure-core<br/>营业日 · 台费 · 台票 · 定价"]
+    end
+
+    SRV["⚙️ services/leisure-api<br/>Nest 11 · Prisma/Postgres"]
+    LWEB["🌐 app-leisure-web"]
+
+    APPS -->|workspace consumption| BIZ
+    APPS -->|workspace consumption| DS
+    APPS -->|theme tokens| THEME
+    SHELL --> ADMIN
+    SHELL --> IDE
+    ADMIN --> OPS
+    MONITOR --> AIFAMILY
+    MONITOR --> OPS
+    AIFAMILY --> BUSINESS
+    OPS --> IDE
+    BIZ -->|"域包与壳层均依赖 core/store/ui（business 仅 core+ui）"| DS
+    IDE --> CORE
+    IDE --> STORE
+    IDE --> UI
+    STORE --> CORE
+    LWEB --> LC
+    SRV --> LC
+```
+
+> 实测要点：① `@yyc3-deepstack/ui` **不依赖** core/store（独立组件库，peer 仅 react/react-dom）；
+> ② `store → core` 单向，`ide → core/store/ui` 三依赖（聚合最上层包）；
+> ③ 业务域内部分层 `business → ai-family → monitor → ops/admin`，`shell` 仅桥接 `admin` + 四件套；
+> ④ `theme` 与 `leisure-core` 零依赖——后者由服务端与 leisure-web 双端共享同一契约。
 
 ---
 
@@ -236,23 +299,23 @@ YYC3-DeepStack-Matrix/
 
 | 层级 | 资产 | 规格 | 引用位置 | 职责 |
 | ---- | ---- | ---- | ---- | ---- |
-| **L1 品牌层** | `public/yyc3-matrix.png` | **1729×432 原尺寸** | 文档**顶图**（本文档顶部） | 品牌识别：Matrix 主视觉横幅，定义文档基调 |
-| **L2 主题层** | `public/yyc3-family.png` | **1800×450 原尺寸** | 文档**中图**（本节下方） | 情感叙事：AI Family 主题，承接业务域介绍 |
+| **L1 品牌层** | `public/yyc3-family.png` | **1800×450 原尺寸** | 文档**顶图**（本文档顶部） | 品牌识别：YYC³ AI Family 家族横幅，定义文档基调 |
+| **L2 主题层** | `public/yyc3-matrix.png` | **1729×432 原尺寸** | 文档**中图**（本节下方） | 情感叙事：深栈矩阵主视觉，承接 monorepo 底座定位 |
 | **L3 基线层** | `docs/.../phase6-ledger/visual-baseline/` | 61 张（p1/p2/p3/p4 × manifest） | 视觉快照台账 | 回归基准：`toHaveScreenshot`（maxDiff 0.5%）比对参照 |
 | **L4 历史层** | `public/YYC3-Matrix-项目截图-导航分类/` | 69 张（8 大导航归档） | 拆分指导文档 | Before 锚点：迁移前视觉证据（源码+截图双证互证） |
 
 <div align="center">
 
-<img src="public/yyc3-family.png" width="1800" alt="YYC³ AI Family 主题中图" title="YYC³ AI Family（原图 1800×450）" />
+<img src="public/yyc3-matrix.png" width="1729" alt="YYC³ 深栈矩阵主视觉中图" title="YYC³ CloudPivot Intelli-Matrix（原图 1729×432）" />
 
-*AI Family 智能体矩阵 —— 十二包中体量最大的特深域（@yyc3/ai-family 87 件）*
+*深栈矩阵 Monorepo 底座 —— 十三包深栈能力层托举七端（@yyc3/ai-family 87 件为最大特深域）*
 
 </div>
 
 ### 图文规范
 
 - **顶图/中图**：`<img>` 显式标注原尺寸 width（GitHub 渲染自动适配，原图点击可放大）；仅根级主文档使用，子文档不重复
-- **架构图**：一律 ASCII 内联（` ```text ` 代码块）——随代码演进零维护成本，禁止外链图片画架构
+- **架构图**：分层总览一律 ASCII 内联（` ```text ` 代码块）；包依赖拓扑用 Mermaid 内联（GitHub 原生渲染）——均随代码演进零维护成本，禁止外链图片画架构
 - **截图资产**：入库 `public/` 或 `docs/**/`，配 `manifest.json` 元数据（路由/字节/body 长度/404 标记）
 - **可视化比对**：像素级 diff 用 Pillow ImageChops（灰度 >30 灰阶阈值，<0.5% PASS）；a11y 用本地 `axe-core` 注入扫描
 - **状态图标**：✅ 达成 / ◐ 部分 / ⬜ 未开始 / ⚠️ 存量登记 / ❌ 阻断
@@ -284,6 +347,7 @@ YYC3-DeepStack-Matrix/
 | **lighthouse** | app-desktop 构建 + 起服 + perf ≥0.9（本地实测 0.94） | ✅ |
 
 - **tag v\*** → `release.yml`：发布必过质量关 → Electron 三平台 matrix（mac dmg / win nsis / linux AppImage+deb）+ Docker GHCR（monorepo 化 Dockerfile）→ 产物 artifact 上传 + 通知汇总
+- **npm 四件套**（`@yyc3-deepstack/*` 0.2.x）发布走 Package-Ops 治理「四关 → 版本锚定更新 → 发布 → 台账登记」，见 §三 血统注记
 
 ### 🔐 依赖安全体系（`pnpm audit` = 0 告警）
 
@@ -306,7 +370,7 @@ YYC3-DeepStack-Matrix/
 
 ---
 
-## 六、开发者工作流
+## 六、开发者工作流（含 FAQ）
 
 ```text
 新特性/修复
@@ -316,37 +380,53 @@ YYC3-DeepStack-Matrix/
   ├─ 2. 开发：packages/*/src 直编（无需包构建）；app 消费走 workspace:*
   │        新组件 → 补包 exports 子路径 + barrel
   │
-  ├─ 3. 类型：类型定义入 @yyc3/core/types（单源）；端侧 types/*.ts 已翻正为纯桥
+  ├─ 3. 类型：类型定义入 @yyc3-deepstack/core/types（单源）；端侧 types/*.ts 已翻正为纯桥
   │        i18n 新键 → zh-CN.ts + en-US.ts 双补（DeepStringify 契约 tsc 把关）
   │
   ├─ 4. 验证：pnpm gates:quick（六阶段）+ 相关域 vitest 抽测
   │
   ├─ 5. 文档：跨阶段结论同步 docs/ 对应执行日志 + 主文档版本号
   │
-  └─ 6. 提交：git 本地提交（信息含验证矩阵摘要）；发布日打 tag v* 触发 release.yml
+  └─ 6. 提交：分支 + PR（禁直推 main）；发布日打 tag v* 触发 release.yml
 ```
 
 ### 关键约定
 
 | 项 | 约定 |
 | ---- | ---- |
-| 包消费 | `import { X } from "@yyc3-deepstack/<pkg>"`（四包）或 `"@yyc3/<pkg>"`（九包）；子路径 kebab-file |
+| 包消费 | `import { X } from "@yyc3-deepstack/<pkg>"`（四件套）或 `"@yyc3/<pkg>"`（九包）；子路径 kebab-file |
 | 新包组件 | `packages/<pkg>/src/Foo.tsx` + exports 加 `"./foo": "./src/Foo.tsx"` + index barrel |
-| 类型 | 唯一真源 `@yyc3/core/types`；分件只做 `export type {...} from` 桥 |
+| 类型 | 唯一真源 `@yyc3-deepstack/core/types`；分件只做 `export type {...} from` 桥 |
 | 环境声明 | d.ts 环境声明必须独立非模块文件（无顶层 import，否则降级为模块增强失效） |
 | Electron 打包 | `CSC_IDENTITY_AUTO_DISCOVERY=false` + `electron-builder --mac --dir --publish never` |
 | 视觉回归 | 改 UI 后重采四端截图 vs `visual-baseline/`（阈值 0.5%） |
 | 依赖升级 | 一律 `pnpm audit` + 24h 隔离窗 + 七端 build 实证；新增无补丁依赖须走 stub/豁免台账 |
 | 能力禁用 | `taro init` 远程模板下载、Chrome 自动下载（见安全闭环报告「能力禁用令」） |
 
+### FAQ
+
+| 问题 | 答案 |
+| ---- | ---- |
+| 端口被占用怎么办？ | **上移不 kill**（端口纪律）：3030 起顺延即可；ai-assistant 3120 / leisure-web 3040 |
+| 页面跳到 Login 进不去？ | 未登录访问任意路由会重定向 Login，点击 **GHOST MODE** 全权进入（开发/演示态） |
+| 改了包代码，app 里没生效？ | 四件套（core/store/ui/ide）exports 指向 `dist/`——先 `pnpm -r --filter './packages/*' build`（G0）；其余九包源码直编即时生效 |
+| 测试怎么跑？只跑一个包行不行？ | 全量 `pnpm -r --filter './packages/*' test`；单包 `pnpm --filter @yyc3-deepstack/core test`。7 个包带 85%×4 覆盖门禁（CI 强制） |
+| 怎么发版？ | 应用/桌面：打 `tag v*` 触发 `release.yml`（Electron 三平台 + GHCR）；npm 四件套：走 [Package-Ops](https://github.com/YYC-Cube/YYC3-Package-Ops) 治理四关（类型/构建/协议/测试+覆盖率） |
+| 依赖能随意升级吗？ | 不能：`pnpm audit` 0 告警红线 + CI 24h `minimumReleaseAge` 隔离窗 + 七端 build 实证，三者缺一不可 |
+| 新增端/包要登记吗？ | 要：G7 元门禁断言目录全覆盖——`apps/*` 与 `packages/*` 必须入 `scripts/verify-gates.sh` 门禁名单，否则红灯 |
+| PR 有什么硬要求？ | 分支 + PR（禁直推 main，仓库仅允许 rebase）；CI 红灯的 PR 不予评审 |
+
 ---
 
 ## 七、文档体系索引
 
 ```text
-docs/YYC3-质量-测试覆盖率实况-20261204.md   # 覆盖率实况（7 包 ≥85 + 端侧路线）
-docs/YYC3-质量-依赖安全闭环-20261204.md     # 依赖安全闭环（176→0 全程）
-docs/YYC3-风险移交-台账/                     # 风险移交处置台账（含 v1.6.0 安全批次）
+docs/README.md                                # 📚 文档实况总导航（按类目：总览/架构/开发/测试/部署/安全/质量/贡献/归档）
+docs/CHANGELOG.md                             # 🕰 变更日志（0.2.x 发版线 + 文档批次）
+docs/YYC3-徽章体系-简要说明.md                # 🏷 README 徽章体系维护规范
+docs/YYC3-质量-测试覆盖率实况-20261204.md     # 覆盖率实况（7 包 ≥85 + 端侧路线）
+docs/YYC3-质量-依赖安全闭环-20261204.md       # 依赖安全闭环（176→0 全程）
+docs/YYC3-风险移交-台账/                      # 风险移交处置台账（含 v1.6.0 安全批次）
 docs/YYC3-组件拆分-指导文档/
 ├── YYC3-四项目实况对比-统一拆分实施流程.md   # 主文档（v1.22）：四项目审计 + Phase 0-6 全程实录
 ├── YYC3-Phase6-执行日志.md                   # Phase 6 持续发布执行日志
@@ -360,10 +440,12 @@ docs/YYC3-组件拆分-指导文档/
 | 项目从哪来（四项目同源审计） | 主文档 §0-2 |
 | 架构与包拓扑怎么定型的 | 主文档 Phase 2-5 + 各 phase ledger |
 | 架构全景（交互式可视化） | [YYC3-开发者-架构总纲](docs/YYC3-团队资产-标准规范/YYC3-开发者-架构总纲.md) · [YYC3-可视化架构文档.html](docs/YYC3-代码组件-复用规划/YYC3-可视化架构文档.html) |
+| 文档全目录导航（按类目） | [docs/README.md](docs/README.md) |
 | 徽章体系怎么维护 | [YYC3-徽章体系-简要说明](docs/YYC3-徽章体系-简要说明.md) |
 | 质量门禁怎么用 | 本文 §五 + `scripts/verify-gates.sh` 头注释 |
 | 覆盖率现状与路线 | [YYC3-质量-测试覆盖率实况-20261204](docs/YYC3-质量-测试覆盖率实况-20261204.md)（7 包 85×4 / 端侧 P1-P5） |
 | 依赖安全怎么闭环 | [YYC3-质量-依赖安全闭环-20261204](docs/YYC3-质量-依赖安全闭环-20261204.md)（176→0 / stub 禁用令 / Nest 11） |
+| 版本与发版时间线 | [docs/CHANGELOG.md](docs/CHANGELOG.md) |
 | 风险移交与版本裁定 | [风险移交处置台账](docs/YYC3-风险移交-台账/DeepStack-Matrix-风险移交处置-20261107.md)（v1.6.0） |
 | 视觉基线怎么比对 | `phase6-ledger/03/04` 台账 |
 | 每一步的坑与教训 | 各 Phase 执行日志「关键实证」+ 偏差编号 |
@@ -393,12 +475,22 @@ YYC³ 遵循开源社区标准治理三件套，欢迎任何形式的贡献：
 
 ---
 
+## 九、变更历史
+
+| 版本 | 日期 | 变更内容 | 作者 |
+| ---- | ---- | -------- | ---- |
+| v1.1.0 | 2026-12-05 | README 徽章体系五组制重构：修复视觉基线徽章断链 · 顶图对齐家族标规（yyc3-family.png 原尺寸 1800×450，matrix.png 移中图）· 补版本/文档/npm 血统徽章 · Electron 41→42 与 tsc 7 端计数校真 · 四行家族标语 · Mermaid 包依赖拓扑（13 包 package.json 实测）· 双 scope 血统注记 · FAQ · 变更历史 · 家族署名标尾；docs/ 实况总导航重写（v3.0.0 幽灵目录结构 → 实况 v4.0.0）+ CHANGELOG 新建 + 徽章说明 v1.1.0 | YYC³ Team |
+| v1.0.0 | 2026-10-15 | README 初版（命名说明 + 五组徽章 23 枚 + ASCII 架构 + L1-L4 视觉分层 + 门禁体系 + 社区三件套） | YYC³ Team |
+
+---
+
 <div align="center">
 
-**© 2025-2026 YanYuCloudCube™. All Rights Reserved.**
+**_YYC³_**（YanYuCloudCube™ · 注册商标）｜ 言启象限 | 语枢未来
+***Words Initiate Quadrants, Language Serves as Core for the Future***
+万象归元于云枢 ｜ 深栈智启新纪元
+***All things converge in the cloud pivot; Deep stacks ignite a new era of intelligence***
 
-「***YanYuCloudCube***」 · 「***<admin@0379.email>***」
-
-*All things converge in cloud pivot; Deep stacks ignite a new era of intelligence*
+**Copyright © 2025-2026 YanYuCloudCube™ Team** · <admin@0379.email>
 
 </div>

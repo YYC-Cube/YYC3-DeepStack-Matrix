@@ -77,25 +77,25 @@ const DEFAULT_CONFIG: SecurityConfig = {
 };
 
 const SENSITIVE_PATTERNS = [
-  { pattern: /password\s*[=:]\s*['"][^'"]+['"]/gi, name: "Hardcoded Password" },
-  { pattern: /api[_-]?key\s*[=:]\s*['"][^'"]+['"]/gi, name: "Hardcoded API Key" },
-  { pattern: /secret[_-]?key\s*[=:]\s*['"][^'"]+['"]/gi, name: "Hardcoded Secret Key" },
-  { pattern: /token\s*[=:]\s*['"][^'"]+['"]/gi, name: "Hardcoded Token" },
-  { pattern: /private[_-]?key\s*[=:]\s*['"][^'"]+['"]/gi, name: "Hardcoded Private Key" },
-  { pattern: /mongodb(\+srv)?:\/\/[^:]+:[^@]+@/gi, name: "MongoDB Connection String" },
-  { pattern: /mysql:\/\/[^:]+:[^@]+@/gi, name: "MySQL Connection String" },
-  { pattern: /postgres(ql)?:\/\/[^:]+:[^@]+@/gi, name: "PostgreSQL Connection String" },
-  { pattern: /redis:\/\/[^:]*:[^@]+@/gi, name: "Redis Connection String" },
+  { pattern: /password\s*[=:]\s*['"][^'"]+['"]/i, name: "Hardcoded Password" },
+  { pattern: /api[_-]?key\s*[=:]\s*['"][^'"]+['"]/i, name: "Hardcoded API Key" },
+  { pattern: /secret[_-]?key\s*[=:]\s*['"][^'"]+['"]/i, name: "Hardcoded Secret Key" },
+  { pattern: /token\s*[=:]\s*['"][^'"]+['"]/i, name: "Hardcoded Token" },
+  { pattern: /private[_-]?key\s*[=:]\s*['"][^'"]+['"]/i, name: "Hardcoded Private Key" },
+  { pattern: /mongodb(\+srv)?:\/\/[^:]+:[^@]+@/i, name: "MongoDB Connection String" },
+  { pattern: /mysql:\/\/[^:]+:[^@]+@/i, name: "MySQL Connection String" },
+  { pattern: /postgres(ql)?:\/\/[^:]+:[^@]+@/i, name: "PostgreSQL Connection String" },
+  { pattern: /redis:\/\/[^:]*:[^@]+@/i, name: "Redis Connection String" },
 ];
 
 const XSS_PATTERNS = [
-  { pattern: /innerHTML\s*=/gi, name: "innerHTML Assignment" },
-  { pattern: /outerHTML\s*=/gi, name: "outerHTML Assignment" },
-  { pattern: /document\.write\s*\(/gi, name: "document.write" },
-  { pattern: /eval\s*\(/gi, name: "eval() Usage" },
-  { pattern: /new\s+Function\s*\(/gi, name: "new Function()" },
-  { pattern: /setTimeout\s*\(\s*['"`]/gi, name: "setTimeout with String" },
-  { pattern: /setInterval\s*\(\s*['"`]/gi, name: "setInterval with String" },
+  { pattern: /innerHTML\s*=/i, name: "innerHTML Assignment" },
+  { pattern: /outerHTML\s*=/i, name: "outerHTML Assignment" },
+  { pattern: /document\.write\s*\(/i, name: "document.write" },
+  { pattern: /eval\s*\(/i, name: "eval() Usage" },
+  { pattern: /new\s+Function\s*\(/i, name: "new Function()" },
+  { pattern: /setTimeout\s*\(\s*['"`]/i, name: "setTimeout with String" },
+  { pattern: /setInterval\s*\(\s*['"`]/i, name: "setInterval with String" },
 ];
 
 const STORAGE_KEY = "yyc3_security_audit";

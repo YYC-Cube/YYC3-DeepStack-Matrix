@@ -174,9 +174,19 @@ export class AIFamilyManager extends EventEmitter<AIFamilyEvents> {
    * 处理任务
    */
   private async processTask(task: AgentTask): Promise<TaskResult> {
+    // 2026-12-10 修复：早返回原本跳过 finally 清理，任务滞留队列直到撑满 maxQueueSize
+    const cleanup = (): void => {
+      this.runningTasks.delete(task.id)
+      const index = this.taskQueue.indexOf(task)
+      if (index > -1) {
+        this.taskQueue.splice(index, 1)
+      }
+    }
+
     const agent = this.agents.get(task.assignedAgent!)
-    
+
     if (!agent) {
+      cleanup()
       return {
         success: false,
         error: `智能体 ${task.assignedAgent} 不存在`,
@@ -185,6 +195,7 @@ export class AIFamilyManager extends EventEmitter<AIFamilyEvents> {
     }
 
     if (!agent.canAcceptTask()) {
+      cleanup()
       return {
         success: false,
         error: `智能体 ${agent.getName()} 当前无法接受任务`,
@@ -232,11 +243,7 @@ export class AIFamilyManager extends EventEmitter<AIFamilyEvents> {
         duration: 0,
       }
     } finally {
-      this.runningTasks.delete(task.id)
-      const index = this.taskQueue.indexOf(task)
-      if (index > -1) {
-        this.taskQueue.splice(index, 1)
-      }
+      cleanup()
     }
   }
 

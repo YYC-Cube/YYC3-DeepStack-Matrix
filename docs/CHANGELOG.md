@@ -15,6 +15,16 @@ language: zh-CN
 
 > 口径：本文件收录**面向使用者可感知**的发版线、治理战役与文档批次；逐 commit 明细以 git log 为准，拆分期全程实录见 [YYC3-组件拆分-指导文档/](YYC3-组件拆分-指导文档/) 各 Phase 台账。遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 精神，倒序排列。
 
+## [文档批次 v1.2.0] - 2026-12-10
+
+### 文档与结构（本批次 · apps 规范化 + 遗留执行）
+
+- **apps/ 七端根目录架构规范化**：7/7 端 `README.md` 统一标规范式（front matter + 四行家族标语 + 「规范速览」表 + 品牌页脚）；`app-leisure-web` / `app-mp-artist` 新建 README（原仅 README-DEV）；5 端 README 修复旧仓名星链（`YYC3-Cloud-Intelli-Matrix` → `YYC3-DeepStack-Matrix`）与失效翻译链接（`README.zh-CN.md`）；3 端补 `"private": true`（desktop/web-classic/web-full，防误发布）
+- **全局文档统一**：`docs/YYC3-质量-*`（2 份）与风险移交台账补 YAML front matter + 品牌标语行；`docs/logs/*`（3 份）补品牌标语；`docs/README.md` / 附录 G0-G7 → **G0-G8** 口径同步
+- **G8 新门禁**（`scripts/docs-lint.mjs`）：文档 front matter 必填键 / 品牌标语 / 相对链接可解析 / id 模板 `Date.now` 禁式（身份集合硬门禁 + 133 文件存量棘轮告警）——接入 `verify-gates.sh`，gates 由八阶段升为**九阶段 G0-G8**
+- **P1 执行**：分支保护 required checks 由 `gates/sast/lighthouse` 扩为 **+coverage**（gh api 实测回读四检查）
+- **README 徽章**：门禁徽章文案同步 G0-G8
+
 ## [文档批次 v1.1.0] - 2026-12-05
 
 ### 文档（本批次 · docs/readme-badges-20261205）

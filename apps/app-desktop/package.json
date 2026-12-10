@@ -1,6 +1,7 @@
 {
   "name": "@yyc3/app-desktop",
   "version": "3.4.1",
+  "private": true,
   "description": "YYC³ Family 本地闭环多端推理矩阵数据看盘系统",
   "main": "dist-electron/main.js",
   "author": "YanYuCloudCube Team <admin@0379.email>",

@@ -87,5 +87,10 @@ for app in "${APPS[@]}"; do
 done
 check $P "G7 全覆盖断言(packages/* 与 apps/* 全部在名单内)"
 
+step "G8 文档与纪律扫描(docs-lint)"
+P=0
+node scripts/docs-lint.mjs || P=1
+check $P "文档 front matter/品牌标语/相对链接/纪律禁式 全过"
+
 echo ""
 if [ $FAIL -eq 0 ]; then echo "🎉 全链路门禁通过"; else echo "💥 门禁存在失败项"; exit 1; fi

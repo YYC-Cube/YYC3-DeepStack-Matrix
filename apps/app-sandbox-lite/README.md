@@ -148,7 +148,7 @@ app/
 | 依赖安全 | `pnpm audit --prod` | ✅ 0 漏洞 |
 | 构建 | `pnpm build` | ✅ 通过（主包体积治理中） |
 
-测试规范与验收标准详见团队文档：[docs/YYC3-团队资产-标准规范/YYC3-项目闭环-验收系统](docs/YYC3-团队资产-标准规范/YYC3-项目闭环-验收系统/)。
+测试规范与验收标准详见团队文档：[docs/YYC3-团队资产-标准规范/YYC3-项目闭环-验收系统](../../docs/YYC3-团队资产-标准规范/YYC3-项目闭环-验收系统/)。
 
 ## 环境变量
 
@@ -168,7 +168,7 @@ app/
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | 行为准则 |
 | [SECURITY.md](SECURITY.md) | 安全政策（漏洞报告流程） |
 | [LICENSE](LICENSE) | MIT 许可证 |
-| [docs/YYC3-团队资产-标准规范/](docs/YYC3-团队资产-标准规范/) | 五维驱动机制 · 开发标准 · 验收体系 · 开发者指南 |
+| [docs/YYC3-团队资产-标准规范/](../../docs/YYC3-团队资产-标准规范/) | 五维驱动机制 · 开发标准 · 验收体系 · 开发者指南 |
 
 ## 贡献与支持
 
@@ -184,5 +184,18 @@ app/
 
 > 「**_YanYuCloudCube_**」言启象限 | 语枢未来
 > 「**_All things converge in cloud pivot; Deep stacks ignite a new era of intelligence_**」
+
+</div>
+
+---
+
+<div align="center">
+
+**_YYC³_**（YanYuCloudCube™）｜ 言启象限 | 语枢未来
+***Words Initiate Quadrants, Language Serves as Core for the Future***
+万象归元于云枢 ｜ 深栈智启新纪元
+***All things converge in the cloud pivot; Deep stacks ignite a new era of intelligence***
+
+**Copyright © 2025-2026 YanYuCloudCube™ Team** · <admin@0379.email>
 
 </div>

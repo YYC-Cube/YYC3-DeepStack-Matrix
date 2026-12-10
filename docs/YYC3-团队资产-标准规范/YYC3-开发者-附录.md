@@ -54,7 +54,7 @@ complexity: beginner
 | **七端** | 4 同源 Web/桌面 + 沙箱版 + 小程序 + AI 浮窗独立应用 |
 | **十三包** | `@yyc3/*` 九包（Family 血统）+ `@yyc3-deepstack/*` 四包（DeepStack 血统） |
 | **服务一栈** | `services/leisure-api`（Nest 11 + Prisma/Postgres + Redis） |
-| **G0-G7** | 本地门禁八阶段：G0 包产物构建 / G1 十三包 tsc / G2 七端 tsc / G3 七端 build / G4 vi.mock / G5 i18n 裸键 / G6 复用率 / G7 目录全覆盖断言 |
+| **G0-G8** | 本地门禁九阶段：G0 包产物构建 / G1 十三包 tsc / G2 七端 tsc / G3 七端 build / G4 vi.mock / G5 i18n 裸键 / G6 复用率 / G7 目录全覆盖断言 / G8 文档与纪律扫描（docs-lint） |
 | **信封** | 统一响应体 `{code,msg,data}`；`code=0` 成功 |
 | **幂等快照** | 写接口按 `Idempotency-Key` 落库首次响应，重放短路返回 |
 | **幽灵依赖** | 未在 package.json 声明却因 pnpm 提升可解析的依赖（自包含审计必查） |
@@ -88,7 +88,7 @@ pnpm install                          # workspace 全量
 pnpm --filter @yyc3/app-ai-assistant dev   # 任一端 dev（端口见上表）
 
 # 质量门禁（提交前必过）
-pnpm gates                            # G0-G7 全量（含七端 build）
+pnpm gates                            # G0-G8 全量（含七端 build）
 pnpm gates:quick                      # 跳 build 快速版
 pnpm audit                            # 依赖安全（当前 0 告警）
 

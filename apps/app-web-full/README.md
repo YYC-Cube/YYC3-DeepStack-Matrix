@@ -1,8 +1,46 @@
+---
+file: apps/app-web-full/README.md
+description: YYC³ 完整版（P1） — 端口 3030 · Web 完整版（首页时钟环） · 快速开始与验证基线
+author: YanYuCloudCube Team <admin@0379.email>
+version: v1.0.0
+created: 2026-12-10
+updated: 2026-12-10
+status: active
+tags: [app],[readme],[web-full]
+category: app
+language: zh-CN
+audience: developers
+complexity: beginner
+---
+
+<div align="center">
+
+**_YYC³_**（YanYuCloudCube™）｜ 言启象限 | 语枢未来
+***Words Initiate Quadrants, Language Serves as Core for the Future***
+万象归元于云枢 ｜ 深栈智启新纪元
+***All things converge in the cloud pivot; Deep stacks ignite a new era of intelligence***
+
+</div>
+
+## 📌 规范速览
+
+| 项 | 值 |
+| ---- | ---- |
+| 端口 | `3030` |
+| 形态 | Web 完整版（首页时钟环） |
+| 技术栈 | React 19 · Vite 8 · Tailwind 4 · Radix · Zustand · Vitest |
+| 命令 | pnpm dev（3030）· pnpm build · pnpm test |
+| 测试基线 | 289 文件 / 5065 用例 |
+| 仓库定位 | 七端之一（十三包共享；根 README §二 拓扑） |
+| 标规入口 | [docs/README.md](../../docs/README.md) · [根 README](../../README.md) |
+
+---
+
 <div align="center">
 
 # YYC³ CloudPivot Intelli-Matrix
 
-<img src="./public/YYC3-Cloud-Intelli-Matrix.png" alt="YYC³ CloudPivot Intelli-Matrix" width="100%" />
+<img src="./public/YYC3-DeepStack-Matrix.png" alt="YYC³ CloudPivot Intelli-Matrix" width="100%" />
 
 ### *言启云枢 · 智启新元 | Local Closed-Loop Multi-End Inference Matrix Data Dashboard System*
 
@@ -83,9 +121,9 @@
 
 **📊 项目状态 | Project Status**
 
-[![Version](https://img.shields.io/badge/version-v3.4.1-orange?style=flat-square&color=orange)](https://github.com/YYC-Cube/YYC3-Cloud-Intelli-Matrix/releases)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/YYC-Cube/YYC3-Cloud-Intelli-Matrix/pulls)
+[![Version](https://img.shields.io/badge/version-v3.4.1-orange?style=flat-square&color=orange)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/releases)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](../../LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/pulls)
 [![Code Style](https://img.shields.io/badge/code_style-prettier-ff69b4?style=flat-square)](https://prettier.io/)
 [![Build](https://img.shields.io/badge/build-passing-success?style=flat-square&logo=vite&logoColor=white)](#-性能指标--)
 
@@ -435,8 +473,8 @@ AI Family 角色自动映射到酒店业务场景：
 
 ```bash
 # 1️⃣ 克隆项目
-git clone https://github.com/YYC-Cube/YYC3-Cloud-Intelli-Matrix.git
-cd YYC3-Cloud-Intelli-Matrix
+git clone https://github.com/YYC-Cube/YYC3-DeepStack-Matrix.git
+cd YYC3-DeepStack-Matrix
 
 # 2️⃣ 安装依赖
 pnpm install
@@ -455,16 +493,16 @@ pnpm dev
 
 ```bash
 # HTTPS 方式
-git clone https://github.com/YYC-Cube/YYC3-Cloud-Intelli-Matrix.git
+git clone https://github.com/YYC-Cube/YYC3-DeepStack-Matrix.git
 
 # SSH 方式 (推荐)
-git clone git@github.com:YYC-Cube/YYC3-Cloud-Intelli-Matrix.git
+git clone git@github.com:YYC-Cube/YYC3-DeepStack-Matrix.git
 
 # GitHub CLI
-gh repo clone YYC-Cube/YYC3-Cloud-Intelli-Matrix
+gh repo clone YYC-Cube/YYC3-DeepStack-Matrix
 
 # 进入项目目录
-cd YYC3-Cloud-Intelli-Matrix
+cd YYC3-DeepStack-Matrix
 ```
 
 </details>
@@ -716,8 +754,8 @@ dist/assets/index.js            275.69 kB │ gzip: 80.45 kB
 
 ### 🌟 贡献者
 
-<a href="https://github.com/YYC-Cube/YYC3-Cloud-Intelli-Matrix/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=YYC-Cube/YYC3-Cloud-Intelli-Matrix" />
+<a href="https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=YYC-Cube/YYC3-DeepStack-Matrix" />
 </a>
 
 ### 📝 如何贡献
@@ -767,7 +805,7 @@ dist/assets/index.js            275.69 kB │ gzip: 80.45 kB
 
 ```bash
 # 1. Fork 并克隆
-git clone https://github.com/YYC-Cube/YYC3-Cloud-Intelli-Matrix.git
+git clone https://github.com/YYC-Cube/YYC3-DeepStack-Matrix.git
 
 # 2. 安装依赖
 pnpm install
@@ -873,7 +911,7 @@ git push origin feature/your-feature
 <details>
 <summary><b>Q: 如何报告 Bug 或提出功能建议？</b></summary>
 
-**A:** 请在 [GitHub Issues](https://github.com/YYC-Cube/YYC3-Cloud-Intelli-Matrix/issues) 中提交，我们会及时处理。
+**A:** 请在 [GitHub Issues](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/issues) 中提交，我们会及时处理。
 
 </details>
 
@@ -943,13 +981,13 @@ SOFTWARE.
 
 **Made with ❤️ by [YanYuCloudCube Team](https://github.com/YYC-Cube)**
 
-**[GitHub](https://github.com/YYC-Cube/YYC3-Cloud-Intelli-Matrix)** · **[在线演示](https://matrix.yyc3.top/)** · **[模块文档](./src/app/modules/)** · **[开发标准](#YYC3-团队统一开发标准)** · **[贡献指南](#-贡献指南--contributing)**
+**[GitHub](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix)** · **[在线演示](https://matrix.yyc3.top/)** · **[模块文档](./src/app/modules/)** · **[开发标准](#YYC3-团队统一开发标准)** · **[贡献指南](#-贡献指南--contributing)**
 
 ---
 
 *如果这个项目对您有帮助，请给我们一个 ⭐ Star！*
 
-[![Star History Chart](https://api.star-history.com/svg?repos=YYC-Cube/YYC3-Cloud-Intelli-Matrix&type=Date)](https://star-history.com/#YYC-Cube/YYC3-Cloud-Intelli-Matrix&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=YYC-Cube/YYC3-DeepStack-Matrix&type=Date)](https://star-history.com/#YYC-Cube/YYC3-DeepStack-Matrix&Date)
 
 ---
 
@@ -957,5 +995,18 @@ SOFTWARE.
 > 「***<admin@0379.email>***」
 > 「***Words Initiate Quadrants, Language Serves as Core for Future***」
 > 「***All things converge in cloud pivot; Deep stacks ignite a new era of intelligence***」
+
+</div>
+
+---
+
+<div align="center">
+
+**_YYC³_**（YanYuCloudCube™）｜ 言启象限 | 语枢未来
+***Words Initiate Quadrants, Language Serves as Core for the Future***
+万象归元于云枢 ｜ 深栈智启新纪元
+***All things converge in the cloud pivot; Deep stacks ignite a new era of intelligence***
+
+**Copyright © 2025-2026 YanYuCloudCube™ Team** · <admin@0379.email>
 
 </div>

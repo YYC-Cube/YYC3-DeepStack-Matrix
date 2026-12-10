@@ -1,3 +1,41 @@
+---
+file: apps/app-ai-assistant/README.md
+description: YYC³ AI 浮窗独立应用 — 端口 3120 · 独立应用 / 宿主可插拔双形态 · 快速开始与验证基线
+author: YanYuCloudCube Team <admin@0379.email>
+version: v1.0.0
+created: 2026-12-10
+updated: 2026-12-10
+status: active
+tags: [app],[readme],[ai-assistant]
+category: app
+language: zh-CN
+audience: developers
+complexity: beginner
+---
+
+<div align="center">
+
+**_YYC³_**（YanYuCloudCube™）｜ 言启象限 | 语枢未来
+***Words Initiate Quadrants, Language Serves as Core for the Future***
+万象归元于云枢 ｜ 深栈智启新纪元
+***All things converge in the cloud pivot; Deep stacks ignite a new era of intelligence***
+
+</div>
+
+## 📌 规范速览
+
+| 项 | 值 |
+| ---- | ---- |
+| 端口 | `3120` |
+| 形态 | 独立应用 / 宿主可插拔双形态 |
+| 技术栈 | React 19 · Vite 8 · Tailwind 4 · Radix · Zustand · Vitest |
+| 命令 | pnpm dev（3120）· pnpm build · pnpm test · pnpm test:coverage |
+| 测试基线 | 31 文件 / 259 用例，行覆盖 81.38% |
+| 仓库定位 | 七端之一（十三包共享；根 README §二 拓扑） |
+| 标规入口 | [docs/README.md](../../docs/README.md) · [根 README](../../README.md) |
+
+---
+
 # @yyc3/app-ai-assistant · YYC³ AI 浮窗独立应用
 
 > **可插拔 AI 浮窗系统模块** — 从 FAmily版(多版本卷)抽取:AI 智能助理浮窗 + 系统管理(模型管理/系统设置) + 全局 UI/UX 组件套件(49 件 shadcn 系)+ 自适应底部导航 + 登录页。独立应用与组件库双形态。
@@ -42,3 +80,16 @@
 ## 验证基线(2026-11-27)
 
 tsc strict 0 错(90+ 文件)· vite build 绿(rolldown 213ms)· 浏览器实测:登录页 → 表单登录进壳 → 模型管理(真机 Ollama 模型列表)/系统设置(13 项)/浮窗四页签 → 底部导航切换 → **页面页签 iframe 内嵌模型管理(主屏路由零变化)** · 仓内 gates G1-G7 全绿(本应用入 G2/G3/G5 名单,G7 元门禁覆盖)。
+
+---
+
+<div align="center">
+
+**_YYC³_**（YanYuCloudCube™）｜ 言启象限 | 语枢未来
+***Words Initiate Quadrants, Language Serves as Core for the Future***
+万象归元于云枢 ｜ 深栈智启新纪元
+***All things converge in the cloud pivot; Deep stacks ignite a new era of intelligence***
+
+**Copyright © 2025-2026 YanYuCloudCube™ Team** · <admin@0379.email>
+
+</div>

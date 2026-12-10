@@ -6,7 +6,7 @@
 
 > **命名说明**(移交清单 #7 处置,2026-11-07):本仓 slug 为 **DeepStack-Matrix**——即 CloudPivot Matrix 家族的 monorepo 底座实现(后端服务/领域单源包/共享组件库);品牌叙事沿用家族名 CloudPivot Intelli-Matrix,两者并存不冲突。
 
-**言启象限 · 语枢未来 | 七端 · 十三包 · 服务一栈 · 全链路质量门禁(G0-G7) · 依赖安全零告警**
+**言启象限 · 语枢未来 | 七端 · 十三包 · 服务一栈 · 全链路质量门禁(G0-G8) · 依赖安全零告警**
 
 `一码四形态` `Monorepo` `React 19` `TypeScript strict` `Vite 8` `pnpm workspace` `shadcn/ui + Radix`
 
@@ -21,7 +21,7 @@
 [![发布](https://img.shields.io/badge/%E5%8F%91%E5%B8%83-tag%20v%2A%20%E2%86%92%20release.yml-9ca3af)](https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/actions/workflows/release.yml)
 
 <!-- ═══════════════ 组③ 质量门禁基线（本地 gates 实证快照） ═══════════════ -->
-[![G1-G7](https://img.shields.io/badge/%E9%97%A8%E7%A6%81-verify--gates%20G1--G7%20%E5%85%A8%E7%BB%BF-brightgreen)](scripts/verify-gates.sh)
+[![G1-G7](https://img.shields.io/badge/%E9%97%A8%E7%A6%81-verify--gates%20G0--G8%20%E5%85%A8%E7%BB%BF-brightgreen)](scripts/verify-gates.sh)
 [![tsc](https://img.shields.io/badge/tsc-13%20pkgs%20%C2%B7%207%20apps%20%C2%B7%200%20errors-blue)](scripts/verify-gates.sh)
 [![覆盖率](https://img.shields.io/badge/%E5%8C%85%E8%A6%86%E7%9B%96%E7%8E%87-7%20%E5%8C%85%C3%9785%25%EF%BC%88%E5%9B%9B%E9%A1%B9%EF%BC%89-brightgreen)](docs/YYC3-质量-测试覆盖率实况-20261204.md)
 [![i18n 裸键](https://img.shields.io/badge/i18n%E8%A3%B8%E9%94%AE-0%20%C2%B7%201220%20keys-success)](scripts/i18n-bare-key-scan.mjs)
@@ -163,7 +163,7 @@ YYC3-DeepStack-Matrix/
 ├── 🛡️ tools/stubs/                  # 安全 stub（无补丁漏洞链物理移出）：download-git-repo / extract-zip
 │
 ├── 🧰 scripts/                      # 质量门禁工具链
-│   ├── verify-gates.sh              # G0-G7 一键门禁（G0 包构建 → G7 目录全覆盖断言）
+│   ├── verify-gates.sh              # G0-G8 一键门禁（G0 包构建 → G7 目录全覆盖 → G8 文档与纪律扫描）
 │   ├── mock-audit.mjs               # 失效 vi.mock 扫描（STALE=0）
 │   ├── i18n-bare-key-scan.mjs       # i18n 裸键扫描（字符级 lexer 解析语言包）
 │   ├── reuse-report.mjs             # 复用率双口径报表（import / 域组件承接率）
@@ -336,12 +336,13 @@ flowchart TB
 | G5 | i18n 裸键扫描（端+包全覆盖） | ✅ 归零 |
 | G6 | 复用率双口径报表 | ✅ 三端净 **83.5%**（DoD ≥80%） |
 | **G7** | 目录全覆盖断言（apps/* 与 packages/* 必须入册） | ✅ |
+| **G8** | 文档与纪律扫描（front matter / 品牌标语 / 相对链接 / id-Date.now 禁式棘轮） | ✅ |
 
 ### CI/CD（GitHub Actions · 四 job）
 
 | job | 内容 | 当前 |
 | ---- | ---- | ---- |
-| **gates** | verify-gates（G0-G7）+ 13 包测试（串行防 OOM）+ 五端 vitest（web-full/sandbox/classic/desktop/ai-assistant） | ✅ |
+| **gates** | verify-gates（G0-G8）+ 13 包测试（串行防 OOM）+ 五端 vitest（web-full/sandbox/classic/desktop/ai-assistant） | ✅ |
 | **coverage** | `pnpm -r --filter './packages/*' test:coverage`——7 包 85%×4 强门禁 + lcov 归档 | ✅ |
 | **sast** | CodeQL（javascript-typescript） | ✅ |
 | **lighthouse** | app-desktop 构建 + 起服 + perf ≥0.9（本地实测 0.94） | ✅ |

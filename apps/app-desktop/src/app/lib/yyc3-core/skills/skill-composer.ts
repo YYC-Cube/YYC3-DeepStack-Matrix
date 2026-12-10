@@ -388,14 +388,70 @@ export class SkillComposer {
 
   /**
    * 评估条件
+   * 安全约束：仅支持「variables|results.<path> <op> <字面量>」白名单表达式，
+   * 不使用 new Function/eval（原实现把条件字符串当 JS 执行，属代码注入面）。
+   * 示例：variables.complexity < 0.3 / results.a.success === true
    */
   private evaluateCondition(condition: string, context: CompositionContext): boolean {
-    try {
-      const variables = Object.fromEntries(context.compositionVariables)
-      const func = new Function('variables', 'results', `return ${condition}`)
-      return func(variables, Object.fromEntries(context.previousResults))
-    } catch {
+    const expr = condition.trim()
+    const match = expr.match(/^(variables|results)\.([\w.]+)\s*(===|!==|>=|<=|>|<)\s*(.+)$/)
+    if (!match) {
       return false
+    }
+
+    const [, root, path, op, rhsRaw] = match
+
+    const source: Record<string, unknown> =
+      root === 'variables'
+        ? Object.fromEntries(context.compositionVariables)
+        : Object.fromEntries(context.previousResults)
+
+    let actual: unknown = source
+    for (const key of path.split('.')) {
+      if (actual === null || typeof actual !== 'object') {
+        return false
+      }
+      actual = (actual as Record<string, unknown>)[key]
+    }
+
+    const rhs = rhsRaw.trim()
+    let expected: unknown
+    if (rhs === 'true') {
+      expected = true
+    } else if (rhs === 'false') {
+      expected = false
+    } else if (rhs === 'null') {
+      expected = null
+    } else if (/^-?\d+(\.\d+)?$/.test(rhs)) {
+      expected = Number(rhs)
+    } else if (/^(['"]).*\1$/.test(rhs)) {
+      expected = rhs.slice(1, -1)
+    } else {
+      return false
+    }
+
+    if (op === '===') {
+      return actual === expected
+    }
+    if (op === '!==') {
+      return actual !== expected
+    }
+
+    if (typeof actual !== 'number' || typeof expected !== 'number') {
+      return false
+    }
+
+    switch (op) {
+      case '>':
+        return actual > expected
+      case '<':
+        return actual < expected
+      case '>=':
+        return actual >= expected
+      case '<=':
+        return actual <= expected
+      default:
+        return false
     }
   }
 

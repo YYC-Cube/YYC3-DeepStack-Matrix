@@ -8,7 +8,8 @@
  */
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useLocation } from "react-router-dom";
+// 与 main.tsx 的 RouterProvider 同源（react-router v7）；避免 react-router-dom 双实例导致 context 断裂
+import { useLocation } from "react-router";
 import {
   getPageConfigByPath,
   getMergedPageConfig,
@@ -31,8 +32,10 @@ export function usePageConfig(): UsePageConfigResult {
   const [isLoading, setIsLoading] = useState(true);
 
   const config = useMemo(() => {
-    const path = location.pathname === "/" ? "/" : location.pathname.replace(/^\//, "");
-    return getMergedPageConfig(getPageConfigByPath(path)?.id || "");
+    // 注册表 path 均以 "/" 开头，必须用原始 pathname 匹配
+    // （2026-12-10 修复：此前误去前导斜杠，导致除 "/" 外全部页面配置取不到）
+    const page = getPageConfigByPath(location.pathname);
+    return page ? getMergedPageConfig(page.id) : undefined;
   }, [location.pathname]);
 
   useEffect(() => {

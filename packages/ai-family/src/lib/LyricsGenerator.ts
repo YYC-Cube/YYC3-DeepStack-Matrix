@@ -14,6 +14,7 @@ import { FamilyDataAccessor } from "./family-data-accessor";
 /** 运行时从 store 或 shared.ts fallback 获取成员列表 */
 const FAMILY_MEMBERS = FamilyDataAccessor.getMembers();
 import type { EmotionType } from "./EmotionMusicBridge";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export type LyricsStyle =
   | "pop"
@@ -241,7 +242,7 @@ class LyricsGeneratorClass {
     const title = this.generateTitle(config.theme, config.style);
 
     const lyrics: GeneratedLyrics = {
-      id: `lyrics-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      id: newId('lyrics', true),
       title,
       style: config.style,
       theme: config.theme,

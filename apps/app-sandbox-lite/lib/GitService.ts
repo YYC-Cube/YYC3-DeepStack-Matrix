@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * GitService.ts
  * ==============
@@ -243,7 +244,7 @@ export function getGitService(options: GitServiceOptions = {}): GitService {
       const deletions = mockFiles.filter((f) => f.staged).reduce((s, f) => s + (f.deletions ?? 0), 0);
 
       const commitInfo: GitCommitInfo = {
-        id: `c${Date.now()}`,
+        id: newId('c'),
         hash: Math.random().toString(16).slice(2, 10),
         message,
         author: "YYC Operator",

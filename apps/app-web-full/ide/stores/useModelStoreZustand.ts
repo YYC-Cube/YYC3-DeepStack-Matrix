@@ -16,6 +16,7 @@ import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { persist } from "zustand/middleware";
 import type { ProviderId, ProviderModel } from "../LLMService";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ===== Types =====
 export type ModelType =
@@ -162,7 +163,7 @@ export const useModelStoreZustand = create<
       addCustomModel: (name, provider, endpoint, apiKey) =>
         set((state) => {
           state.customModels.push({
-            id: `custom::${name}-${Date.now()}`,
+            id: newId(`custom::${name}`),
             name,
             provider,
             providerId: "custom" as ProviderId,

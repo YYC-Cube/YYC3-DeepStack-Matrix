@@ -12,6 +12,7 @@
  */
 
 import { logger } from "./Logger";
+import { newId } from '@yyc3-deepstack/core/ids'
 export interface WorkflowStep {
   id: string;
   name: string;
@@ -104,7 +105,7 @@ export class AIAgentWorkflow {
    */
   createWorkflow(goal: string, steps: Omit<WorkflowStep, "id" | "status">[]): WorkflowExecution {
     const execution: WorkflowExecution = {
-      id: `workflow-${Date.now()}`,
+      id: newId('workflow'),
       name: `工作流 #${this.executions.size + 1}`,
       goal,
       steps: steps.map((step, index) => ({

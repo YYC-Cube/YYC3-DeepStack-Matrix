@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: performance-benchmark.ts
  * @description: performance-benchmark.ts
@@ -163,7 +164,7 @@ export class PerformanceBenchmark {
 
     const duration = Date.now() - startTime;
     const suite: BenchmarkSuite = {
-      id: `cpu-${Date.now()}`,
+      id: newId('cpu'),
       name: "CPU Benchmark",
       description: "CPU performance metrics",
       category: "cpu",
@@ -219,7 +220,7 @@ export class PerformanceBenchmark {
 
     const duration = Date.now() - startTime;
     const suite: BenchmarkSuite = {
-      id: `memory-${Date.now()}`,
+      id: newId('memory'),
       name: "Memory Benchmark",
       description: "Memory performance metrics",
       category: "memory",
@@ -272,7 +273,7 @@ export class PerformanceBenchmark {
 
     const duration = Date.now() - startTime;
     const suite: BenchmarkSuite = {
-      id: `io-${Date.now()}`,
+      id: newId('io'),
       name: "IO Benchmark",
       description: "IO performance metrics",
       category: "io",
@@ -314,7 +315,7 @@ export class PerformanceBenchmark {
 
     const duration = Date.now() - startTime;
     const suite: BenchmarkSuite = {
-      id: `network-${Date.now()}`,
+      id: newId('network'),
       name: "Network Benchmark",
       description: "Network performance metrics",
       category: "network",
@@ -378,7 +379,7 @@ export class PerformanceBenchmark {
 
     const duration = Date.now() - startTime;
     const suite: BenchmarkSuite = {
-      id: `render-${Date.now()}`,
+      id: newId('render'),
       name: "Render Benchmark",
       description: "Render performance metrics",
       category: "render",
@@ -432,7 +433,7 @@ export class PerformanceBenchmark {
 
     const duration = Date.now() - startTime;
     const suite: BenchmarkSuite = {
-      id: `api-${Date.now()}`,
+      id: newId('api'),
       name: "API Benchmark",
       description: "API performance metrics",
       category: "api",

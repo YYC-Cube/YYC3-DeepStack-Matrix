@@ -14,6 +14,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── Types ──
 
@@ -225,7 +226,7 @@ export const useTaskBoardStore = create<TaskBoardState & TaskBoardActions>()(
 
       addSubTask: (taskId, title) => {
         const subTask: SubTask = {
-          id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          id: newId('sub', true),
           title,
           isCompleted: false,
           createdAt: Date.now(),
@@ -292,7 +293,7 @@ export const useTaskBoardStore = create<TaskBoardState & TaskBoardActions>()(
       addReminder: (data) => {
         const reminder: Reminder = {
           ...data,
-          id: `rem-${Date.now()}`,
+          id: newId('rem'),
           createdAt: Date.now(),
           isTriggered: false,
           isRead: false,

@@ -11,6 +11,7 @@
 
 import { useState, useCallback } from "react";
 import { usePersistedList } from "@yyc3-deepstack/core/use-persisted-state";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ============================================================
 // Types — centralized in types/index.ts
@@ -66,7 +67,7 @@ function generateReportData(type: ExportReportType, range: TimeRange): ReportDat
   const now = Date.now();
 
   return {
-    id: `rpt-${Date.now()}`,
+    id: newId('rpt'),
     type,
     title: type === "performance" ? "性能分析报表" : type === "security" ? "安全审计报表" : type === "audit" ? "操作审计报表" : "综合分析报表",
     generatedAt: now,

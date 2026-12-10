@@ -15,6 +15,7 @@ import { idbPut, idbGetAll, idbDelete } from "@yyc3-deepstack/core/yyc3-storage"
 import { getAPIConfig } from "@yyc3-deepstack/core/api-config";
 import { useFSSlice } from "@yyc3-deepstack/store/fs-slice";
 import type { HostFileEntry, FileVersion, RecentFile } from "@yyc3-deepstack/core/types";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ============================================================
 //  API 降级层 (后端接口预留)
@@ -465,7 +466,7 @@ export function useHostFileSystem() {
         const oldContent = await oldFile.text();
         const versionNumber = versions.filter(v => v.filePath === selectedEntry.path).length + 1;
         const version: FileVersion = {
-          id: `ver-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          id: newId('ver', true),
           fileId: selectedEntry.id,
           fileName: selectedEntry.name,
           filePath: selectedEntry.path,

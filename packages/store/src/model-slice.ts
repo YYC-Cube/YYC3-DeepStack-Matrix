@@ -12,6 +12,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { DeployedModel } from '@yyc3-deepstack/core/types';
+import { newId } from '@yyc3-deepstack/core/ids'
 
 const DEFAULT_MODELS: DeployedModel[] = [
   { id: "dm-1", name: "LLaMA-70B",    version: "v2.1", size: "140GB", status: "deployed",  gpu: "GPU-A100-01" },
@@ -33,7 +34,7 @@ export const useModelSlice = create<ModelSlice>()(
   persist(
     (set, get) => ({
       models: DEFAULT_MODELS,
-      addModel: (model) => set((s) => ({ models: [...s.models, { ...model, id: `dm-${Date.now()}` }] })),
+      addModel: (model) => set((s) => ({ models: [...s.models, { ...model, id: newId('dm') }] })),
       updateModel: (id, updates) => set((s) => ({ models: s.models.map((m) => m.id === id ? { ...m, ...updates } : m) })),
       removeModel: (id) => set((s) => ({ models: s.models.filter((m) => m.id !== id) })),
       getModelById: (id) => get().models.find((m) => m.id === id),

@@ -14,6 +14,7 @@
 
 import { FAMILY_MEMBERS } from "../components/ai-family/shared";
 import type { EmotionType } from "./EmotionMusicBridge";
+import { newId } from './ids'
 
 export type LyricsStyle =
   | "pop"
@@ -241,7 +242,7 @@ class LyricsGeneratorClass {
     const title = this.generateTitle(config.theme, config.style);
 
     const lyrics: GeneratedLyrics = {
-      id: `lyrics-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      id: newId('lyrics', true),
       title,
       style: config.style,
       theme: config.theme,

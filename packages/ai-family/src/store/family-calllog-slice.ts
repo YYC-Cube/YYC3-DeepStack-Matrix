@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface CallLog {
   id: string;
@@ -45,7 +46,7 @@ export const useFamilyCallLogSlice = create<FamilyCallLogSlice>()(
       addCallLog: (log) =>
         set((s) => ({
           callLogs: [
-            { ...log, id: `call-${Date.now()}`, createdAt: Date.now() },
+            { ...log, id: newId('call'), createdAt: Date.now() },
             ...s.callLogs,
           ],
         })),

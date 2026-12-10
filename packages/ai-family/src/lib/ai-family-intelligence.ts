@@ -25,6 +25,7 @@
 
 import { FAMILY_MEMBERS, MEMBERS_MAP, type FamilyMember } from "../components/shared";
 import { KnowledgeBaseAPI, type DevKnowledgeArticle, type KnowledgeSearchResult } from "@yyc3-deepstack/core/local-knowledge-base";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ============================================================
 //  类型定义
@@ -880,7 +881,7 @@ export function createIntelligenceTask(
   }
 ): IntelligenceTask {
   return {
-    id: `intel-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: newId('intel', true),
     type: options?.strategy || "single_agent",
     primaryAgentId: options?.primaryAgentId || "navigator",
     input,

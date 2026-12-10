@@ -14,6 +14,7 @@
 
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── Types ──
 
@@ -139,7 +140,7 @@ export const usePluginStore = create<PluginState & PluginActions>()(
         const now = new Date().toISOString().slice(0, 10)
         const newPlugin: PluginConfig = {
           ...plugin,
-          id: `plugin-${Date.now()}`,
+          id: newId('plugin'),
           installedAt: now,
           lastUpdated: now,
         }

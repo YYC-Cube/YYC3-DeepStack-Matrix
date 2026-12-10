@@ -10,6 +10,7 @@
  */
 
 import type { SyncItem, SyncProcessResult, SyncQueueStats } from "./types";
+import { newId } from './ids'
 
 // RF-011: Re-export 已移除
 
@@ -45,7 +46,7 @@ export function addToSyncQueue(item: Omit<SyncItem, "id" | "timestamp" | "retrie
   const queue = getSyncQueue();
   const syncItem: SyncItem = {
     ...item,
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: newId('sync', true),
     timestamp: Date.now(),
     retries: 0,
   };

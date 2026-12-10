@@ -41,6 +41,7 @@ import {
 } from './PanelManager'
 import { loadJSON, saveJSON } from './constants/storage-keys'
 import type { PanelId } from './types/index'
+import { newId } from '@yyc3-deepstack/core/ids'
 
 const SK_PANEL_PRESETS = 'yyc3_panel_presets_v3'
 
@@ -349,7 +350,7 @@ export default function PanelLayoutManager() {
   const handleSavePreset = useCallback(() => {
     if (!saveName.trim() || !ctx) return
     const newPreset: LayoutPreset = {
-      id: `preset_${Date.now()}`,
+      id: newId('preset'),
       name: saveName.trim(),
       description: '自定义预设',
       icon: Save,

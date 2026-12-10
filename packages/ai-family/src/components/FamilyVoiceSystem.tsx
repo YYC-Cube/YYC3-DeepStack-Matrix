@@ -30,6 +30,7 @@ import type { UnifiedFamilyMember } from "../types";
 import musicEventBus from "../lib/MusicEventBus";
 import { parseVoiceCommand } from "../lib/VoiceCommandParser";
 import emotionMusicBridge from "../lib/EmotionMusicBridge";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ═══ TTS 引擎 ═══
 
@@ -326,7 +327,7 @@ function VoiceConversationPanel({
       speak(aiText, profile, () => setIsResponding(false));
 
       const conv: VoiceConversation = {
-        id: `vc-${Date.now()}`,
+        id: newId('vc'),
         memberId: member.id,
         userText,
         aiText,

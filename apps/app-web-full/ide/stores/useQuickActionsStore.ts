@@ -14,6 +14,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── Types ──
 
@@ -192,7 +193,7 @@ export const useQuickActionsStore = create<
           clipboardHistory: [
             {
               ...item,
-              id: `clip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+              id: newId('clip', true),
               copiedAt: Date.now(),
               size: item.content.length,
             },

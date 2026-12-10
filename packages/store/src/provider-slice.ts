@@ -21,6 +21,7 @@ import { persist } from 'zustand/middleware';
 import { testAIConnection, type AIConnectionConfig } from '@yyc3-deepstack/core/connection-test-engine';
 import { env } from '@yyc3-deepstack/core/env-config';
 import { getOllamaTagsUrl } from '@yyc3-deepstack/core/ollama-url';
+import { newId } from '@yyc3-deepstack/core/ids'
 import type {
   ConfiguredModel,
   ModelProviderDef,
@@ -230,7 +231,7 @@ export const useProviderSlice = create<ProviderSlice>()(
         if (!provider) { return undefined; }
 
         const newModel: ConfiguredModel = {
-          id: `${providerId}-${model}-${Date.now()}`,
+          id: newId(`${providerId}-${model}`),
           providerId,
           providerLabel: provider.label,
           model,
@@ -437,7 +438,7 @@ export const useProviderSlice = create<ProviderSlice>()(
         for (const model of zhipuModels) {
           if (!existingKeys.has(`zhipu:${model}`)) {
             presets.push({
-              id: `preset-zhipu-${model}-${Date.now()}`,
+              id: newId(`preset-zhipu-${model}`),
               providerId: "zhipu",
               providerLabel: "Z.ai (智谱)",
               model,
@@ -453,7 +454,7 @@ export const useProviderSlice = create<ProviderSlice>()(
         for (const model of deepseekModels) {
           if (!existingKeys.has(`deepseek:${model}`)) {
             presets.push({
-              id: `preset-deepseek-${model}-${Date.now()}`,
+              id: newId(`preset-deepseek-${model}`),
               providerId: "deepseek",
               providerLabel: "DeepSeek",
               model,

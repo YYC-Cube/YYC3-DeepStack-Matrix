@@ -16,6 +16,7 @@ import type { FamilyMember } from "../components/shared";
 const FAMILY_MEMBERS = FamilyDataAccessor.getMembers();
 import { familyPersonalizedRecommender } from "./FamilyPersonalizedRecommender";
 import type { EmotionType } from "./EmotionMusicBridge";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export type DialogState =
   | "idle"
@@ -490,7 +491,7 @@ class MultiTurnDialogManagerClass {
     action: DialogAction
   ): DialogTurn {
     return {
-      id: `turn-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      id: newId('turn', true),
       turnNumber: this.currentTurn,
       timestamp: Date.now(),
       userInput,

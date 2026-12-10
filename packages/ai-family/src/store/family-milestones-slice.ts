@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface Milestone {
   id: string;
@@ -46,7 +47,7 @@ export const useFamilyMilestonesSlice = create<FamilyMilestonesSlice>()(
       addMilestone: (milestone) =>
         set((s) => ({
           milestones: [
-            { ...milestone, id: `ms-${Date.now()}`, createdAt: Date.now() },
+            { ...milestone, id: newId('ms'), createdAt: Date.now() },
             ...s.milestones,
           ],
         })),

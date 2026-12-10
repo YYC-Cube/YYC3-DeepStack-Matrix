@@ -9,6 +9,8 @@
  * @tags: [lib]
  */
 
+import { newId } from '@yyc3-deepstack/core/ids'
+
 // ============================================================
 // Types
 // ============================================================
@@ -437,7 +439,7 @@ export class WebSocketManager {
     }
 
     this.messageQueue.push({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: newId('msg', true),
       message,
       timestamp: Date.now(),
       attempts: 0,

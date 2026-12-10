@@ -6,6 +6,7 @@
  */
 
 import type React from "react";
+import { newId } from '../../lib/ids'
 import {
   Ear, Brain, Eye, Star, Network, Shield, Scale, Lightbulb,
 } from "lucide-react";
@@ -313,7 +314,7 @@ export function generateDailyBroadcast(): DailyBroadcast {
   ];
 
   return {
-    id: `broadcast-${Date.now()}`,
+    id: newId('broadcast'),
     date: today,
     reporter,
     headline: headlines[reporter.id] || headlines["navigator"],

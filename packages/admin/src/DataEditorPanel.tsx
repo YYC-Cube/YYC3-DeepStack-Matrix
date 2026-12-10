@@ -43,6 +43,7 @@ import { useNodeSlice } from "@yyc3-deepstack/store/node-slice";
 import { useMetricsSlice } from "@yyc3-deepstack/store/metrics-slice";
 import { useAppSlice } from "@yyc3-deepstack/store/app-slice";
 import { useLogSlice } from "@yyc3-deepstack/store/log-slice";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── 样式常量 ──
 const toastStyle = {
@@ -968,7 +969,7 @@ function ModelPerfTab({ isMobile, searchQuery, editingId, editDraft, showAddForm
   const q = searchQuery.toLowerCase();
   const items = modelPerf.filter((m) => m.model.toLowerCase().includes(q));
   const save = () => { if (!editingId) {return;} updateModelPerf(editingId, { model: editDraft.model, accuracy: parseFloat(editDraft.accuracy) || 0, speed: parseInt(editDraft.speed) || 0, memory: parseInt(editDraft.memory) || 0, cost: parseInt(editDraft.cost) || 0 }); cancelEdit(); toast.success("已更新", { style: toastStyle }); };
-  const add = () => { if (!addDraft.model?.trim()) {return;} setModelPerf([...modelPerf, { id: `mp-${Date.now()}`, model: addDraft.model.trim(), accuracy: parseFloat(addDraft.accuracy) || 90, speed: parseInt(addDraft.speed) || 80, memory: parseInt(addDraft.memory) || 70, cost: parseInt(addDraft.cost) || 60 }]); setShowAddForm(false); setAddDraft({}); toast.success("已添加", { style: toastStyle }); };
+  const add = () => { if (!addDraft.model?.trim()) {return;} setModelPerf([...modelPerf, { id: newId('mp'), model: addDraft.model.trim(), accuracy: parseFloat(addDraft.accuracy) || 90, speed: parseInt(addDraft.speed) || 80, memory: parseInt(addDraft.memory) || 70, cost: parseInt(addDraft.cost) || 60 }]); setShowAddForm(false); setAddDraft({}); toast.success("已添加", { style: toastStyle }); };
   const del = (id: string) => { setModelPerf(modelPerf.filter((m) => m.id !== id)); toast.success("已删除", { style: toastStyle }) };
   return (
     <GlassCard className="p-4 overflow-x-auto">
@@ -1019,7 +1020,7 @@ function RecentOpsTab({ isMobile, searchQuery, editingId, editDraft, showAddForm
   const items = recentOps.filter((o: RecentOpEntry) => o.action.toLowerCase().includes(q) || o.target.toLowerCase().includes(q));
   const osc: Record<string, string> = { success: "#00ff88", running: "#00d4ff", pending: "#aa55ff", warning: "#ffdd00", error: "#ff3366" };
   const save = () => { if (!editingId) {return;} addRecentOp({ id: editingId, action: editDraft.action, target: editDraft.target, user: editDraft.user, time: editDraft.time, status: (editDraft.status as RecentOpEntry["status"]) || "success" }); cancelEdit(); toast.success("已更新", { style: toastStyle }); };
-  const add = () => { if (!addDraft.action?.trim()) {return;} addRecentOp({ id: `OP-${Date.now()}`, action: addDraft.action.trim(), target: addDraft.target || "", user: addDraft.user || "admin", time: new Date().toLocaleTimeString("zh-CN", { hour12: false }), status: (addDraft.status as RecentOpEntry["status"]) || "success" }); setShowAddForm(false); setAddDraft({}); toast.success("已添加", { style: toastStyle }); };
+  const add = () => { if (!addDraft.action?.trim()) {return;} addRecentOp({ id: newId('OP'), action: addDraft.action.trim(), target: addDraft.target || "", user: addDraft.user || "admin", time: new Date().toLocaleTimeString("zh-CN", { hour12: false }), status: (addDraft.status as RecentOpEntry["status"]) || "success" }); setShowAddForm(false); setAddDraft({}); toast.success("已添加", { style: toastStyle }); };
   const del = (_id: string) => { void 0; toast.success("已删除", { style: toastStyle }); };
   return (
     <GlassCard className="p-4 overflow-x-auto">
@@ -1070,7 +1071,7 @@ function RadarDataTab({ isMobile, searchQuery, editingId, editDraft, showAddForm
   const q = searchQuery.toLowerCase();
   const items = radarData.filter((r: RadarEntry) => r.metric.toLowerCase().includes(q));
   const save = () => { if (!editingId) {return;} updateRadarData(editingId, { metric: editDraft.metric, A: parseInt(editDraft.A) || 0, B: parseInt(editDraft.B) || 0 }); cancelEdit(); toast.success("已更新", { style: toastStyle }); };
-  const add = () => { if (!addDraft.metric?.trim()) {return;} setRadarData([...radarData, { id: `rd-${Date.now()}`, metric: addDraft.metric.trim(), A: parseInt(addDraft.A) || 80, B: parseInt(addDraft.B) || 75 }]); setShowAddForm(false); setAddDraft({}); toast.success("已添加", { style: toastStyle }); };
+  const add = () => { if (!addDraft.metric?.trim()) {return;} setRadarData([...radarData, { id: newId('rd'), metric: addDraft.metric.trim(), A: parseInt(addDraft.A) || 80, B: parseInt(addDraft.B) || 75 }]); setShowAddForm(false); setAddDraft({}); toast.success("已添加", { style: toastStyle }); };
   const del = (id: string) => { setRadarData(radarData.filter((r) => r.id !== id)); toast.success("已删除", { style: toastStyle }); };
   return (
     <GlassCard className="p-4 overflow-x-auto">
@@ -1118,7 +1119,7 @@ function ModelDistTab({ isMobile, searchQuery, editingId, editDraft, showAddForm
   const items = modelDist.filter((m: ModelDistEntry) => m.name.toLowerCase().includes(q));
   const total = items.reduce((s: number, m: ModelDistEntry) => s + m.value, 0);
   const save = () => { if (!editingId) {return;} setModelDist(modelDist.map(m => m.id === editingId ? { ...m, name: editDraft.name, value: parseInt(editDraft.value) || 0 } : m)); cancelEdit(); toast.success("已更新", { style: toastStyle }); };
-  const add = () => { if (!addDraft.name?.trim()) {return;} setModelDist([...modelDist, { id: `md-${Date.now()}`, name: addDraft.name.trim(), value: parseInt(addDraft.value) || 10 }]); setShowAddForm(false); setAddDraft({}); toast.success("已添加", { style: toastStyle }); };
+  const add = () => { if (!addDraft.name?.trim()) {return;} setModelDist([...modelDist, { id: newId('md'), name: addDraft.name.trim(), value: parseInt(addDraft.value) || 10 }]); setShowAddForm(false); setAddDraft({}); toast.success("已添加", { style: toastStyle }); };
   const del = (id: string) => { setModelDist(modelDist.filter(m => m.id !== id)); toast.success("已删除", { style: toastStyle }); };
   const distColors = ["#00d4ff", "#00ff88", "#cc66ff", "#ffaa00", "#ff3366", "#ff8844", "#7b8cff"];
   return (

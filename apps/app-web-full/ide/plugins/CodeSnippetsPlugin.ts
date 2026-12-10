@@ -14,6 +14,7 @@
 
 import type { PluginManifest } from "../types";
 import type { PluginAPI } from "../PluginSystem";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── Plugin Manifest ──
 
@@ -295,7 +296,7 @@ export function activateCodeSnippetsPlugin(api: PluginAPI): void {
       }
 
       const newSnippet: CodeSnippet = {
-        id: `snippet-custom-${Date.now()}`,
+        id: newId('snippet-custom'),
         name: `自定义片段 ${snippets.filter((s) => s.category === "custom").length + 1}`,
         description: "从选中代码创建的自定义片段",
         language: "tsx",

@@ -59,6 +59,7 @@ import {
 import { PanelHeader } from "./PanelManager";
 import { sanitizer } from "./services/Sanitizer";
 import { usePromptStore } from "./stores/usePromptStore";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── Types ──
 
@@ -155,7 +156,7 @@ export default function DocumentEditor({
 
     // Save version
     const newVersion: DocumentVersion = {
-      id: `v-${Date.now()}`,
+      id: newId('v'),
       content: text,
       html,
       timestamp: Date.now(),

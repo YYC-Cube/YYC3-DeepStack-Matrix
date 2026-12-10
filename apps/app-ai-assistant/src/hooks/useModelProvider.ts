@@ -18,6 +18,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getOllamaTagsUrl } from "../lib/ollama-url";
+import { newId } from '../lib/ids'
 import type {
   ConfiguredModel,
   ModelProviderDef,
@@ -387,7 +388,7 @@ export function useModelProvider() {
     if (!provider) { return; }
 
     const newModel: ConfiguredModel = {
-      id: `${providerId}-${model}-${Date.now()}`,
+      id: newId(`${providerId}-${model}`),
       providerId,
       providerLabel: provider.label,
       model,

@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { GlassCard } from "../GlassCard";
 import { FadeIn } from "./FadeIn";
+import { newId } from '../../lib/ids'
 import {
   FAMILY_MEMBERS, SAMPLE_MESSAGES, AI_RESPONSES, hexToRgb,
   type FamilyMember, type FamilyMessage,
@@ -284,7 +285,7 @@ export function FamilyCommCenter() {
   const handleSend = useCallback(() => {
     if (!inputText.trim()) { return; }
     const newMsg: FamilyMessage = {
-      id: `msg-${Date.now()}`,
+      id: newId('msg'),
       from: sendAs,
       to: sendTo,
       content: inputText.trim(),
@@ -305,7 +306,7 @@ export function FamilyCommCenter() {
         setTimeout(() => {
           const responses = AI_RESPONSES[responder.id] || ["收到！"];
           const response: FamilyMessage = {
-            id: `msg-${Date.now()}-reply-${i}`,
+            id: newId('msg'),
             from: responder.id,
             to: sendAs,
             content: responses[Math.floor(Math.random() * responses.length)],

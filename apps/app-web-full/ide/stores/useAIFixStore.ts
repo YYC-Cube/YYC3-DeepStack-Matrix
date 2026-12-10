@@ -13,6 +13,7 @@
  */
 
 import { create } from "zustand";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 interface AIFixRequest {
   id: string;
@@ -37,7 +38,7 @@ export const useAIFixStore = create<AIFixStoreState>((set, get) => ({
   requestFix: (prompt, filepath) =>
     set({
       pendingRequest: {
-        id: `fix-${Date.now()}`,
+        id: newId('fix'),
         prompt,
         filepath,
         timestamp: Date.now(),

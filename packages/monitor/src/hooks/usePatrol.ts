@@ -24,6 +24,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { usePersistedList } from "@yyc3-deepstack/core/use-persisted-state";
+import { newId } from '@yyc3-deepstack/core/ids'
 import type {
   PatrolStatus,
   CheckStatus,
@@ -173,7 +174,7 @@ function buildResult(checks: PatrolCheckItem[], triggeredBy: "manual" | "auto" |
   );
 
   return {
-    id: `patrol-${Date.now()}`,
+    id: newId('patrol'),
     timestamp: Date.now(),
     duration: 2 + Math.floor(Math.random() * 8),
     status: "completed",

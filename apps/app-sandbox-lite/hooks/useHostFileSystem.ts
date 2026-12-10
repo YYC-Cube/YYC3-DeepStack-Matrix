@@ -225,6 +225,7 @@ async function searchInDirectory(
 
 // RecentFile is now centralized in types/index.ts
 import type { RecentFile } from "../types";
+import { newId } from '@yyc3-deepstack/core/ids'
 // RF-011: Re-export 已移除
 
 const RECENT_KEY = "yyc3_recent_files";
@@ -480,7 +481,7 @@ export function useHostFileSystem() {
         const oldContent = await oldFile.text();
         const versionNumber = versions.filter(v => v.filePath === selectedEntry.path).length + 1;
         const version: FileVersion = {
-          id: `ver-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          id: newId('ver', true),
           fileId: selectedEntry.id,
           fileName: selectedEntry.name,
           filePath: selectedEntry.path,

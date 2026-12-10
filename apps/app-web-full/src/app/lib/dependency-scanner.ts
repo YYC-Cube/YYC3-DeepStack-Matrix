@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: dependency-scanner.ts
  * @description: dependency-scanner.ts
@@ -277,7 +278,7 @@ export class DependencyScanner {
       for (const vuln of knownVulns) {
         if (this.isVulnerable(pkg.currentVersion, vuln.vulnerableVersions || "")) {
           vulnerabilities.push({
-            id: `VULN-${pkg.name}-${Date.now()}`,
+            id: newId(`VULN-${pkg.name}`),
             packageName: pkg.name,
             severity: vuln.severity || "moderate",
             title: vuln.title || "Unknown Vulnerability",

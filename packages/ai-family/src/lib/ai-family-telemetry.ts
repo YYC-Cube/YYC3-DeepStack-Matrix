@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: ai-family-telemetry.ts
  * @description: AI Family 遥测通讯系统 - WebRTC 实时音视频、消息、协作
@@ -82,7 +83,7 @@ export class AIFamilyTelemetryManager {
     const sessionId = this.generateSessionId();
 
     const session: TelemetrySession = {
-      id: `session-${Date.now()}`,
+      id: newId('session'),
       sessionId,
       initiatorId,
       participants: participants.map((p) => ({
@@ -598,7 +599,7 @@ export class AIFamilyTelemetryManager {
       mediaRecorder.start(1000); // 每秒收集数据
 
       session.recording = {
-        id: `rec-${Date.now()}`,
+        id: newId('rec'),
         format: "webm",
         sizeBytes: 0,
         durationSeconds: 0,

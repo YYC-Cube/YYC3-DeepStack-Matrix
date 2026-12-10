@@ -13,6 +13,7 @@
 
 import { getDB, type StoredFile } from "../adapters/IndexedDBAdapter";
 import { logger } from "./Logger";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface FileVersion {
   id: string;
@@ -92,7 +93,7 @@ export class VersioningService {
 
     // 创建新版本
     const version: FileVersion = {
-      id: `v-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: newId('v', true),
       path,
       content,
       version: latestVersion + 1,

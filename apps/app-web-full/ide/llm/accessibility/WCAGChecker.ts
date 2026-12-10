@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: llm/WCAGChecker.ts
  * @description: WCAG合规检查 - 颜色对比度、键盘导航、屏幕阅读器、焦点管理
@@ -498,7 +499,7 @@ export class WCAGChecker {
     }
 
     return {
-      id: `wcag_${Date.now()}`,
+      id: newId('wcag'),
       timestamp: Date.now(),
       checks,
       summary,

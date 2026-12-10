@@ -1,3 +1,4 @@
+import { newId } from './ids'
 /**
  * @file: GitService.ts
  * @description: 💻 跨平台Git服务层 - Web/桌面/PWA/Mobile通用
@@ -548,7 +549,7 @@ class GitService {
       console.info(`[GitService] Committing with message: "${message}"`);
 
       const newCommit: GitCommitInfo = {
-        id: `commit-${Date.now()}`,
+        id: newId('commit'),
         hash: this.generateHash(),
         message: message,
         author: 'YYC³ Developer',

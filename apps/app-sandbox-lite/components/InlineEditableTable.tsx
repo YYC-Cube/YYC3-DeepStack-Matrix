@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { idbGetAll, idbPut, idbDelete as idbDeleteRecord, idbClear as idbClearStore } from "@yyc3-deepstack/core/yyc3-storage";
 import type { ChangeType, EditableCellChange, CommittedChange } from "../types";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // RF-011: Re-export 已移除
 
@@ -309,7 +310,7 @@ export function InlineEditableTable({
 
     if (successfulChanges.length > 0) {
       const committed: CommittedChange = {
-        id: `commit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: newId('commit', true),
         tableName,
         changes: successfulChanges,
         committedAt: Date.now(),

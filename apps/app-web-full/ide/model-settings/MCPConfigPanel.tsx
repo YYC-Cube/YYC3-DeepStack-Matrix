@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import type { MCPServerConfig } from './types'
 import { CopyButton } from './CopyButton'
+import { newId } from '@yyc3-deepstack/core/ids'
 
 const DEFAULT_MCP_SERVERS: MCPServerConfig[] = [
   {
@@ -74,7 +75,7 @@ export function MCPConfigPanel({
     let envObj: Record<string, string> = {}
     try { if (newServer.env) envObj = JSON.parse(newServer.env) } catch { /* env 格式无效时使用空对象 */ }
     const server: MCPServerConfig = {
-      id: `mcp-${Date.now()}`,
+      id: newId('mcp'),
       name: newServer.name,
       description: newServer.description || newServer.name,
       command: newServer.command,
@@ -106,7 +107,7 @@ export function MCPConfigPanel({
       const parsed = JSON.parse(jsonDraft)
       const mcpServers = parsed.mcpServers || parsed
       const imported: MCPServerConfig[] = Object.entries(mcpServers).map(([name, conf]: [string, any]) => ({
-        id: `mcp-${Date.now()}-${name}`,
+        id: newId('mcp'),
         name,
         description: conf.description || name,
         command: conf.command || '',

@@ -14,6 +14,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import type { TerminalHistoryEntry } from "../types";
+import { newId } from '../lib/ids'
 import {
   env, getEnvConfig, setEnvConfig, resetEnvConfig, exportEnvConfig,
   type EnvConfig,
@@ -767,7 +768,7 @@ export function useTerminal(options: UseTerminalOptions = {}) {
     if (result.aiQuery) {
       const { suggestion, explanation } = aiTextToCli(result.aiQuery);
       const aiEntry: TerminalHistoryEntry = {
-        id: `cmd-${Date.now()}`,
+        id: newId('cmd'),
         input,
         output: `🤖 AI Text-to-CLI\n  意图: ${result.aiQuery}\n  建议: ${suggestion}\n  说明: ${explanation}\n\n  ▶ 正在自动执行: ${suggestion}`,
         timestamp: Date.now(),
@@ -780,7 +781,7 @@ export function useTerminal(options: UseTerminalOptions = {}) {
         if (followUp.navigate && onNavigate) {onNavigate(followUp.navigate);}
         if (followUp.output !== "__CLEAR__") {
           const followEntry: TerminalHistoryEntry = {
-            id: `cmd-ai-${Date.now()}`,
+            id: newId('cmd-ai'),
             input: suggestion,
             output: followUp.output,
             timestamp: Date.now(),
@@ -798,7 +799,7 @@ export function useTerminal(options: UseTerminalOptions = {}) {
     if (result.navigate && onNavigate) {onNavigate(result.navigate);}
 
     const entry: TerminalHistoryEntry = {
-      id: `cmd-${Date.now()}`,
+      id: newId('cmd'),
       input,
       output: result.output,
       timestamp: Date.now(),

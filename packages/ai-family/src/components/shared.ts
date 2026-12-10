@@ -14,6 +14,7 @@ import {
   Ear, Brain, Eye, Star, Network, Shield, Scale, Lightbulb,
 } from "lucide-react";
 import { useFamilyMemberSlice } from "../store";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ═══ 色彩常量 ═══
 export const NEON_CYAN = "#00d4ff";
@@ -380,7 +381,7 @@ export function generateDailyBroadcast(): DailyBroadcast {
   ];
 
   return {
-    id: `broadcast-${Date.now()}`,
+    id: newId('broadcast'),
     date: today,
     reporter,
     headline: headlines[reporter.id] || headlines["navigator"],

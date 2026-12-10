@@ -19,6 +19,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { DBConnection } from '@yyc3-deepstack/core/types';
 import { migrateKeyWithMerge, migrateKeyAsArray } from '@yyc3-deepstack/core/migrate-storage';
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ============================================================
 // 类型定义
@@ -103,7 +104,7 @@ export const useDbConnSlice = create<DbConnSlice>()(
 
       // 连接操作
       addConnection: (conn) => set((s) => ({
-        connections: [...s.connections, { ...conn, id: `db-${Date.now()}` }],
+        connections: [...s.connections, { ...conn, id: newId('db') }],
       })),
       updateConnection: (id, updates) => set((s) => ({
         connections: s.connections.map((c) => c.id === id ? { ...c, ...updates } : c),

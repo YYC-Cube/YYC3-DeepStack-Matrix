@@ -13,6 +13,7 @@
 
 import { getDB } from "../adapters/IndexedDBAdapter";
 import { logger } from "./Logger";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface Snapshot {
   id: string;
@@ -91,7 +92,7 @@ export class SnapshotService {
 
     // 创建快照
     const snapshot: Snapshot = {
-      id: `snapshot-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: newId('snapshot', true),
       projectId,
       label,
       description,

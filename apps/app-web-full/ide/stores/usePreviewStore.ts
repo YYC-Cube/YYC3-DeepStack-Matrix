@@ -24,6 +24,7 @@ import { SnapshotManager, type Snapshot, type SnapshotComparison } from "../Snap
 import { ZoomController } from "../preview/ZoomController";
 import { useFileStoreZustand } from "./useFileStoreZustand";
 import { logger } from "../services/Logger";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // Re-export types for backward compatibility
 export type { PreviewMode, DeviceType, PreviewEngineType, DevicePreset, ConsoleLog, PreviewSnapshot };
@@ -293,7 +294,7 @@ export const usePreviewStore = create<PreviewState>()(
         set((state) => {
           const newEntry: ConsoleEntry = {
             ...entry,
-            id: `log_${Date.now()}_${++entryCounter}`,
+            id: newId('log'),
             timestamp: Date.now(),
           };
           // Keep max 500 entries
@@ -317,7 +318,7 @@ export const usePreviewStore = create<PreviewState>()(
         set((state) => {
           const newSnapshot: PreviewSnapshot = {
             ...snapshot,
-            id: `snap_${Date.now()}_${++entryCounter}`,
+            id: newId('snap'),
             timestamp: Date.now(),
           };
           // Truncate forward history

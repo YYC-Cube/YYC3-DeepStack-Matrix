@@ -131,7 +131,8 @@ const COMMAND_MAPPINGS: CommandMapping[] = [
 
 const VOLUME_PARAMS_REGEX = [
   {
-    regex: /音量[调设]?[为到]?(\d+)[%％]?/,
+    // \s* 容错：ASR 转写常在汉字与数字间插空格（"音量 调到 60%"），无空格时行为不变
+    regex: /音量\s*[调设]?\s*[为到]?\s*(\d+)\s*[%％]?/,
     param: "volume",
     transform: (match: RegExpMatchArray) => parseInt(match[1], 10),
   },
@@ -154,7 +155,8 @@ const VOLUME_PARAMS_REGEX = [
 
 const SEEK_PARAMS_REGEX = [
   {
-    regex: /跳[到转]?(\d+)[分:]?(\d+)?/,
+    // \s* 容错同上；"跳到 1:30" → 90，"跳到 2 分 10 秒" → 130
+    regex: /跳[到转]?\s*(\d+)\s*[分:]?\s*(\d+)?/,
     param: "seekTime",
     transform: (match: RegExpMatchArray) => {
       const minutes = parseInt(match[1], 10);
@@ -172,7 +174,7 @@ const SEEK_PARAMS_REGEX = [
     },
   },
   {
-    regex: /快进(\d+)[秒分钟]?/,
+    regex: /快进\s*(\d+)\s*[秒分钟]?/,
     param: "seekForward",
     transform: (match: RegExpMatchArray) => {
       const value = parseInt(match[1], 10);
@@ -180,7 +182,7 @@ const SEEK_PARAMS_REGEX = [
     },
   },
   {
-    regex: /快退(\d+)[秒分钟]?/,
+    regex: /快退\s*(\d+)\s*[秒分钟]?/,
     param: "seekBackward",
     transform: (match: RegExpMatchArray) => {
       const value = parseInt(match[1], 10);
@@ -191,7 +193,7 @@ const SEEK_PARAMS_REGEX = [
 
 const TRACK_INDEX_REGEX = [
   {
-    regex: /播放第([一二三四五六七八九十\d]+)[首曲目]/,
+    regex: /播放第\s*([一二三四五六七八九十\d]+)\s*[首曲目]/,
     param: "trackIndex",
     transform: (match: RegExpMatchArray) => {
       const numMap: Record<string, number> = {

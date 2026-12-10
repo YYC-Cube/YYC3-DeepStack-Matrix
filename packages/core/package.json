@@ -256,6 +256,11 @@
       "types": "./dist/storageManager.d.ts",
       "import": "./dist/storageManager.js",
       "require": "./dist/storageManager.cjs"
+    },
+    "./ids": {
+      "types": "./dist/ids.d.ts",
+      "import": "./dist/ids.js",
+      "require": "./dist/ids.cjs"
     }
   },
   "peerDependencies": {

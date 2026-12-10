@@ -20,6 +20,7 @@ import type {
   OllamaTagsResponse,
 } from "../types";
 import { getOllamaTagsUrl } from "@yyc3-deepstack/core/ollama-url";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ============================================================
 // 内置服务商默认值 (仅首次初始化时写入 localStorage)
@@ -431,7 +432,7 @@ export function useModelProvider() {
     if (!provider) return;
 
     const newModel: ConfiguredModel = {
-      id: `${providerId}-${model}-${Date.now()}`,
+      id: newId(`${providerId}-${model}`),
       providerId,
       providerLabel: provider.label,
       model,

@@ -52,6 +52,7 @@ import {
   buildActionPrompt,
 } from "./stores/useQuickActionBridge";
 import { useFileStore } from "./FileStore";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── Icon Map ──
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -192,7 +193,7 @@ export default function QuickActionsBar() {
               );
 
               dispatchToChat({
-                id: `qa-${Date.now()}`,
+                id: newId('qa'),
                 type: action.type,
                 prompt,
                 codeSnippet: selText,

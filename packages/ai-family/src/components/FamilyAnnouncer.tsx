@@ -17,6 +17,7 @@ import type { UnifiedFamilyMember } from "../types";
 import { voiceProfileManager, type VoiceProfile } from "../lib/VoiceProfileManager";
 import { musicEventBus } from "../lib/MusicEventBus";
 import { Button } from "@yyc3-deepstack/ui/button";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export type AnnouncementType =
   | "greeting"
@@ -164,7 +165,7 @@ export function FamilyAnnouncer({
   const queueAnnouncement = useCallback((announcement: Omit<Announcement, "id" | "timestamp">) => {
     const newAnnouncement: Announcement = {
       ...announcement,
-      id: `ann-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      id: newId('ann', true),
       timestamp: Date.now(),
     };
 

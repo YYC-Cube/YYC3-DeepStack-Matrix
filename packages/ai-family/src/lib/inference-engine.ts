@@ -20,6 +20,7 @@
 
 import { getEnvConfig } from "@yyc3-deepstack/core/env-config";
 import { getOllamaChatUrl } from "@yyc3-deepstack/core/ollama-url";
+import { newId } from '@yyc3-deepstack/core/ids'
 import type {
   ChatRole,
   GPUDeviceInfo,
@@ -228,7 +229,7 @@ export class OllamaBackend {
 
         this._status = "ready";
         return {
-          id: `ollama-${Date.now()}`,
+          id: newId('ollama'),
           model: config.modelId,
           content: fullContent,
           finishReason: "stop",
@@ -240,7 +241,7 @@ export class OllamaBackend {
         const data = await response.json() as Record<string, unknown>;
         this._status = "ready";
         return {
-          id: `ollama-${Date.now()}`,
+          id: newId('ollama'),
           model: String(data.model || config.modelId),
           content: String((data as { message?: { content?: string } }).message?.content || ""),
           finishReason: "stop",
@@ -369,7 +370,7 @@ export class WebGPUBackend {
 
         this._status = "ready";
         return {
-          id: `webgpu-${Date.now()}`,
+          id: newId('webgpu'),
           model: this._currentModelId || config.modelId,
           content: fullContent,
           finishReason: "stop",
@@ -391,7 +392,7 @@ export class WebGPUBackend {
 
         this._status = "ready";
         return {
-          id: `webgpu-${Date.now()}`,
+          id: newId('webgpu'),
           model: this._currentModelId || config.modelId,
           content,
           finishReason: "stop",

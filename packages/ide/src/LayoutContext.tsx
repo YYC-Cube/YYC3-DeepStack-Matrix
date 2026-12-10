@@ -12,6 +12,7 @@
 import * as React from 'react';
 import { createContext, useContext, useReducer, useCallback, useEffect, type ReactNode } from 'react';
 import { useIDESettingsSlice } from './ide-settings-slice';
+import { newId } from '@yyc3-deepstack/core/ids'
 import type {
   Panel,
   LayoutConfig,
@@ -133,7 +134,7 @@ function layoutReducer(state: LayoutState, action: LayoutAction): LayoutState {
     case 'ADD_PANEL': {
       const newPanel: Panel = {
         ...action.payload,
-        id: `panel-${Date.now()}`,
+        id: newId('panel'),
         zIndex: state.layout.panels.length + 1,
         tabs: [],
         activeTabId: '',
@@ -340,7 +341,7 @@ function layoutReducer(state: LayoutState, action: LayoutAction): LayoutState {
       const newTab: Tab = {
         ...tab,
         // 修复登记 #5：同毫秒连开 tab 时 Date.now() 碰撞 → id 重复（删一删双/双激活），追加随机后缀
-        id: `tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        id: newId('tab', true),
         isActive: true,
       };
 

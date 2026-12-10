@@ -35,6 +35,7 @@ import type { UnifiedFamilyMember } from "../types";
 import { GlassCard } from "@yyc3-deepstack/ui";
 import { FadeIn } from "./FadeIn";
 import { AI_RESPONSES, SAMPLE_MESSAGES, hexToRgb, type FamilyMessage } from "./shared";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ═══ 消息类型配置 ═══
 
@@ -323,7 +324,7 @@ export function FamilyCommCenter() {
       return;
     }
     const newMsg: FamilyMessage = {
-      id: `msg-${Date.now()}`,
+      id: newId('msg'),
       from: sendAs,
       to: sendTo,
       content: inputText.trim(),
@@ -346,7 +347,7 @@ export function FamilyCommCenter() {
           () => {
             const responses = AI_RESPONSES[responder.id] || ["收到！"];
             const response: FamilyMessage = {
-              id: `msg-${Date.now()}-reply-${i}`,
+              id: newId('msg'),
               from: responder.id,
               to: sendAs,
               content: responses[Math.floor(Math.random() * responses.length)],

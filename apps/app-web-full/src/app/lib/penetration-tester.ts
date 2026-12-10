@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: penetration-tester.ts
  * @description: penetration-tester.ts
@@ -82,7 +83,7 @@ export class PenetrationTester {
 
     const duration = Date.now() - startTime;
     const suite: PenetrationTestSuite = {
-      id: `injection-${Date.now()}`,
+      id: newId('injection'),
       name: "Injection Tests",
       category: "injection",
       vulnerabilities,
@@ -111,7 +112,7 @@ export class PenetrationTester {
 
     const duration = Date.now() - startTime;
     const suite: PenetrationTestSuite = {
-      id: `xss-${Date.now()}`,
+      id: newId('xss'),
       name: "XSS Tests",
       category: "xss",
       vulnerabilities,
@@ -137,7 +138,7 @@ export class PenetrationTester {
 
     const duration = Date.now() - startTime;
     const suite: PenetrationTestSuite = {
-      id: `csrf-${Date.now()}`,
+      id: newId('csrf'),
       name: "CSRF Tests",
       category: "csrf",
       vulnerabilities,
@@ -169,7 +170,7 @@ export class PenetrationTester {
 
     const duration = Date.now() - startTime;
     const suite: PenetrationTestSuite = {
-      id: `auth-${Date.now()}`,
+      id: newId('auth'),
       name: "Authentication Tests",
       category: "auth",
       vulnerabilities,
@@ -198,7 +199,7 @@ export class PenetrationTester {
 
     const duration = Date.now() - startTime;
     const suite: PenetrationTestSuite = {
-      id: `data-exposure-${Date.now()}`,
+      id: newId('data-exposure'),
       name: "Data Exposure Tests",
       category: "data-exposure",
       vulnerabilities,
@@ -230,7 +231,7 @@ export class PenetrationTester {
 
     const duration = Date.now() - startTime;
     const suite: PenetrationTestSuite = {
-      id: `misconfiguration-${Date.now()}`,
+      id: newId('misconfiguration'),
       name: "Misconfiguration Tests",
       category: "misconfiguration",
       vulnerabilities,
@@ -256,7 +257,7 @@ export class PenetrationTester {
 
     const duration = Date.now() - startTime;
     const suite: PenetrationTestSuite = {
-      id: `dependencies-${Date.now()}`,
+      id: newId('dependencies'),
       name: "Dependency Tests",
       category: "dependencies",
       vulnerabilities,
@@ -285,7 +286,7 @@ export class PenetrationTester {
 
     const duration = Date.now() - startTime;
     const suite: PenetrationTestSuite = {
-      id: `crypto-${Date.now()}`,
+      id: newId('crypto'),
       name: "Cryptography Tests",
       category: "crypto",
       vulnerabilities,

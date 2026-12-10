@@ -29,6 +29,7 @@ import {
   PerformanceTrendAnalysis,
 } from './PerformanceBenchmarkTypes';
 import { logger } from "../services/Logger";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 /**
  * 性能基准测试套件
@@ -894,7 +895,7 @@ export class PerformanceBenchmarkSuite {
     const summary = this.generateSummary();
 
     return {
-      id: `perf-report-${Date.now()}`,
+      id: newId('perf-report'),
       timestamp: Date.now(),
       version: this.config.baselineVersion,
       environment: this.getTestEnvironment(),

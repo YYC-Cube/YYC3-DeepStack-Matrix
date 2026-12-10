@@ -20,6 +20,7 @@
 
 import type { MusicTrack } from "./dmusic-resources";
 import { idbDelete, idbGet, idbGetAll, idbPut } from "./yyc3-storage";
+import { newId } from './ids'
 
 export interface StoredMusicTrack extends MusicTrack {
   /** 音频文件 Blob（存储在 IndexedDB 中） */
@@ -78,7 +79,7 @@ export async function uploadMusic(
   const audioUrl = URL.createObjectURL(file);
 
   const track: StoredMusicTrack = {
-    id: `upload-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: newId('upload', true),
     title: metadata?.title || file.name.replace(/\.[^/.]+$/, ""),
     artist: metadata?.artist || "未知艺术家",
     album: metadata?.album || "用户上传",

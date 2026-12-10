@@ -34,6 +34,7 @@ import { CoderAgent } from 'agent:coder';
 import { TesterAgent } from 'agent:tester';
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ReviewerAgent } from 'agent:reviewer';
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface LLMServiceConfig {
   provider: string;
@@ -118,7 +119,7 @@ export class AgentServiceAdapter implements IAgentServiceAdapter {
 
     try {
       const planTask: AgentTask = {
-        id: `plan-${Date.now()}`,
+        id: newId('plan'),
         type: 'decompose',
         description: `Plan: ${userRequest.slice(0, 100)}`,
         priority: 'high',
@@ -261,7 +262,7 @@ export class AgentServiceAdapter implements IAgentServiceAdapter {
     }
 
     const agentTask: AgentTask = {
-      id: `${role}-${Date.now()}`,
+      id: newId(`${role}`),
       type: this.getTaskTypeForRole(role),
       description: task,
       priority: 'high',

@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { PanelHeader } from "./PanelManager";
 import { useModelRegistry } from "./ModelRegistry";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 interface AgentNode {
   id: string;
@@ -201,7 +202,7 @@ export default function AgentOrchestrator({ nodeId }: { nodeId: string }) {
     const nt = NODE_TYPES.find((n) => n.type === type);
     if (!nt) return;
     const newNode: AgentNode = {
-      id: `n_${Date.now()}`,
+      id: newId('n'),
       type: type as AgentNode["type"],
       label: nt.label,
       config: {},

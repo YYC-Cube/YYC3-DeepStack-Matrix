@@ -17,6 +17,7 @@ import {
   AgentClasses,
 } from './agents.js'
 import { getAllAgentDefinitions } from './definitions.js'
+import { newId } from '@yyc3-deepstack/core/ids'
 import type {
   AgentRole,
   AgentTask,
@@ -123,7 +124,7 @@ export class AIFamilyManager extends EventEmitter<AIFamilyEvents> {
     priority: TaskPriority = 'medium'
   ): AgentTask {
     return {
-      id: `task-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: newId('task', true),
       type,
       priority,
       input,

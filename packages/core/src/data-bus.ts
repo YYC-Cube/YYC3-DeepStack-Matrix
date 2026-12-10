@@ -25,6 +25,7 @@
  */
 
 import type { NodeData } from "./types";
+import { newId } from './ids'
 
 // ============================================================
 // 类型定义
@@ -313,7 +314,7 @@ class DataBusCore {
     const fullMessage: WSMessage = {
       ...message,
       timestamp: Date.now(),
-      id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: newId('msg', true),
     };
 
     if (this.externalWSSender) {

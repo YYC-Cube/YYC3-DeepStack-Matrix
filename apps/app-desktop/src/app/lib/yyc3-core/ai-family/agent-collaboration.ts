@@ -12,6 +12,7 @@
 
 import { EventEmitter } from 'eventemitter3'
 import type { BaseAgent } from './base-agent.js'
+import { newId } from '@yyc3-deepstack/core/ids'
 import type {
   AgentRole,
   AgentTask,
@@ -281,7 +282,7 @@ export class AgentCollaboration extends EventEmitter<CollaborationEvents> {
       if (!agent) {continue}
 
       const message: CollaborationMessage = {
-        id: `msg-${Date.now()}`,
+        id: newId('msg'),
         type: 'delegation',
         from: session.leader,
         to: participant,

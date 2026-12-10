@@ -32,6 +32,7 @@ import {
 import musicEventBus from "../../lib/MusicEventBus";
 import { parseVoiceCommand } from "../../lib/VoiceCommandParser";
 import emotionMusicBridge from "../../lib/EmotionMusicBridge";
+import { newId } from '../../lib/ids'
 
 // ═══ localStorage ═══
 
@@ -367,7 +368,7 @@ function VoiceConversationPanel({
       speak(aiText, profile, () => setIsResponding(false));
 
       const conv: VoiceConversation = {
-        id: `vc-${Date.now()}`,
+        id: newId('vc'),
         memberId: member.id,
         userText,
         aiText,

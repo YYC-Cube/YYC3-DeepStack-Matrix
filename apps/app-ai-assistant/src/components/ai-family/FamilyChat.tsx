@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { FAMILY_MEMBERS, AI_RESPONSES, hexToRgb, getMember } from "./shared";
+import { newId } from '../../lib/ids'
 
 // ═══ Types ═══
 interface ChatMessage {
@@ -58,7 +59,7 @@ export function FamilyChat() {
     const timeStr = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
 
     const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
+      id: newId('user'),
       sender: "user",
       text: input.trim(),
       time: timeStr,
@@ -78,7 +79,7 @@ export function FamilyChat() {
       const replyTimeStr = `${replyTime.getHours().toString().padStart(2, "0")}:${replyTime.getMinutes().toString().padStart(2, "0")}`;
 
       setMessages(prev => [...prev, {
-        id: `ai-${Date.now()}`,
+        id: newId('ai'),
         sender: responderId,
         text: responseText,
         time: replyTimeStr,

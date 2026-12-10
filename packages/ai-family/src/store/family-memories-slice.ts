@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export type MemoryType = "diary" | "milestone" | "mood" | "interaction" | "learning" | "creation";
 export type MemoryPrivacy = "self" | "family" | "public";
@@ -52,7 +53,7 @@ export const useFamilyMemoriesSlice = create<FamilyMemoriesSlice>()(
       addMemory: (memory) =>
         set((s) => ({
           memories: [
-            { ...memory, id: `mem-${Date.now()}`, createdAt: Date.now() },
+            { ...memory, id: newId('mem'), createdAt: Date.now() },
             ...s.memories,
           ],
         })),

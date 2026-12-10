@@ -99,24 +99,15 @@ function walk(dir) {
   return out
 }
 const ID_DATE_RE = /id:\s*`[^`]*\$\{Date\.now\(\)\}[^`]*`/
-// 棘轮：身份集合（按 id 批量操作的实体）硬门禁；其余存量告警计入 ratchet 报表（P2 战役收敛）
-const IDENTITY_HOTLIST = new Set(['packages/store/src/user-mgmt-slice.ts'])
-const idWarnings = []
+// R4 全量硬门禁（2026-12-10 收敛完成：newId 单源替换后存量已清零，任何回潮即红灯）
 for (const r of SRC_ROOTS) {
   for (const f of walk(path.join(root, r))) {
     const rel = path.relative(root, f)
     const t = fs.readFileSync(f, 'utf-8')
     if (ID_DATE_RE.test(t)) {
-      if (IDENTITY_HOTLIST.has(rel)) {
-        errors.push(`R4 身份集合 id 模板直用 Date.now（同毫秒重复隐患）: ${rel}`)
-      } else {
-        idWarnings.push(rel)
-      }
+      errors.push(`R4 id 模板直用 Date.now（同毫秒重复隐患，改用 @yyc3-deepstack/core/ids newId）: ${rel}`)
     }
   }
-}
-if (idWarnings.length > 0) {
-  console.log(`ℹ️  R4 存量告警（非身份集合，棘轮收敛目标）: ${idWarnings.length} 文件（首 5: ${idWarnings.slice(0, 5).join(', ')}）`)
 }
 
 if (errors.length > 0) {

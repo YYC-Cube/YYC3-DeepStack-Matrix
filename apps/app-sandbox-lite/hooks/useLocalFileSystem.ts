@@ -12,6 +12,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { env } from "@yyc3-deepstack/core/env-config";
+import { newId } from '@yyc3-deepstack/core/ids'
 import type {
   FileItem,
   LogEntry,
@@ -286,7 +287,7 @@ export function useLocalFileSystem() {
       : findByPath(tree, parentPath);
 
     const newFile: FileItem = {
-      id: `f-${Date.now()}`,
+      id: newId('f'),
       name,
       type: "file",
       size: 0,
@@ -325,7 +326,7 @@ export function useLocalFileSystem() {
     const target = parentPath === "~/.yyc3-cloudpivot" ? null : findByPath(tree, parentPath);
 
     const newDir: FileItem = {
-      id: `d-${Date.now()}`,
+      id: newId('d'),
       name,
       type: "directory",
       path: `${parentPath}/${name}`,
@@ -493,7 +494,7 @@ export function useLocalFileSystem() {
     const extMap: Record<ReportFormat, string> = { json: "json", markdown: "md", csv: "csv" };
 
     const report: ReportResult = {
-      id: `rpt-${Date.now()}`,
+      id: newId('rpt'),
       config,
       generatedAt: Date.now(),
       filename: `yyc3-${config.type}-${new Date().toISOString().slice(0, 10)}.${extMap[config.format]}`,

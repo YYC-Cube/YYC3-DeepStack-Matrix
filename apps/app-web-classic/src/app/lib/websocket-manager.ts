@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: websocket-manager.ts
  * @description: websocket-manager.ts
@@ -437,7 +438,7 @@ export class WebSocketManager {
     }
 
     this.messageQueue.push({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: newId('msg', true),
       message,
       timestamp: Date.now(),
       attempts: 0,

@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: deployment-manager.ts
  * @description: deployment-manager.ts
@@ -261,7 +262,7 @@ export class DeploymentManager {
       });
 
       this.history.push({
-        id: `deploy-${Date.now()}`,
+        id: newId('deploy'),
         environment,
         version,
         deployedAt: new Date().toISOString(),
@@ -287,7 +288,7 @@ export class DeploymentManager {
       });
 
       this.history.push({
-        id: `deploy-${Date.now()}`,
+        id: newId('deploy'),
         environment,
         version,
         deployedAt: new Date().toISOString(),
@@ -330,7 +331,7 @@ export class DeploymentManager {
 
     if (result.success) {
       this.history.push({
-        id: `rollback-${Date.now()}`,
+        id: newId('rollback'),
         environment,
         version: targetVersion,
         deployedAt: new Date().toISOString(),

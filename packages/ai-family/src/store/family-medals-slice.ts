@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface Medal {
   id: string;
@@ -65,7 +66,7 @@ export const useFamilyMedalsSlice = create<FamilyMedalsSlice>()(
 
       addMedal: (medal) =>
         set((s) => ({
-          medals: [...s.medals, { ...medal, id: `medal-${Date.now()}` }],
+          medals: [...s.medals, { ...medal, id: newId('medal') }],
         })),
 
       updateMedal: (id, updates) =>

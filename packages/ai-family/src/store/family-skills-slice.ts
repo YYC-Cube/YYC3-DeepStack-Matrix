@@ -12,6 +12,7 @@
 import type React from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface SkillItem {
   id: string;
@@ -94,7 +95,7 @@ export const useFamilySkillsSlice = create<FamilySkillsSlice>()(
 
       addCourse: (course) =>
         set((s) => ({
-          courses: [...s.courses, { ...course, id: `course-${Date.now()}` }],
+          courses: [...s.courses, { ...course, id: newId('course') }],
         })),
 
       updateCourse: (id, updates) =>
@@ -111,7 +112,7 @@ export const useFamilySkillsSlice = create<FamilySkillsSlice>()(
 
       addAchievement: (achievement) =>
         set((s) => ({
-          achievements: [...s.achievements, { ...achievement, id: `ach-${Date.now()}` }],
+          achievements: [...s.achievements, { ...achievement, id: newId('ach') }],
         })),
 
       updateAchievement: (id, updates) =>

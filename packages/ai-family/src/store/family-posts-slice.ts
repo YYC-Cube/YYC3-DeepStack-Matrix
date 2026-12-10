@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export type PostCategory = "knowledge" | "insight" | "creative" | "growth";
 
@@ -58,7 +59,7 @@ export const useFamilyPostsSlice = create<FamilyPostsSlice>()(
           posts: [
             {
               ...post,
-              id: `post-${Date.now()}`,
+              id: newId('post'),
               createdAt: Date.now(),
               likes: 0, comments: 0, bookmarks: 0, liked: false, bookmarked: false,
             },

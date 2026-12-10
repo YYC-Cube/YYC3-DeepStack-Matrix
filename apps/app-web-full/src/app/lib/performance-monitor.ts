@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: performance-monitor.ts
  * @description: performance-monitor.ts
@@ -191,7 +192,7 @@ export class PerformanceMonitor {
     const score = this.calculateScore(metrics);
 
     const snapshot: PerformanceSnapshot = {
-      id: `snapshot-${Date.now()}`,
+      id: newId('snapshot'),
       timestamp: Date.now(),
       duration: this.config.snapshotIntervalMs,
       metrics,
@@ -486,7 +487,7 @@ export class PerformanceMonitor {
     level: "warning" | "critical"
   ): PerformanceAlert {
     return {
-      id: `alert-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: newId('alert', true),
       metric,
       value,
       threshold,

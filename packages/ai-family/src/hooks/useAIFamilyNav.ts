@@ -24,6 +24,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { FAMILY_MEMBERS, MEMBERS_MAP, type FamilyMember } from "../components/shared";
+import { newId } from '@yyc3-deepstack/core/ids'
 import {
   searchKnowledge,
   type DevKnowledgeCategory,
@@ -244,7 +245,7 @@ export function useAIFamilyNav() {
     supportingScenarios?: AIFamilyScenario[]
   ): CollaborationTask => {
     const task: CollaborationTask = {
-      id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: newId('task', true),
       title,
       scenario,
       primaryMemberId: SCENARIO_MEMBER_MAP[scenario],

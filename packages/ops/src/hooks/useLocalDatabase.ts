@@ -13,6 +13,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { idbGetAll, idbPut, idbPutMany, idbDelete, idbClear } from "@yyc3-deepstack/core/yyc3-storage";
 import { getAPIConfig } from "@yyc3-deepstack/core/api-config";
+import { newId } from '@yyc3-deepstack/core/ids'
 import type {
   DatabaseType,
   DBConnection,
@@ -447,7 +448,7 @@ export function useLocalDatabase() {
     if (res.ok && res.data) {
       const detected = res.data.detected.filter(d => d.reachable);
       const newConns: DBConnection[] = detected.map(d => ({
-        id: `db-${d.type}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: newId(`db-${d.type}`, true),
         name: `Local ${d.type.charAt(0).toUpperCase() + d.type.slice(1)}`,
         type: d.type,
         host: "127.0.0.1",
@@ -475,7 +476,7 @@ export function useLocalDatabase() {
 
     const mockDetected: DBConnection[] = [
       {
-        id: `db-pg-${Date.now()}`, name: "YYC³ PostgreSQL", type: "postgresql",
+        id: newId('db-pg'), name: "YYC³ PostgreSQL", type: "postgresql",
         host: "127.0.0.1", port: 5432, database: "yyc3_matrix", username: "postgres", password: "",
         status: "disconnected", lastConnected: null, createdAt: Date.now(), color: DB_COLORS.postgresql,
       },
@@ -535,7 +536,7 @@ export function useLocalDatabase() {
   const addConnection = useCallback((conn: Omit<DBConnection, "id" | "status" | "lastConnected" | "createdAt" | "color">) => {
     const newConn: DBConnection = {
       ...conn,
-      id: `db-${conn.type}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: newId(`db-${conn.type}`, true),
       status: "disconnected",
       lastConnected: null,
       createdAt: Date.now(),
@@ -735,7 +736,7 @@ export function useLocalDatabase() {
     // Mock
     await new Promise(r => setTimeout(r, 2500 + Math.random() * 1500));
     const backup: DBBackup = {
-      id: `bk-${Date.now()}`,
+      id: newId('bk'),
       connectionId,
       connectionName: conn.name,
       type: conn.type,

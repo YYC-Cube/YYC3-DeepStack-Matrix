@@ -37,6 +37,7 @@ import {
   LAYOUT_PRESETS,
 } from './PanelManager'
 import { loadJSON, saveJSON } from './constants/storage-keys'
+import { newId } from '@yyc3-deepstack/core/ids'
 
 const SK_SAVED_PRESETS = 'yyc3_layout_presets_v2'
 
@@ -285,7 +286,7 @@ export default function LayoutPresetsEnhanced() {
   const handleSave = () => {
     if (!saveName.trim()) return
     const newPreset: SavedPreset = {
-      id: `preset_${Date.now()}`,
+      id: newId('preset'),
       name: saveName.trim(),
       layout: JSON.parse(JSON.stringify(ctx.layout)),
       columnRatios: currentRatios,

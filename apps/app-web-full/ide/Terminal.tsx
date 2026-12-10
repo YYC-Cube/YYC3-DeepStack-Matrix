@@ -55,6 +55,7 @@ import {
   type CommandOutput,
 } from './ai/CommandRegistry'
 import { logger } from "./services/Logger";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 interface TerminalProps {
   height: number
@@ -118,7 +119,7 @@ export default function Terminal({
   // ── State Management ──
   const [terminals, setTerminals] = useState<TerminalSession[]>([
     {
-      id: `term_${Date.now()}_1`,
+      id: newId('term'),
       name: '终端 1',
       mode: 'legacy-sim', // 默认使用模拟模式（纯前端项目）
       history: INITIAL_HISTORY,

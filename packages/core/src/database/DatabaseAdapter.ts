@@ -14,6 +14,7 @@ import { IndexManager } from "./IndexManager";
 import { QueryCache } from "./QueryCache";
 import { QueryAnalyzer } from "./QueryAnalyzer";
 import { SlowQueryMonitor } from "./SlowQueryMonitor";
+import { newId } from '../ids'
 import type {
   DatabaseConfig,
   QueryResult,
@@ -317,7 +318,7 @@ export class DatabaseAdapter {
    * 添加模型
    */
   public async addModel(model: Omit<Model, "id">): Promise<Model> {
-    const newModel: Model = { ...model, id: `m-${Date.now()}` };
+    const newModel: Model = { ...model, id: newId('m') };
     await this.executeWithCache(
       "INSERT INTO models (id, name, provider, tier, avg_latency_ms, throughput, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
       [newModel.id, newModel.name, newModel.provider, newModel.tier, newModel.avg_latency_ms, newModel.throughput, newModel.created_at]

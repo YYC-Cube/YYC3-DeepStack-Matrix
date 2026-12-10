@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface NewsItem {
   id: string;
@@ -46,7 +47,7 @@ export const useFamilyNewsSlice = create<FamilyNewsSlice>()(
       addNews: (item) =>
         set((s) => ({
           news: [
-            { ...item, id: `n-${Date.now()}`, createdAt: Date.now() },
+            { ...item, id: newId('n'), createdAt: Date.now() },
             ...s.news,
           ],
         })),

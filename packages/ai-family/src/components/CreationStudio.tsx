@@ -24,6 +24,7 @@ import { MUSIC_LIBRARY, type MusicTrack, getRandomPhoto } from '@yyc3-deepstack/
 import { useCopyFeedback } from '@yyc3-deepstack/core/use-copy-feedback';
 import { useFamilySettingsSlice } from '../store/family-settings-slice';
 import type { CreatedWork } from '../store/family-settings-slice';
+import { newId } from '@yyc3-deepstack/core/ids'
 
 type CreationMode = 'quick' | 'master' | 'remix' | 'works' | 'upload';
 type AILyricsTheme = 'happy' | 'sad' | 'energetic' | 'calm' | 'love';
@@ -248,7 +249,7 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
       await new Promise(r => setTimeout(r, 1000));
       
       const newTrack: MusicTrack = {
-        id: `created-${Date.now()}`,
+        id: newId('created'),
         title: `${quickTheme} · Quick Song`,
         artist: '董小姐',
         album: 'AI Creation',
@@ -299,7 +300,7 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
       await new Promise(r => setTimeout(r, 1500));
 
       saveWork({
-        id: `master-${Date.now()}`,
+        id: newId('master'),
         title: `${masterTheme} · Master Work`,
         theme: masterTheme,
         lyrics,
@@ -339,7 +340,7 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
 
       const sourceTrack = playlist[remixSourceTrack];
       saveWork({
-        id: `remix-${Date.now()}`,
+        id: newId('remix'),
         title: `Remix · ${sourceTrack.title}`,
         theme: remixTargetTheme,
         lyrics,
@@ -371,7 +372,7 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
       const audioUrl = URL.createObjectURL(uploadFile);
       
       const newTrack: MusicTrack = {
-        id: `upload-${Date.now()}`,
+        id: newId('upload'),
         title: uploadTitle || uploadFile.name.replace(/\.[^/.]+$/, ''),
         artist: uploadArtist,
         album: '本地音乐',

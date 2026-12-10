@@ -16,6 +16,7 @@
 import * as Y from "yjs";
 import { logger } from "./services/Logger";
 import { performMerge } from "./services/ThreeWayMerge";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── WebSocket Message Types ──
 
@@ -184,7 +185,7 @@ export class CollabService {
     this.doc = new Y.Doc();
 
     this.localUser = {
-      id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: newId('user', true),
       name: this.options.userName,
       color: this.options.userColor,
       lastActive: Date.now(),
@@ -357,7 +358,7 @@ export class CollabService {
     if (localContent === remoteContent) return null;
 
     const conflict: ConflictInfo = {
-      id: `conflict-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: newId('conflict', true),
       filePath,
       localVersion: localContent,
       remoteVersion: remoteContent,
@@ -661,7 +662,7 @@ export class CollabService {
 
   createSnapshot(): { id: string; state: Uint8Array; timestamp: number } {
     return {
-      id: `snap-${Date.now()}`,
+      id: newId('snap'),
       state: this.getState(),
       timestamp: Date.now(),
     };

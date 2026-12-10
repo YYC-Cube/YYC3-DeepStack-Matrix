@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: security-audit.ts
  * @description: security-audit.ts
@@ -408,7 +409,7 @@ export class SecurityAuditor {
 
   private createIssue(partial: Partial<SecurityIssue>): SecurityIssue {
     return {
-      id: `issue-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: newId('issue', true),
       category: partial.category || "configuration",
       severity: partial.severity || "medium",
       title: partial.title || "Security Issue",

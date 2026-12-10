@@ -23,6 +23,7 @@ import { YYC3LogoSvg } from "./YYC3LogoSvg";
 import { useModelProvider } from "../hooks/useModelProvider";
 import { useSettingsStore } from "../hooks/useSettingsStore";
 import type { ChatMessage, CommandCategory } from "../types";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ============================================================
 // Types (local to AIAssistant)
@@ -168,7 +169,7 @@ export function AIAssistant({ isMobile }: AIAssistantProps) {
     if (!content.trim()) return;
 
     const userMsg: ChatMessage = {
-      id: `msg-${Date.now()}`,
+      id: newId('msg'),
       role: "user",
       content: content.trim(),
       timestamp: Date.now(),
@@ -183,7 +184,7 @@ export function AIAssistant({ isMobile }: AIAssistantProps) {
 
     const response = generateMockResponse(content);
     const assistantMsg: ChatMessage = {
-      id: `msg-${Date.now()}-resp`,
+      id: newId('msg'),
       role: "assistant",
       content: response,
       timestamp: Date.now(),
@@ -209,7 +210,7 @@ export function AIAssistant({ isMobile }: AIAssistantProps) {
     setSystemPrompt(preset.prompt);
     setActiveTab("chat");
     const sysMsg: ChatMessage = {
-      id: `sys-${Date.now()}`,
+      id: newId('sys'),
       role: "system",
       content: `✅ 已切换系统角色为「${preset.name}」`,
       timestamp: Date.now(),

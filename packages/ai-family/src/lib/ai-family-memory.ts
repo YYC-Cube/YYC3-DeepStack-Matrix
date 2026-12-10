@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: ai-family-memory.ts
  * @description: AI Family 记忆档案系统 - 永久保存，不丢不齐不删
@@ -94,7 +95,7 @@ export class AIFamilyMemoryManager {
       timestamp: now,
       timeline: [
         {
-          id: `event-${Date.now()}`,
+          id: newId('event'),
           type: "created",
           timestamp: now,
           byMemberId: ownerId,
@@ -634,7 +635,7 @@ export class AIFamilyMemoryManager {
     }
 
     memory.timeline.push({
-      id: `event-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      id: newId('event', true),
       type,
       timestamp: Date.now(),
       byMemberId: this.currentMemberId || undefined,

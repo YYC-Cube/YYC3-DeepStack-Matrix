@@ -22,6 +22,7 @@ import { useI18n } from "../../hooks/useI18n";
 import { MOCK_FILE_TREE } from "./ide-mock-data";
 import { GitPanel } from "./GitPanel";
 import type { IDEFile } from "./ide-types";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 type SidebarTab = "explorer" | "git";
 
@@ -359,7 +360,7 @@ export function FileExplorer({ onFileSelect, activeFileId }: FileExplorerProps) 
   const handleCreateSubmit = useCallback((name: string) => {
     if (!creatingIn) {return;}
     const newFile: IDEFile = {
-      id: `new-${Date.now()}`,
+      id: newId('new'),
       name,
       type: creatingIn.type,
       ...(creatingIn.type === "file" ? { size: "0KB", modified: "just now" } : { children: [] }),

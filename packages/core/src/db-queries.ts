@@ -10,6 +10,7 @@
  */
 
 import { supabase } from "./supabaseClient";
+import { newId } from './ids'
 
 // ============================================================
 // 类型定义
@@ -110,7 +111,7 @@ function persistNodes()  { saveData(NODES_KEY, getNodes()); }
 
 export function addDbModel(model: Omit<Model, "id">): Model {
   const models = getModels();
-  const newModel: Model = { ...model, id: `m-${Date.now()}` };
+  const newModel: Model = { ...model, id: newId('m') };
   models.push(newModel);
   persistModels();
   return newModel;
@@ -140,7 +141,7 @@ export function deleteDbModel(id: string): boolean {
 
 export function addDbAgent(agent: Omit<Agent, "id">): Agent {
   const agents = getAgents();
-  const newAgent: Agent = { ...agent, id: `a-${Date.now()}` };
+  const newAgent: Agent = { ...agent, id: newId('a') };
   agents.push(newAgent);
   persistAgents();
   return newAgent;
@@ -170,7 +171,7 @@ export function deleteDbAgent(id: string): boolean {
 
 export function addDbNode(node: Omit<NodeStatusRecord, "id">): NodeStatusRecord {
   const nodes = getNodes();
-  const newNode: NodeStatusRecord = { ...node, id: `n-${Date.now()}` };
+  const newNode: NodeStatusRecord = { ...node, id: newId('n') };
   nodes.push(newNode);
   persistNodes();
   return newNode;

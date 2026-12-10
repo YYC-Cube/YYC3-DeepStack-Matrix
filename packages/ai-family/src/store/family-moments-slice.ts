@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface FamilyMoment {
   id: string;
@@ -44,7 +45,7 @@ export const useFamilyMomentsSlice = create<FamilyMomentsSlice>()(
       addMoment: (moment) =>
         set((s) => ({
           moments: [
-            { ...moment, id: `fm-${Date.now()}`, createdAt: Date.now() },
+            { ...moment, id: newId('fm'), createdAt: Date.now() },
             ...s.moments,
           ],
         })),

@@ -33,6 +33,7 @@ import type {
 import { usePersistedList } from "@yyc3-deepstack/core/use-persisted-state";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ============================================================
 // Category Meta
@@ -218,7 +219,7 @@ export function useOperationCenter() {
 
     // Add log entry
     const newLog: OperationLogEntry = {
-      id: `log-${Date.now()}`,
+      id: newId('log'),
       timestamp: Date.now(),
       category: action.category,
       action: action.label,
@@ -258,7 +259,7 @@ export function useOperationCenter() {
     for (let i = 0; i < tpl.steps.length; i++) {
       await new Promise((r) => setTimeout(r, 800));
       const log: OperationLogEntry = {
-        id: `log-tpl-${Date.now()}-${i}`,
+        id: newId('log-tpl'),
         timestamp: Date.now(),
         category: tpl.category,
         action: `[${tpl.name}] ${tpl.steps[i]}`,
@@ -275,7 +276,7 @@ export function useOperationCenter() {
   // Add new template
   const addTemplate = useCallback((name: string, description: string, category: OperationCategoryType, steps: string[]) => {
     const newTpl: OperationTemplateItem = {
-      id: `tpl-${Date.now()}`,
+      id: newId('tpl'),
       name,
       description,
       category,

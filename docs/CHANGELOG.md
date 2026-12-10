@@ -2,9 +2,9 @@
 file: docs/CHANGELOG.md
 description: YYC³ CloudPivot Intelli-Matrix 变更日志 — 发版线 / 治理战役 / 文档批次时间线
 author: YanYuCloudCube <admin@0379.email>
-version: v1.0.0
+version: v1.1.0
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-10
 status: active
 tags: [changelog],[release],[timeline]
 category: changelog
@@ -14,6 +14,16 @@ language: zh-CN
 # YYC³ CloudPivot Intelli-Matrix · 变更日志
 
 > 口径：本文件收录**面向使用者可感知**的发版线、治理战役与文档批次；逐 commit 明细以 git log 为准，拆分期全程实录见 [YYC3-组件拆分-指导文档/](YYC3-组件拆分-指导文档/) 各 Phase 台账。遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 精神，倒序排列。
+
+## [测试批次 v1.3.0] - 2026-12-10
+
+### 测试与修复（本批次 · P1-1/P1-2/P2 冒烟 + R4 收尾）
+
+- **app-ai-assistant 覆盖率收口**：函数 60.45 → **90.00**、行 62.40 → **85.75**、语句 84.85、分支 70.31，`vitest run --coverage` **exit=0**（50 文件/572 用例；旧记录 81.38/70.68 经 087e44c 同条件复测确认不可复现，已更正）
+- **测试驱动修复 3 处真实缺陷**：①`VoiceCommandParser` 参数正则不容忍空格（ASR 文本汉字与数字间常插空格 → 音量/跳转/快进快退/曲目序号恒 `undefined`）；②`usePageConfig` 去前导斜杠后与注册表（path 均以 `/` 开头）比较 → 除 `/` 外页面配置全丢；③`usePageConfig` 的 `useLocation` 与 `main.tsx` 的 `RouterProvider` 分属 `react-router-dom`/`react-router` 双实例 → context 断裂，统一 `react-router`
+- **三同源端首批补测**：`yyc3-core` 零覆盖模块 `SkillRecommender` + `AgentLayers` 落三端（各 +23 用例），web-full 行 64.37→67.14、classic 52.05→54.07、desktop 51.99→54.01；缺口清单与批次路线入 `docs/YYC3-质量-测试覆盖率实况-20261204.md`
+- **Nest11 冒烟演练**：临时 PG(5439)+Redis(6390)+API(3999) 迁移→seed→**38/38 域 PASS**；登记「全新 seed 无 chat 群」为首次冒烟前置条件；生产 3002 未触碰
+- **R4 纪律收尾**：`packages/core/src/ids.ts` 单源（时间戳+单调序号，可选随机段）+ 128 文件 codemod + 5 处空前缀手修；`docs-lint` R4 由棘轮转**全量硬门禁**
 
 ## [文档批次 v1.2.0] - 2026-12-10
 

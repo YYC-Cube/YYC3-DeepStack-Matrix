@@ -12,6 +12,7 @@
  */
 
 import { logger } from "./Logger";
+import { newId } from '@yyc3-deepstack/core/ids'
 export interface PerformanceMetric {
   timestamp: number
   operation: 'read' | 'write' | 'delete' | 'query'
@@ -254,7 +255,7 @@ export class PerformanceMonitor {
     details?: Record<string, unknown>,
   ): void {
     const alert: PerformanceAlert = {
-      id: `alert-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: newId('alert', true),
       type,
       severity,
       message,

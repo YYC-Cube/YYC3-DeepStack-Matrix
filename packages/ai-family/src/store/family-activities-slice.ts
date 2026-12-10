@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface FamilyActivity {
   id: string;
@@ -56,7 +57,7 @@ export const useFamilyActivitiesSlice = create<FamilyActivitiesSlice>()(
       addActivity: (activity) =>
         set((s) => ({
           activities: [
-            { ...activity, id: `act-${Date.now()}`, createdAt: Date.now() },
+            { ...activity, id: newId('act'), createdAt: Date.now() },
             ...s.activities,
           ],
         })),

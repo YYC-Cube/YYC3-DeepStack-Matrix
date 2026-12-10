@@ -34,6 +34,7 @@ import {
 } from "./LLMService";
 import { logger } from "./services/Logger";
 import { translate } from "./i18n";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ===== Types =====
 export type ModelType =
@@ -677,7 +678,7 @@ export function ModelRegistryProvider({
   const addCustomModel = useCallback(
     (name: string, provider: string, endpoint: string, apiKey?: string) => {
       const newModel: AIModel = {
-        id: `custom::${name}-${Date.now()}`,
+        id: newId(`custom::${name}`),
         name,
         provider,
         providerId: "custom" as ProviderId,

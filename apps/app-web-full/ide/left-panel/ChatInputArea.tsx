@@ -22,6 +22,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { logger } from "../services/Logger";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── Types ──
 
@@ -74,7 +75,7 @@ export default function ChatInputArea({
         try {
           const content = await readFileContent(file);
           const attachedFile: AttachedFile = {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+            id: newId('attachment', true),
             name: file.name,
             type: file.type || "application/octet-stream",
             size: file.size,

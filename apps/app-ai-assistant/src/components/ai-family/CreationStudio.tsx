@@ -21,6 +21,7 @@ import {
 import { clsx } from 'clsx';
 import { useI18n } from '../../hooks/useI18n';
 import { MUSIC_LIBRARY, type MusicTrack, getRandomPhoto } from '../../lib/dmusic-resources';
+import { newId } from '../../lib/ids'
 
 type CreationMode = 'quick' | 'master' | 'remix' | 'works' | 'upload';
 type AILyricsTheme = 'happy' | 'sad' | 'energetic' | 'calm' | 'love';
@@ -274,7 +275,7 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
       await new Promise(r => setTimeout(r, 1000));
       
       const newTrack: MusicTrack = {
-        id: `created-${Date.now()}`,
+        id: newId('created'),
         title: `${quickTheme} · Quick Song`,
         artist: '董小姐',
         album: 'AI Creation',
@@ -325,7 +326,7 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
       await new Promise(r => setTimeout(r, 1500));
 
       saveWork({
-        id: `master-${Date.now()}`,
+        id: newId('master'),
         title: `${masterTheme} · Master Work`,
         theme: masterTheme,
         lyrics,
@@ -365,7 +366,7 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
 
       const sourceTrack = playlist[remixSourceTrack];
       saveWork({
-        id: `remix-${Date.now()}`,
+        id: newId('remix'),
         title: `Remix · ${sourceTrack.title}`,
         theme: remixTargetTheme,
         lyrics,
@@ -397,7 +398,7 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
       const audioUrl = URL.createObjectURL(uploadFile);
       
       const newTrack: MusicTrack = {
-        id: `upload-${Date.now()}`,
+        id: newId('upload'),
         title: uploadTitle || uploadFile.name.replace(/\.[^/.]+$/, ''),
         artist: uploadArtist,
         album: '本地音乐',

@@ -34,6 +34,7 @@ import {
   LAYOUT_PRESETS,
 } from "./PanelManager";
 import { loadJSON, saveJSON } from "./constants/storage-keys";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── Storage ──
 
@@ -171,7 +172,7 @@ export default function LayoutPresets() {
   const handleSave = () => {
     if (!saveName.trim()) return;
     const newPreset: SavedPreset = {
-      id: `preset_${Date.now()}`,
+      id: newId('preset'),
       name: saveName.trim(),
       layout: JSON.parse(JSON.stringify(ctx.layout)),
       createdAt: Date.now(),

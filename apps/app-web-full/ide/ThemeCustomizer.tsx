@@ -65,6 +65,7 @@ import {
 } from "./CustomThemeStore";
 import { useThemeTokens } from "./hooks/useThemeTokens";
 import { toastSuccess, toastError } from "./stores/useToastStore";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ===== Props =====
 interface ThemeCustomizerProps {
@@ -213,7 +214,7 @@ export function ThemeCustomizer({ open, onClose }: ThemeCustomizerProps) {
     if (!editingTheme) return;
     // Save version snapshot
     const ver: ThemeVersion = {
-      id: `ver_${Date.now()}`,
+      id: newId('ver'),
       themeId: editingTheme.id,
       config: structuredClone(editingTheme),
       timestamp: Date.now(),

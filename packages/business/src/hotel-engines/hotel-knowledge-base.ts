@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: hotel-knowledge-base.ts
  * @description: 酒店专业知识库 - 结构化知识管理与检索
@@ -542,7 +543,7 @@ export class HotelKnowledgeBase {
   addArticle(article: Omit<KnowledgeArticle, "id" | "lastUpdated" | "version">): KnowledgeArticle {
     const newArticle: KnowledgeArticle = {
       ...article,
-      id: `kb-custom-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+      id: newId('kb-custom', true),
       lastUpdated: new Date().toISOString().split("T")[0],
       version: 1,
     };

@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: ai-learning-engine.ts
  * @description: AI Family酒店人 - 学习引擎与质量优化系统
@@ -146,7 +147,7 @@ export class AILearningEngine {
   recordFeedback(feedback: Omit<InteractionFeedback, "id" | "timestamp">): InteractionFeedback {
     const fullFeedback: InteractionFeedback = {
       ...feedback,
-      id: `feedback-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+      id: newId('feedback', true),
       timestamp: Date.now(),
     };
 
@@ -430,7 +431,7 @@ export class AILearningEngine {
       // 生成优势洞察
       if (metrics.averageSatisfaction > 85) {
         newInsights.push({
-          id: `insight-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+          id: newId('insight', true),
           type: "strength",
           title: `${staffId} 客户满意度优秀`,
           description: `该员工近期平均满意度达到 ${metrics.averageSatisfaction}%，表现优异。`,
@@ -449,7 +450,7 @@ export class AILearningEngine {
       // 生成弱点洞察
       if (metrics.averageSatisfaction < 60) {
         newInsights.push({
-          id: `insight-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+          id: newId('insight', true),
           type: "weakness",
           title: `${staffId} 需要关注和改进`,
           description: `该员工近期平均满意度仅为 ${metrics.averageSatisfaction}%，低于标准线。`,
@@ -469,7 +470,7 @@ export class AILearningEngine {
       // 生成趋势洞察
       if (metrics.trend === "declining" && Math.abs(metrics.improvementPercentage) > 10) {
         newInsights.push({
-          id: `insight-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+          id: newId('insight', true),
           type: "pattern",
           title: `${staffId} 服务质量呈下降趋势`,
           description: `相比上一周期，满意度下降了 ${Math.abs(metrics.improvementPercentage)}%。`,

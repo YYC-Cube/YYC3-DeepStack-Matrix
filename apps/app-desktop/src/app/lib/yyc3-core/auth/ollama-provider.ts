@@ -12,6 +12,7 @@
 
 import type { ChatCompletionResponse, ChatMessage } from '../types.js'
 import type { AuthProvider, AuthProviderInfo, ChatOptions } from './types.js'
+import { newId } from '@yyc3-deepstack/core/ids'
 
 /**
  * Ollama 提供商配置
@@ -206,7 +207,7 @@ export class OllamaProvider implements AuthProvider {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private transformResponse(data: any, model: string): ChatCompletionResponse {
     return {
-      id: `ollama-${Date.now()}`,
+      id: newId('ollama'),
       object: 'chat.completion',
       created: Date.now(),
       model,

@@ -12,6 +12,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { WifiNetwork, WifiAutoReconnectSettings } from '@yyc3-deepstack/core/types';
+import { newId } from '@yyc3-deepstack/core/ids'
 
 const DEFAULT_NETWORKS: WifiNetwork[] = [];
 const DEFAULT_AUTO_RECONNECT: WifiAutoReconnectSettings = {
@@ -39,7 +40,7 @@ export const useNetworkSlice = create<NetworkSlice>()(
     (set) => ({
       networks: DEFAULT_NETWORKS,
       autoReconnect: DEFAULT_AUTO_RECONNECT,
-      addNetwork: (net) => set((s) => ({ networks: [...s.networks, { ...net, id: `wifi-${Date.now()}` }] })),
+      addNetwork: (net) => set((s) => ({ networks: [...s.networks, { ...net, id: newId('wifi') }] })),
       updateNetwork: (id, updates) => set((s) => ({ networks: s.networks.map((n) => n.id === id ? { ...n, ...updates } : n) })),
       removeNetwork: (id) => set((s) => ({ networks: s.networks.filter((n) => n.id !== id) })),
       setConnected: (id) => set((s) => ({

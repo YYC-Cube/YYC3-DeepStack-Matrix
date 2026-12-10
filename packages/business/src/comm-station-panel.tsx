@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { useI18n } from "@yyc3-deepstack/core/i18n";
 import { usePersistedList } from "@yyc3-deepstack/core/use-persisted-state";
 import { GlassCard } from "@yyc3-deepstack/ui";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 interface CommStation {
   id: string;
@@ -78,7 +79,7 @@ export function CommStationPanel() {
   const handleAdd = useCallback(() => {
     if (!addDraft.name?.trim()) { return; }
     const newStation: CommStation = {
-      id: `cs-${Date.now()}`,
+      id: newId('cs'),
       name: addDraft.name.trim(),
       type: addDraft.type || "wifi",
       status: "online",

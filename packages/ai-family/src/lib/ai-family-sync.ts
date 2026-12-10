@@ -1,3 +1,4 @@
+import { newId } from '@yyc3-deepstack/core/ids'
 /**
  * @file: ai-family-sync.ts
  * @description: AI Family 多端同步引擎 - 一人8端实时同步
@@ -387,7 +388,7 @@ export class AIFamilySyncEngine {
     if (timeDiff < 1000) {
       // 时间戳接近，可能存在冲突
       const conflict: SyncConflict = {
-        id: `conflict-${Date.now()}`,
+        id: newId('conflict'),
         entityId: remotePayload.entityId,
         entityType: remotePayload.entityType,
         localData: localPayload.data,
@@ -546,7 +547,7 @@ export class AIFamilySyncEngine {
     }
 
     const queueItem: SyncQueueItem = {
-      id: `queue-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+      id: newId('queue', true),
       payload,
       retryCount: 0,
       maxRetries: this.config.maxRetries,

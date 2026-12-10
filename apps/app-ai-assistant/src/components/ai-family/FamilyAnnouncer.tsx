@@ -19,6 +19,7 @@ import { FAMILY_MEMBERS, type FamilyMember } from "./shared";
 import { voiceProfileManager, type VoiceProfile } from "../../lib/VoiceProfileManager";
 import { musicEventBus } from "../../lib/MusicEventBus";
 import { Button } from "../ui/button";
+import { newId } from '../../lib/ids'
 
 export type AnnouncementType =
   | "greeting"
@@ -165,7 +166,7 @@ export function FamilyAnnouncer({
   const queueAnnouncement = useCallback((announcement: Omit<Announcement, "id" | "timestamp">) => {
     const newAnnouncement: Announcement = {
       ...announcement,
-      id: `ann-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      id: newId('ann', true),
       timestamp: Date.now(),
     };
 

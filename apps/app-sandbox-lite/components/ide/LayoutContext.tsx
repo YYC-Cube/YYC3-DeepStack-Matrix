@@ -12,6 +12,7 @@
 import * as React from 'react';
 import { createContext, useContext, useReducer, useCallback, useEffect, type ReactNode } from 'react';
 import { useIDESettingsSlice } from '../../store/slices/ide-settings-slice';
+import { newId } from '@yyc3-deepstack/core/ids'
 import type {
   Panel,
   LayoutConfig,
@@ -133,7 +134,7 @@ function layoutReducer(state: LayoutState, action: LayoutAction): LayoutState {
     case 'ADD_PANEL': {
       const newPanel: Panel = {
         ...action.payload,
-        id: `panel-${Date.now()}`,
+        id: newId('panel'),
         zIndex: state.layout.panels.length + 1,
         tabs: [],
         activeTabId: '',
@@ -339,7 +340,7 @@ function layoutReducer(state: LayoutState, action: LayoutAction): LayoutState {
       const { panelId, tab } = action.payload;
       const newTab: Tab = {
         ...tab,
-        id: `tab-${Date.now()}`,
+        id: newId('tab'),
         isActive: true,
       };
 

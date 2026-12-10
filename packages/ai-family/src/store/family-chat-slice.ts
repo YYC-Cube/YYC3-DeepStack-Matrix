@@ -11,6 +11,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 export interface ChatMessage {
   id: string;
@@ -52,7 +53,7 @@ export const useFamilyChatSlice = create<FamilyChatSlice>()(
           const existing = s.channels[channelId] || [];
           const updated = trimMessages([
             ...existing,
-            { ...message, id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` },
+            { ...message, id: newId('msg', true) },
           ]);
           return { channels: { ...s.channels, [channelId]: updated } };
         }),

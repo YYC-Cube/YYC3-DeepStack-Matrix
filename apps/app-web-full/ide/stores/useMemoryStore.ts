@@ -16,6 +16,7 @@
 import { create } from 'zustand'
 import { openDB, type IDBPDatabase } from 'idb'
 import { logger } from "../services/Logger";
+import { newId } from '@yyc3-deepstack/core/ids'
 
 // ── Types ──
 
@@ -230,7 +231,7 @@ export const useMemoryStore = create<MemoryState & MemoryActions>((set, get) => 
     const embedding = generateEmbedding(item)
     const newItem: MemoryItem = {
       ...item,
-      id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: newId('mem', true),
       createdAt: now,
       updatedAt: now,
       usageCount: 0,

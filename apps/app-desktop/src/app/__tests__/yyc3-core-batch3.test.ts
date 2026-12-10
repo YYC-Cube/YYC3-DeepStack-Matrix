@@ -1,6 +1,6 @@
 /**
  * @file: yyc3-core-batch3.test.ts
- * @description: yyc3-core ai-family 组补测（批次 3）— AgentRouter 五策略路由/负载/性能/规则/历史统计 + AgentQualityGates 默认规则/专项规则/统计
+ * @description: yyc3-core ai-family 组补测（批次 3）— AgentRouter 五策略路由/负载/性能/规则/历史统计
  * @author: YanYuCloudCube Team
  * @version: v1.0.0
  * @created: 2026-12-10
@@ -147,6 +147,7 @@ describe('AgentRouter 负载/性能/统计', () => {
     router.registerAgent('coder', agent(0.5))
     router.updatePerformance('coder', false, 10000)
     router.updatePerformance('coder', false, 10000)
+    // 连续失败后成功率明显低于初始 1.0
     const decision = await router.route(task('misc'), TASK_CTX)
     expect(decision.selectedAgent).toBe('coder')
     expect(decision.score).toBeGreaterThan(0)

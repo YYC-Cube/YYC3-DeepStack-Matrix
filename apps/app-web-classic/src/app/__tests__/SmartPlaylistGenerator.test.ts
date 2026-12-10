@@ -96,17 +96,18 @@ describe("SmartPlaylistGenerator", () => {
       expect(playlist.targetEmotion).toBe("happy");
     });
 
-    it("should shuffle tracks when shuffle option is true", () => {
-      const playlist1 = smartPlaylistGenerator.generatePlaylist(sampleTracks, sampleEmotionHistory, {
+    it("should preserve every track when shuffle option is true", () => {
+      // 2026-12-10 去 flake：原断言「两次洗牌顺序必不同」概率性成立（可能偶发同序），
+      // 改为校验洗牌不变式——曲目集合完整保留；顺序随机性由 smartShuffle 单测覆盖。
+      const shuffled = smartPlaylistGenerator.generatePlaylist(sampleTracks, sampleEmotionHistory, {
         shuffle: true,
       });
-      const playlist2 = smartPlaylistGenerator.generatePlaylist(sampleTracks, sampleEmotionHistory, {
-        shuffle: true,
-      });
-      const sameOrder = playlist1.tracks.every(
-        (track, index) => track.id === playlist2.tracks[index]?.id
-      );
-      expect(sameOrder).toBe(false);
+      // includeTransition 默认开，可能追加「过渡」曲目 → 至少包含全部原曲目
+      expect(shuffled.tracks.length).toBeGreaterThanOrEqual(sampleTracks.length);
+      const shuffledIds = new Set(shuffled.tracks.map((t) => t.id));
+      for (const track of sampleTracks) {
+        expect(shuffledIds.has(track.id)).toBe(true);
+      }
     });
   });
 

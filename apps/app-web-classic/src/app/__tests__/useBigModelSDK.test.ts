@@ -285,7 +285,11 @@ describe("useBigModelSDK", () => {
         expect(streamDone).toBe(true);
       }, { timeout: 5000 });
 
-      expect(result.current.streaming).toBe(false);
+      // 2026-12-10 去 flake：promise 已 resolve，但 setStreaming(false) 的 React 提交
+      // 与断言仍可能竞态（desktop 覆盖率跑实测翻红）→ 用 waitFor 等待状态刷新
+      await waitFor(() => {
+        expect(result.current.streaming).toBe(false);
+      }, { timeout: 5000 });
     });
   });
 

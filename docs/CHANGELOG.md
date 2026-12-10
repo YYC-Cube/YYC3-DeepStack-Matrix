@@ -24,6 +24,7 @@ language: zh-CN
 - **三同源端首批补测**：`yyc3-core` 零覆盖模块 `SkillRecommender` + `AgentLayers` 落三端（各 +23 用例），web-full 行 64.37→67.14、classic 52.05→54.07、desktop 51.99→54.01；缺口清单与批次路线入 `docs/YYC3-质量-测试覆盖率实况-20261204.md`
 - **Nest11 冒烟演练**：临时 PG(5439)+Redis(6390)+API(3999) 迁移→seed→**38/38 域 PASS**；登记「全新 seed 无 chat 群」为首次冒烟前置条件；生产 3002 未触碰
 - **R4 纪律收尾**：`packages/core/src/ids.ts` 单源（时间戳+单调序号，可选随机段）+ 128 文件 codemod + 5 处空前缀手修；`docs-lint` R4 由棘轮转**全量硬门禁**
+- **依赖安全**：`css-what` 6.2.2/7.0.0 → **8.1.0**（GHSA-4x64-245j-54h4 / GHSA-2xp8-p559-r942 / GHSA-9j36-46c5-8qff 三条 moderate 闭环）；`pnpm audit` 零告警、Dependabot open 3 → 0，Taro weapp/h5 构建实证
 
 ## [文档批次 v1.2.0] - 2026-12-10
 

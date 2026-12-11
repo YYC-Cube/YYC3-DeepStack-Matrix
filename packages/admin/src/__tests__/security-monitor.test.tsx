@@ -119,6 +119,9 @@ describe('SecurityMonitor', () => {
   });
 
   it('诊断 Tab：设备/网络/浏览器（Chrome 120 + 特性 10/12）', async () => {
+    // 2026-12-12 CI 修复: mockDevice 读真实 navigator.hardwareConcurrency(mac 16 核/CI Linux 核数不同)
+    // → "16 Cores" 断言环境依赖; 钉桩为确定性值
+    Object.defineProperty(navigator, 'hardwareConcurrency', { value: 16, configurable: true, writable: true });
     render(<SecurityMonitor />);
     await scanToComplete();
     fireEvent.click(screen.getByText('系统诊断'));

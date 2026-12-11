@@ -2,9 +2,9 @@
 file: docs/CHANGELOG.md
 description: YYC³ CloudPivot Intelli-Matrix 变更日志 — 发版线 / 治理战役 / 文档批次时间线
 author: YanYuCloudCube <admin@0379.email>
-version: v1.1.0
+version: v1.2.0
 created: 2026-12-05
-updated: 2026-12-10
+updated: 2026-12-12
 status: active
 tags: [changelog],[release],[timeline]
 category: changelog
@@ -14,6 +14,15 @@ language: zh-CN
 # YYC³ CloudPivot Intelli-Matrix · 变更日志
 
 > 口径：本文件收录**面向使用者可感知**的发版线、治理战役与文档批次；逐 commit 明细以 git log 为准，拆分期全程实录见 [YYC3-组件拆分-指导文档/](YYC3-组件拆分-指导文档/) 各 Phase 台账。遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 精神，倒序排列。
+
+## [测试批次 v1.4.0] - 2026-12-12
+
+### 测试与修复（本批次 · classic/desktop 覆盖率冲刺 — 三端全绿）
+
+- **三端四项门禁全部通过**：web-full 90.64/90.14/90.32/80.29、**classic 89.70/88.65/85.85/80.13**、**desktop 89.68/88.63/85.85/80.13**（行/语句/函数/分支）——classic/desktop `vitest run --coverage` 双双 exit=0（285 文件/5052 用例），desktop 补 thresholds 80/70/80/80（原仅 reportOnFailure）
+- **新增 8 个端特有测试文件 / 182 用例**（字节级回植 desktop，md5 一致）：SDK 全链路/音乐播放器全命令面/语音档案+设置+情绪/智能路由+导航+音频/九库矩阵/组件渲染/SystemSettings(分支 41.5%→97.5%)/UnifiedSettingsPanel(0%→98.5%)
+- **测试驱动修复 8 处真实缺陷**（两端源同步，含回归断言）：空 playlist 渲染崩溃；`volume_down` 增量不保号（「小声点」反向放大音量）；`intelligentRoute` 按索引取错 MCP 工具必崩；意图置信度分母错（两策略死分支）；心跳超时定时器泄漏；`conversationHistory` 无守卫；`latencyMs !== null` 漏判 undefined（空 "ms" 尾巴）；`SkillComposer` 注入面（前批）
+- **登记待 Owner 决策**：SystemSettings "危险区"按钮未绑定 onClick 等五项（详见 `docs/logs/2026-12-12-CD覆盖率冲刺-会话日志.md` §4）
 
 ## [测试批次 v1.3.0] - 2026-12-10
 

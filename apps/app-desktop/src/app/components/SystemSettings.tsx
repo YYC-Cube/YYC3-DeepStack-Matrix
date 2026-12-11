@@ -841,7 +841,7 @@ export function SystemSettings() {
                             {step.status === "pass" ? "✓" : step.status === "warn" ? "!" : "×"}
                           </span>
                           <span className="text-[rgba(0,212,255,0.45)]" style={{ fontSize: "0.62rem", flex: 1 }}>{step.label}</span>
-                          {step.latencyMs !== null && (
+                          {step.latencyMs != null && (
                             <span className="shrink-0 font-mono" style={{ fontSize: "0.55rem", color: "rgba(0,212,255,0.25)" }}>{step.latencyMs}ms</span>
                           )}
                         </div>

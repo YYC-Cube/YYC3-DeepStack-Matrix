@@ -106,7 +106,8 @@ export function useMusicPlayer(options: UseMusicPlayerOptions = {}): UseMusicPla
   playlistRef.current = playlist;
 
   const currentTrack = playlist[state.currentTrackIndex] || playlist[0];
-  const totalSeconds = parseDuration(currentTrack.duration);
+  // 2026-12-12 修复：空 playlist 时 currentTrack 为 undefined，直接取 duration 崩掉整棵渲染树
+  const totalSeconds = currentTrack ? parseDuration(currentTrack.duration) : 0;
   const currentSeconds = Math.floor(totalSeconds * state.progress / 100);
   const currentTime = formatTime(currentSeconds);
 
@@ -313,7 +314,9 @@ export function useMusicPlayer(options: UseMusicPlayerOptions = {}): UseMusicPla
         adjustVolume((params?.volumeDelta as number) || 10);
         break;
       case "volume_down":
-        adjustVolume((params?.volumeDelta as number) || -10);
+        // 2026-12-12 修复：down 语义必须减——volumeDelta 按绝对值取负
+        // （原 `|| -10` 对调用方传入的正数不保号，「小声点」+20 会反向放大音量）
+        adjustVolume(-Math.abs((params?.volumeDelta as number) || 10));
         break;
       case "mute":
         mute();

@@ -523,8 +523,11 @@ const MCP_TOOLS_REGISTRY: MCPTool[] = [
           let bestMatch = { intent: "chat_general", confidence: 0.3 };
           for (const item of intents) {
             const matchCount = item.patterns.filter((p) => text.includes(p)).length;
-            if (matchCount > 0 && matchCount / intents.length > bestMatch.confidence) {
-              bestMatch = { intent: item.intent, confidence: matchCount / intents.length };
+            // 2026-12-12 修复：原分母为 intents.length（9 类意图）→ 单命中上限 11%，
+            // 置信度永远 <60，single/chain 两策略成死分支；改为按命中意图自身 patterns 数取比例
+            const confidence = matchCount / item.patterns.length;
+            if (matchCount > 0 && confidence > bestMatch.confidence) {
+              bestMatch = { intent: item.intent, confidence };
             }
           }
 
@@ -670,7 +673,10 @@ export async function intelligentRoute(
   suggestedSkills: AIFamilySkill[];
   reasoning: string;
 }> {
-  const intentResult = await MCP_TOOLS_REGISTRY[2].handler({
+  // 2026-12-12 修复：原按索引取 MCP_TOOLS_REGISTRY[2]（= family_member_info），
+  // 其返回没有 result.suggestedAgent → intelligentRoute 必然 TypeError；按名定位 skill_execute 工具
+  const skillExecuteTool = MCP_TOOLS_REGISTRY.find((t) => t.name === "skill_execute")!;
+  const intentResult = await skillExecuteTool.handler({
     skillId: "nlp-intent-recognition",
     params: { text: userInput },
   }) as { result: { intent: string; confidence: number; suggestedAgent: string } };

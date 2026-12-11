@@ -386,6 +386,11 @@ export class WebSocketManager {
           timestamp: Date.now(),
         }));
 
+        // 2026-12-12 修复：重发心跳前先清旧超时定时器——interval 覆盖引用会泄漏
+        // 旧定时器，可能基于过期心跳误关健康连接
+        if (this.heartbeatTimeoutTimer) {
+          clearTimeout(this.heartbeatTimeoutTimer);
+        }
         this.heartbeatTimeoutTimer = setTimeout(() => {
           console.warn("[WebSocket] Heartbeat timeout, reconnecting...");
           this.ws?.close();

@@ -188,7 +188,7 @@ export abstract class BaseAgent extends EventEmitter<AgentEvents> {
       { role: 'system', content: this.buildSystemPrompt() },
     ]
 
-    if (task.context.conversationHistory.length > 0) {
+    if (task.context.conversationHistory?.length > 0) {
       const history = task.context.conversationHistory
         .filter(m => m.role !== 'tool')
         .slice(-10)

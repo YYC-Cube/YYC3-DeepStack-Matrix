@@ -129,6 +129,14 @@ export default defineConfig({
         "src/app/__tests__/**",
         "src/app/lib/xss-protection.ts",
       ],
+      // 2026-12-12 补门禁（原仅 reportOnFailure，exit=0 不代表达标）：
+      // CD 覆盖率战役实测 89.65 行 / 88.61 语句 / 85.85 函数 / 80.10 分支，与 classic 同口径
+      thresholds: {
+        lines: 80,
+        functions: 70,
+        branches: 80,
+        statements: 80,
+      },
       reportOnFailure: true,
     },
   },

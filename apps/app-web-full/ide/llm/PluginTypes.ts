@@ -813,6 +813,23 @@ export interface PluginLoggerAPI {
 /**
  * 日志级别
  */
+/**
+ * 聚合 Plugin API —— 2026-12-12 补出口：PluginLoader/PluginAPIManager 一直引用此名，
+ * 但 PluginTypes 从未导出（ide/ 曾游离于 tsc include 之外未被门禁发现）。
+ * 语义 = 各子 API 的聚合视图，与 PluginAPIFactory.createAPI 的返回契约一致。
+ */
+export interface PluginAPI {
+  editor: PluginEditorAPI;
+  ui: PluginUIAPI;
+  ai: PluginAIAPI;
+  commands: PluginCommandAPI;
+  events: PluginEventAPI;
+  storage: PluginStorageAPI;
+  network: PluginNetworkAPI;
+  workspace: PluginWorkspaceAPI;
+  logger: PluginLoggerAPI;
+}
+
 export enum LogLevel {
   TRACE = 0,
   DEBUG = 1,

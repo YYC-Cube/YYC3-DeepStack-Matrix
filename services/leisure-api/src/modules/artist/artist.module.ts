@@ -54,7 +54,7 @@ function assertRequiredProfileFields(required: string[], body: Record<string, un
 }
 
 interface ArtistCreateBody {
-  // storeId 不在契约内:svc.create 以独立入参接收(控制器做 body→用户默认店兜底)
+  // storeId 不在契约内:svc.create 以独立入参接收;R3 修复(2026-12-12)后一律取当前登录用户门店,body.storeId 不参与
   groupId?: number
   /** 专业条线:SELL=销售经理线(默认) RESOURCE=资源经理线 */
   line?: string
@@ -82,9 +82,8 @@ interface ArtistCreateBody {
  * 进入资源写入」的边界收口(svc 层显式映射保留为第二层防线)
  */
 class ArtistCreateDto {
-  @IsOptional()
-  @IsInt()
-  storeId?: number
+  // R3 修复(2026-12-12):storeId 移出 DTO——建档一律落当前登录用户门店;
+  // body 携带 storeId 将被 forbidNonWhitelisted 以 400 拒绝,不再提供跨店建档入口
   @IsOptional()
   @IsInt()
   groupId?: number
@@ -277,8 +276,12 @@ export class ArtistService {
     return { id: created.id }
   }
 
-  /** 软删(有台费/台票/场次流水 → 40906 禁删,引导停用) */
-  async softDelete(id: number, operatorId: number): Promise<void> {
+  /** 软删(有台费/台票/场次流水 → 40906 禁删,引导停用;R3 修复 2026-12-12:先按 {id, storeId} 核归属) */
+  async softDelete(id: number, operatorId: number, storeId: number): Promise<void> {
+    const before = await this.prisma.artist.findFirst({ where: { id, storeId } })
+    if (before === null) {
+      throw new BadRequestException('销售经理不存在或已删除')
+    }
     const [fee, ticket, session] = await Promise.all([
       this.prisma.stageFeeTxn.count({ where: { artistId: id } }),
       this.prisma.ticketTxn.count({ where: { artistId: id } }),
@@ -288,19 +291,19 @@ export class ArtistService {
       // 40906(04-API §10):有流水禁删,引导停用——业务码入响应体供四端判断
       throw new LeisureError(ERR.ARTIST_HAS_TXN_NO_DELETE, '该销售经理存在业务流水,请使用停用')
     }
-    const before = await this.prisma.artist.findUnique({ where: { id } })
     await this.prisma.artist.update({ where: { id }, data: { deletedAt: new Date() } })
     await this.audit(operatorId, 'ARTIST_DELETE', 'artist', String(id), before, null)
   }
 
-  /** 批量设置(等级/组别/状态);逐条审计 */
+  /** 批量设置(等级/组别/状态);逐条审计;R3 修复 2026-12-12:仅命中本店档案,他店 id 跳过 */
   async batchUpdate(
     p: { ids: number[]; levelId?: number; groupId?: number; status?: number },
     operatorId: number,
+    storeId: number,
   ): Promise<{ updated: number }> {
     let updated = 0
     for (const id of p.ids) {
-      const before = await this.prisma.artist.findUnique({ where: { id } })
+      const before = await this.prisma.artist.findFirst({ where: { id, storeId } })
       if (before === null) continue
       await this.prisma.artist.update({
         where: { id },
@@ -320,9 +323,9 @@ export class ArtistService {
     return { updated }
   }
 
-  /** 更新档案(显式字段收敛;审计前后值;不做 body spread) */
-  async update(id: number, body: ArtistCreateBody, operatorId: number): Promise<void> {
-    const before = await this.prisma.artist.findFirst({ where: { id, deletedAt: null } })
+  /** 更新档案(显式字段收敛;审计前后值;不做 body spread;R3 修复 2026-12-12:归属核验补 storeId,模式同 setAvatar) */
+  async update(id: number, body: ArtistCreateBody, operatorId: number, storeId: number): Promise<void> {
+    const before = await this.prisma.artist.findFirst({ where: { id, storeId, deletedAt: null } })
     if (before === null) {
       throw new BadRequestException('销售经理不存在或已删除')
     }
@@ -358,14 +361,15 @@ export class ArtistService {
     await this.audit(operatorId, 'ARTIST_UPDATE', 'artist', String(id), before, after)
   }
 
-  /** 档案审核流转(需求全集 §3:等待审核/审核未通过/审核通过;通过才对外展示) */
+  /** 档案审核流转(需求全集 §3:等待审核/审核未通过/审核通过;通过才对外展示;R3 修复 2026-12-12:归属核验补 storeId) */
   async auditArtist(
     id: number,
     auditStatus: 'APPROVED' | 'REJECTED',
     operatorId: number,
+    storeId: number,
   ): Promise<void> {
     const before = await this.prisma.artist.findFirst({
-      where: { id, deletedAt: null },
+      where: { id, storeId, deletedAt: null },
     })
     if (before === null) {
       throw new BadRequestException('销售经理不存在或已删除')
@@ -567,7 +571,8 @@ export class ArtistController {
   @Post()
   async create(@Req() req: Request, @Body() body: ArtistCreateDto): Promise<unknown> {
     const user = (req as ReqWithUser).user
-    const storeId = body.storeId ?? user?.storeId ?? 1
+    // R3 修复(2026-12-12):建档一律落当前登录用户门店,忽略 body.storeId(DTO 已移除该字段,传入即 400)
+    const storeId = user?.storeId ?? 1
     // DTO 实例整体直传(svc 内显式字段映射为唯一写入源),不做 spread:
     // 入口层 DTO 校验(拒未知字段)+ svc 层显式映射,双层防线且无整包透传形态
     return this.svc.create(body, user?.sub ?? 0, storeId)
@@ -577,7 +582,7 @@ export class ArtistController {
   @Delete(':id')
   async remove(@Req() req: Request, @Param('id', ParseIntPipe) id: number): Promise<unknown> {
     const user = (req as ReqWithUser).user
-    await this.svc.softDelete(id, user?.sub ?? 0)
+    await this.svc.softDelete(id, user?.sub ?? 0, user?.storeId ?? 1)
     return { deleted: true }
   }
 
@@ -589,7 +594,7 @@ export class ArtistController {
     @Body() body: ArtistCreateDto,
   ): Promise<unknown> {
     const user = (req as ReqWithUser).user
-    await this.svc.update(id, body, user?.sub ?? 0)
+    await this.svc.update(id, body, user?.sub ?? 0, user?.storeId ?? 1)
     return { updated: true }
   }
 
@@ -602,7 +607,7 @@ export class ArtistController {
     @Body() body: ArtistAuditDto,
   ): Promise<unknown> {
     const user = (req as ReqWithUser).user
-    await this.svc.auditArtist(id, body.auditStatus, user?.sub ?? 0)
+    await this.svc.auditArtist(id, body.auditStatus, user?.sub ?? 0, user?.storeId ?? 1)
     return { auditStatus: body.auditStatus }
   }
 
@@ -663,7 +668,7 @@ export class ArtistController {
     @Body() body: ArtistBatchUpdateDto,
   ): Promise<unknown> {
     const user = (req as ReqWithUser).user
-    return this.svc.batchUpdate(body, user?.sub ?? 0)
+    return this.svc.batchUpdate(body, user?.sub ?? 0, user?.storeId ?? 1)
   }
 }
 

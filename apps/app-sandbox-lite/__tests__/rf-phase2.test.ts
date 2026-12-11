@@ -11,7 +11,7 @@
  */
 
 // @vitest-environment jsdom
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import React from "react";
 import type {
   BaseSeverity, AlertLevel, ErrorSeverity, FollowUpSeverity,
@@ -29,16 +29,19 @@ describe("RF-011: 404 通配路由", () => {
     expect(typeof mod.NotFound).toBe("function");
   });
 
-  // routes.ts 静态导入全部 25 个路由组件，全量并行高负载下首次求值可能超默认 5s
-  it("routes.ts 导出 router 对象", async () => {
-    const routesMod = await import("../routes");
-    const router = routesMod.router;
-    expect(router).toBeDefined();
-  }, 12000);
+  // 2026-12-12 去 flake：routes.ts 静态导入全部 25 个路由组件，并行高负载下首次求值
+  // 可能超时——模块级共享一次导入（两用例复用），超时统一 15s
+  let routesMod: typeof import("../routes");
+  beforeAll(async () => {
+    routesMod = await import("../routes");
+  }, 15000);
 
-  it("routes.ts 包含 * 通配路由", async () => {
+  it("routes.ts 导出 router 对象", () => {
+    expect(routesMod.router).toBeDefined();
+  }, 15000);
+
+  it("routes.ts 包含 * 通配路由", () => {
     // 验证路由配置中包含 path: "*"
-    const routesMod = await import("../routes");
     const router = routesMod.router;
     // 通过 router.routes 验证 (React Router v7 data mode)
     expect(router).toBeDefined();

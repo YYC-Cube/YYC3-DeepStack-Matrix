@@ -18,8 +18,13 @@ interface LogEntry {
   source?: string
 }
 
+// 2026-12-12: ide/ 现已纳入 src 测试引用链进入 tsc 程序，ImportMeta 无 vite/client 全局类型——
+// 用类型化访问器替代裸 import.meta.env（同时兼容 Node 场景）
+type ImportMetaEnvLike = { DEV?: boolean; PROD?: boolean }
+const metaEnv = (import.meta as unknown as { env?: ImportMetaEnvLike }).env
+
 class Logger {
-  private isDevelopment = import.meta.env?.DEV ?? process.env.NODE_ENV === 'development'
+  private isDevelopment = metaEnv?.DEV ?? process.env.NODE_ENV === 'development'
 
   private formatMessage(level: LogLevel, message: string, source?: string): string {
     const timestamp = new Date().toISOString()
@@ -51,7 +56,7 @@ class Logger {
     const formatted = this.formatMessage('error', message, source)
     console.error(formatted, error);
     
-    if (import.meta.env?.PROD) {
+    if (metaEnv?.PROD) {
       // 生产环境可选：发送到Sentry或其他错误追踪服务
       // import { captureException } from '@sentry/react'
       // captureException(error instanceof Error ? error : new Error(String(error)))

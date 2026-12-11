@@ -26,7 +26,7 @@ import type {
 import {
   PluginLifecycleStage,
   PluginErrorCode,
-  _LogLevel,
+  LogLevel,
 } from './PluginTypes';
 import {
   LifecycleManager,
@@ -192,6 +192,34 @@ export class PluginSignatureVerifier {
  * 提供隔离的执行环境
  */
 export class PluginSandbox {
+  /**
+   * R5 收紧（2026-12-12）：静态黑名单，阻断「原型链逃逸 → Function 构造器 → 全局」的常见路径。
+   * 残留风险说明：`new Function` 是伪沙箱（非隔离边界），黑名单不可能穷尽逃逸向量；
+   * 本执行面属本地 IDE 信任域（类比 VS Code 扩展），完整隔离（Worker/iframe + postMessage
+   * 白名单 API）按《Mimosa 候选甄别报告》R5 处置项 (a) 另行落地；当前为最小收紧：
+   * ① 入参来源受限（string/长度上限）；② 数据表达式一律 JSON 安全解析（零代码执行）；
+   * ③ 非 JSON 表达式经黑名单扫描后才走受限求值。
+   */
+  private static readonly FORBIDDEN_TOKENS: readonly string[] = [
+    'constructor',
+    '__proto__',
+    'prototype',
+    'getPrototypeOf',
+    'setPrototypeOf',
+    'defineProperty',
+    'getOwnPropertyDescriptor',
+    'eval',
+    'Function',
+    'globalThis',
+    'window',
+    'document',
+    'Proxy',
+    'import',
+  ];
+
+  /** 表达式长度上限：表达式求值（非脚本），超长输入直接拒绝 */
+  private static readonly MAX_CODE_LENGTH = 4000;
+
   private options: PluginSandboxOptions;
   private sandboxGlobals = new Map<string, unknown>();
   private timeoutId?: number;
@@ -252,16 +280,7 @@ export class PluginSandbox {
       }
 
       try {
-        // 创建沙箱环境
-        const sandbox = this.createSandbox(context);
-
-        // 执行代码（使用 Function 构造函数模拟沙箱）
-        const fn = new Function(
-          ...Object.keys(sandbox),
-          `"use strict"; return (${code});`,
-        );
-
-        const result = fn(...Object.values(sandbox));
+        const result = this.evaluate(code, context);
 
         if (!completed) {
           completed = true;
@@ -280,6 +299,53 @@ export class PluginSandbox {
         }
       }
     });
+  }
+
+  /**
+   * 受控表达式求值（R5 收紧）：JSON 安全解析优先，非 JSON 表达式经黑名单扫描后受限求值
+   */
+  private evaluate<T>(code: string, context: Record<string, unknown>): T {
+    // ① 限制入参来源：仅接受非空 string 且长度受控
+    if (typeof code !== 'string' || code.length === 0) {
+      throw new Error('Sandbox: expression must be a non-empty string');
+    }
+    if (code.length > PluginSandbox.MAX_CODE_LENGTH) {
+      throw new Error(
+        `Sandbox: expression exceeds ${PluginSandbox.MAX_CODE_LENGTH} characters`,
+      );
+    }
+
+    const trimmed = code.trim();
+
+    // ② 数据表达式优先走 JSON 安全解析（零代码执行面）
+    if (
+      /^[[{"]/.test(trimmed) ||
+      /^-?\d/.test(trimmed) ||
+      trimmed === 'true' ||
+      trimmed === 'false' ||
+      trimmed === 'null'
+    ) {
+      try {
+        return JSON.parse(trimmed) as T;
+      } catch {
+        // 形似 JSON 但解析失败 → 落入受限求值（由黑名单裁决）
+      }
+    }
+
+    // ③ 黑名单扫描：命中即拒绝，不进入求值
+    for (const token of PluginSandbox.FORBIDDEN_TOKENS) {
+      if (trimmed.includes(token)) {
+        throw new Error(`Sandbox: forbidden token "${token}" in expression`);
+      }
+    }
+
+    // ④ 受限求值（伪沙箱，残留风险见 FORBIDDEN_TOKENS 注释）
+    const sandbox = this.createSandbox(context);
+    const fn = new Function(
+      ...Object.keys(sandbox),
+      `"use strict"; return (${trimmed});`,
+    );
+    return fn(...Object.values(sandbox)) as T;
   }
 
   /**

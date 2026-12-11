@@ -375,8 +375,8 @@ export class StageFeeService {
   }) {
     const toDate = (v?: string | null): Date | null =>
       v === undefined || v === null || v === '' ? null : new Date(v)
+    // storeId 不入 data:update 路径禁止改写归属(R1);create 路径单独注入 p.storeId
     const data = {
-      storeId: p.storeId,
       roomTypeId: p.roomTypeId,
       name: p.name,
       daysOfWeek: (p.daysOfWeek ?? null) as object,
@@ -389,14 +389,24 @@ export class StageFeeService {
       status: p.status ?? 1,
     }
     if (p.id !== undefined && p.id > 0) {
+      // 租户绑定(R1 修复 2026-12-12):更新前核归属(模式同 updateRule);storeId 不随 data 改写,防行被改挂他店
+      const before = await this.prisma.pricingSlot.findFirst({
+        where: { id: p.id, storeId: p.storeId, deletedAt: null },
+      })
+      if (before === null) throw new NotFoundException('计费时段不存在')
       await this.prisma.pricingSlot.update({ where: { id: p.id }, data })
       return { id: p.id }
     }
-    const created = await this.prisma.pricingSlot.create({ data })
+    const created = await this.prisma.pricingSlot.create({ data: { ...data, storeId: p.storeId } })
     return { id: created.id }
   }
 
-  async deletePricingSlot(id: number) {
+  async deletePricingSlot(id: number, storeId: number) {
+    // 租户绑定(R1 修复 2026-12-12):他店时段槽一律视为不存在(模式同 deleteRule)
+    const before = await this.prisma.pricingSlot.findFirst({
+      where: { id, storeId, deletedAt: null },
+    })
+    if (before === null) throw new NotFoundException('计费时段不存在')
     await this.prisma.pricingSlot.update({ where: { id }, data: { deletedAt: new Date(), status: 0 } })
     return { ok: true }
   }
@@ -577,6 +587,8 @@ export class StageFeeController {
     return this.svc.listPricingSlots(user?.storeId ?? 1, roomTypeId !== undefined ? Number(roomTypeId) : undefined)
   }
 
+  /** R1 修复(2026-12-12):补 @RequirePerm(与规则系对齐)+ svc 租户绑定 */
+  @RequirePerm('feerule:manage')
   @Post('pricing-slots')
   async upsertPricingSlot(@Req() req: Request, @Body() body: {
     id?: number
@@ -595,9 +607,12 @@ export class StageFeeController {
     return this.svc.upsertPricingSlot({ ...body, storeId: user?.storeId ?? 1 })
   }
 
+  /** R1 修复(2026-12-12):补 @RequirePerm + 传当前用户门店做归属校验 */
+  @RequirePerm('feerule:manage')
   @Delete('pricing-slots/:id')
-  async deletePricingSlot(@Param('id', ParseIntPipe) id: number): Promise<unknown> {
-    return this.svc.deletePricingSlot(id)
+  async deletePricingSlot(@Req() req: Request, @Param('id', ParseIntPipe) id: number): Promise<unknown> {
+    const user = (req as ReqWithUser).user
+    return this.svc.deletePricingSlot(id, user?.storeId ?? 1)
   }
 
   @Get('balance/:artistId')

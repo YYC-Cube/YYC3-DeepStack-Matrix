@@ -142,6 +142,10 @@ export class RoomService {
     return this.prisma.$transaction(async (tx) => {
       const room = await tx.room.findUnique({ where: { id: p.roomId } })
       if (room === null) throw new NotFoundException('包厢不存在')
+      // 租户绑定(R4 修复 2026-12-12):他店包厢一律视为不存在(模式同 billPreview),防跨店开房产生房账
+      if (operator.storeId !== undefined && room.storeId !== operator.storeId) {
+        throw new NotFoundException('包厢不存在')
+      }
       if (room.status === 'OCCUPIED') throw new ConflictException('包厢占用中')
       if (room.status === 'MAINTENANCE') throw new ConflictException('包厢维修中')
       if (room.status === 'DISABLED') throw new ConflictException('包厢已停用')
@@ -246,6 +250,10 @@ export class RoomService {
     return this.prisma.$transaction(async (tx) => {
       const rs = await tx.roomSession.findUnique({ where: { id: p.roomSessionId } })
       if (rs === null) throw new NotFoundException('房账不存在')
+      // 租户绑定(R4 修复 2026-12-12):他店房账一律视为不存在(模式同 billPreview),关房涉结算金额,越权结算为资金面风险
+      if (operator.storeId !== undefined && rs.storeId !== operator.storeId) {
+        throw new NotFoundException('房账不存在')
+      }
       if (rs.status !== 'OPEN') throw new LeisureError(ERR.ROOM_NOT_OPEN, '房账非 OPEN 态')
 
       const now = new Date()
@@ -1005,8 +1013,16 @@ export class RoomService {
   ): Promise<{ callId: number; voiceText: string }> {
     const room = await this.prisma.room.findUnique({ where: { id: p.roomId } })
     if (room === null) throw new NotFoundException('包厢不存在')
+    // 租户绑定(R4 修复 2026-12-12):他店包厢一律视为不存在(模式同 billPreview)
+    if (operator.storeId !== undefined && room.storeId !== operator.storeId) {
+      throw new NotFoundException('包厢不存在')
+    }
     const artist = await this.prisma.artist.findUnique({ where: { id: p.artistId } })
     if (artist === null) throw new NotFoundException('销售经理不存在')
+    // 跨店资源引用(R4):销售经理须与包厢同店,防向店外队列写入并触发播报
+    if (artist.storeId !== room.storeId) {
+      throw new NotFoundException('销售经理不存在')
+    }
     const store = await this.prisma.store.findUnique({ where: { id: room.storeId } })
     const businessDate = resolveBusinessDate(new Date(), {
       cutTime: store?.businessDayCutTime ?? env().BUSINESS_DAY_CUT,
@@ -1115,6 +1131,10 @@ export class RoomService {
   ): Promise<{ ok: true }> {
     const call = await this.prisma.roomCall.findUnique({ where: { id } })
     if (call === null) throw new NotFoundException('叫钟不存在')
+    // 租户绑定(R2 修复 2026-12-12):他店叫钟一律视为不存在(模式同 billPreview 507-509),防跨店流转/消费
+    if (operator.storeId !== undefined && call.storeId !== operator.storeId) {
+      throw new NotFoundException('叫钟不存在')
+    }
     if (call.status === 'DONE' || call.status === 'CANCELLED') {
       throw new ConflictException('已终态,不可再流转')
     }

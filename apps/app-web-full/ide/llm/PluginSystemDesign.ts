@@ -52,7 +52,8 @@ export class ExtensionPointManager {
       throw new Error(`Extension point "${point.id}" already registered`);
     }
 
-    this.extensionPoints.set(point.id, point);
+    // 2026-12-12: Map 值类型为 ExtensionPoint<unknown>，handler 协变不被结构收窄——注册点按 id 存取，收窄转换安全
+    this.extensionPoints.set(point.id, point as ExtensionPoint<unknown>);
     logger.warn('Registered: ${point.id} (${point.type})');
   }
 
@@ -512,7 +513,7 @@ export class LifecycleManager {
 
   constructor() {
     // 定义允许的状态转换
-    this.stateTransitions = new Map([
+    this.stateTransitions = new Map<PluginLifecycleStage, Set<PluginLifecycleStage>>([
       [
         PluginLifecycleStage.INSTALLED,
         new Set([

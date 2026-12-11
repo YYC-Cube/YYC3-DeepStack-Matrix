@@ -990,15 +990,41 @@ describe("SystemSettings — advanced 分区 / APIEndpointConfig", () => {
     expect(savedSettings().values.logRetention).toBe("90");
   });
 
-  // TODO(defect): 危险区两个按钮（重置所有设置为默认值 / 清除所有缓存数据）未绑定 onClick，
-  // 点击无任何效果（SystemSettings.tsx advanced 分区 danger zone）。建议补充确认弹窗与处理器。
-  it("危险区按钮存在但未绑定处理器（按真实行为断言）", () => {
+  // 2026-12-12 修复回归：危险区两按钮原未绑定 onClick（点击无任何效果），
+  // 已接线 window.confirm 确认 + resetSettings / clearAllStorage + toast 反馈
+  it("危险区按钮：确认后重置设置并 toast；取消则不动作", () => {
     renderSettings();
     clickSidebar(T("settings.advanced"));
+
+    editField("日志保留天数", "30", "90");
+    expect(savedSettings().values.logRetention).toBe("90");
+
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
     fireEvent.click(screen.getByText(/重置所有设置为默认值/));
-    fireEvent.click(screen.getByText(/清除所有缓存数据/));
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(savedSettings().values.logRetention).toBe("90"); // 取消 → 不重置
     expect(toast.info).not.toHaveBeenCalled();
-    expect(toast.success).not.toHaveBeenCalled();
-    expect(toast.error).not.toHaveBeenCalled();
+
+    confirmSpy.mockReturnValue(true);
+    fireEvent.click(screen.getByText(/重置所有设置为默认值/));
+    expect(savedSettings().values.logRetention).not.toBe("90"); // 确认 → 重置回默认
+    expect(toast.info).toHaveBeenCalled();
+    confirmSpy.mockRestore();
+  });
+
+  it("危险区按钮：确认后清除缓存数据并 toast", () => {
+    const clearSpy = vi.fn();
+    vi.doMock("@yyc3-deepstack/core/yyc3-storage", () => ({
+      clearAllStorage: (...args: unknown[]) => clearSpy(...(args as [])),
+    }));
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderSettings();
+    clickSidebar(T("settings.advanced"));
+    fireEvent.click(screen.getByText(/清除所有缓存数据/));
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalled();
+    confirmSpy.mockRestore();
+    vi.doUnmock("@yyc3-deepstack/core/yyc3-storage");
+    vi.restoreAllMocks();
   });
 });

@@ -44,6 +44,7 @@ import {
 import * as React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { clearAllStorage } from "@yyc3-deepstack/core/yyc3-storage";
 import { useI18n } from "@yyc3-deepstack/core/i18n";
 import { useModelProvider } from "@yyc3-deepstack/store/use-model-provider";
 import type { SettingsToggles, SettingsValues } from "@yyc3-deepstack/store/use-settings-store";
@@ -463,6 +464,34 @@ export function SystemSettings() {
         color: "#e0f0ff",
       },
     });
+  };
+
+  // 2026-12-12 接线危险区按钮（原两按钮未绑定 onClick，点击无效果）
+  const handleDangerResetSettings = () => {
+    if (window.confirm("确定要将所有设置重置为默认值吗？此操作不可撤销。")) {
+      resetSettings();
+      setHasChanges(false);
+      toast.info("已重置所有设置为默认值", {
+        style: {
+          background: "rgba(8, 25, 55, 0.95)",
+          border: "1px solid rgba(255, 51, 102, 0.3)",
+          color: "#e0f0ff",
+        },
+      });
+    }
+  };
+
+  const handleDangerClearCache = () => {
+    if (window.confirm("确定要清除所有缓存数据吗？此操作不可撤销。")) {
+      clearAllStorage();
+      toast.success("已清除所有缓存数据", {
+        style: {
+          background: "rgba(8, 25, 55, 0.95)",
+          border: "1px solid rgba(0, 255, 136, 0.3)",
+          color: "#e0f0ff",
+        },
+      });
+    }
   };
 
   const handleExport = () => {
@@ -1271,11 +1300,15 @@ export function SystemSettings() {
                 危险操作
               </h4>
               <div className="space-y-2">
-                <button className="w-full py-2.5 rounded-xl bg-[rgba(255,51,102,0.08)] border border-[rgba(255,51,102,0.2)] text-[#ff3366] hover:bg-[rgba(255,51,102,0.15)] transition-all" style={{ fontSize: "0.78rem" }}>
+                <button
+                  onClick={handleDangerResetSettings}
+                  className="w-full py-2.5 rounded-xl bg-[rgba(255,51,102,0.08)] border border-[rgba(255,51,102,0.2)] text-[#ff3366] hover:bg-[rgba(255,51,102,0.15)] transition-all" style={{ fontSize: "0.78rem" }}>
                   <RefreshCw className="w-3.5 h-3.5 inline mr-2" />
                   重置所有设置为默认值
                 </button>
-                <button className="w-full py-2.5 rounded-xl bg-[rgba(255,51,102,0.05)] border border-[rgba(255,51,102,0.12)] text-[rgba(255,51,102,0.6)] hover:text-[#ff3366] hover:bg-[rgba(255,51,102,0.1)] transition-all" style={{ fontSize: "0.78rem" }}>
+                <button
+                  onClick={handleDangerClearCache}
+                  className="w-full py-2.5 rounded-xl bg-[rgba(255,51,102,0.05)] border border-[rgba(255,51,102,0.12)] text-[rgba(255,51,102,0.6)] hover:text-[#ff3366] hover:bg-[rgba(255,51,102,0.1)] transition-all" style={{ fontSize: "0.78rem" }}>
                   <Trash2 className="w-3.5 h-3.5 inline mr-2" />
                   清除所有缓存数据
                 </button>

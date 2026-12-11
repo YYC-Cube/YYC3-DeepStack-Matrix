@@ -22,6 +22,15 @@ export default defineConfig({
       reportsDirectory: './coverage',
       include: ['src/**'],
       exclude: ['src/__tests__/**', 'src/**/*.d.ts'],
+      // 棘轮基线，达标 85 后上调（2026-12-12 组件测试落地实测：
+      // stmts 97.46 / branch 90.74~91.04（随机数据分支有 ±1 抖动）/ func 98.94 / lines 99.58，
+      // 向下取整到 0.5，branches 额外留抖动余量）
+      thresholds: {
+        statements: 97,
+        branches: 90.5,
+        functions: 98.5,
+        lines: 99.5,
+      },
     },
   },
 });

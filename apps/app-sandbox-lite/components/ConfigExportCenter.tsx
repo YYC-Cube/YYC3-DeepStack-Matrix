@@ -129,10 +129,13 @@ export function ConfigExportCenter() {
     toast.success("配置已导出", { description: `包含: ${Array.from(selectedModules).join(" / ")}`, style: toastStyle });
   }, [generateExport, selectedModules]);
 
-  const handlePreview = useCallback(() => {
-    setPreviewJson(generateExport());
-    setShowPreview(true);
-  }, [generateExport]);
+  // 2026-12-12 修复：原 handlePreview 恒 setShowPreview(true)，"收起预览"按钮标签与行为不符（永远无法收起）
+  const handleTogglePreview = useCallback(() => {
+    if (!showPreview) {
+      setPreviewJson(generateExport());
+    }
+    setShowPreview((prev) => !prev);
+  }, [generateExport, showPreview]);
 
   const handleCopyJson = useCallback(() => {
     navigator.clipboard.writeText(previewJson);
@@ -387,7 +390,7 @@ export function ConfigExportCenter() {
       <GlassCard className="p-4">
         <div className="flex items-center justify-between mb-3">
           <button
-            onClick={handlePreview}
+            onClick={handleTogglePreview}
             disabled={selectedModules.size === 0}
             className="flex items-center gap-1.5 text-[rgba(0,212,255,0.5)] hover:text-[#00d4ff] transition-all disabled:opacity-30"
             style={{ fontSize: "0.75rem" }}

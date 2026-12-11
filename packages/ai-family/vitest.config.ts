@@ -22,6 +22,15 @@ export default defineConfig({
       reportsDirectory: './coverage',
       include: ['src/**'],
       exclude: ['src/__tests__/**', 'src/**/*.d.ts'],
+      // 覆盖率棘轮（2026-12-12 lib+hooks 波建立基线，实测值向下取整到 0.5；
+      // 后续只允许上调不允许下调）：
+      //   Statements 66.32→66.0 / Branches 53.96→53.5 / Functions 62.12→62.0 / Lines 68.45→68.0
+      thresholds: {
+        statements: 66,
+        branches: 53.5,
+        functions: 62,
+        lines: 68,
+      },
     },
   },
 });

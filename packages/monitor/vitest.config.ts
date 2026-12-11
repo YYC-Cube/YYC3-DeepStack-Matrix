@@ -22,6 +22,14 @@ export default defineConfig({
       reportsDirectory: './coverage',
       include: ['src/**'],
       exclude: ['src/__tests__/**', 'src/**/*.d.ts'],
+      // 六包战役棘轮（2026-12-12 基线：组件/hook 深测落地，覆盖率 0% → 93.52/89.19/89.53/94.2）
+      // 取实测值向下取整到 0.5；后续只允许上调（棘轮单向）
+      thresholds: {
+        statements: 93.5,
+        branches: 89,
+        functions: 89.5,
+        lines: 94,
+      },
     },
   },
 });

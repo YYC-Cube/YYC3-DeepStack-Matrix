@@ -22,6 +22,15 @@ export default defineConfig({
       reportsDirectory: './coverage',
       include: ['src/**'],
       exclude: ['src/__tests__/**', 'src/**/*.d.ts'],
+      // 棘轮基线，达标 85+ 后随战役推进上调（2026-12-12 六包战役 admin 落地实测：
+      // stmts 88.16 / branch 81.04 / func 82.45 / lines 92.08，
+      // 向下取整到 0.5；两次全量运行数值完全一致，无随机分支抖动）
+      thresholds: {
+        statements: 88,
+        branches: 81,
+        functions: 82,
+        lines: 92,
+      },
     },
   },
 });

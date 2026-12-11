@@ -105,5 +105,16 @@ export default defineConfig({
     include: ["__tests__/**/*.{test,spec}.{ts,tsx}"],
     exclude: ["__tests__/e2e/**", "node_modules", "dist"],
     css: false,
+    coverage: {
+      // 棘轮基线，达标 85 后上调
+      // 2026-12-12 wave3 收尾实测: lines 91.07 / statements 89.48 / branches 82.16 / functions 85.31
+      // → 四项向下取整 0.5 设门禁, 防回退
+      thresholds: {
+        lines: 91,
+        statements: 89,
+        branches: 82,
+        functions: 85,
+      },
+    },
   },
 });

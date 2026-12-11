@@ -81,8 +81,23 @@ function loadResults(): TestResult[] {
   } catch { return []; }
 }
 
+// 2026-12-12 修复：icon 是 React 组件引用，JSON.stringify 会丢弃函数 → 反序列化为 {}（truthy），
+// 带历史结果刷新页面时 <CategoryIcon/> 收到非法元素类型直接崩掉渲染树。持久化前剔除 icon，
+// 渲染侧按 category 映射（CATEGORY_ICONS）。
+const CATEGORY_ICONS: Record<TestResult["category"], React.ElementType> = {
+  ai: Globe,
+  db: Database,
+  network: Globe,
+  websocket: Globe,
+};
+
 function saveResults(results: TestResult[]) {
-  try { localStorage.setItem(RESULTS_KEY, JSON.stringify(results)); } catch {}
+  try {
+    localStorage.setItem(
+      RESULTS_KEY,
+      JSON.stringify(results.map(({ icon: _icon, ...rest }) => rest))
+    );
+  } catch {}
 }
 
 // ============================================================
@@ -910,7 +925,8 @@ export function ServiceConnectionTest() {
             const isExpanded = expanded[r.id] ?? false;
             const statusMeta = STATUS_META[r.overallStatus];
             const OverallIcon = statusMeta.icon;
-            const CategoryIcon = r.icon || Globe;
+            // 2026-12-12 修复：持久化恢复的 r.icon 是损坏对象（{}），不再作为组件来源；按 category 映射
+            const CategoryIcon = CATEGORY_ICONS[r.category] || Globe;
             const isRunning = r.overallStatus === "running";
 
             return (

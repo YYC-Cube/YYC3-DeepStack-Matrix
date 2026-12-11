@@ -43,12 +43,16 @@ describe('MultimodalEmotionEngine', () => {
   });
 
   it('analyzeBehaviorModality：点击频率/停留/滚动阈值', () => {
+    // 2026-12-12 CI 修复: scrollSpeed<30 走 adjustEmotion('calm', 0.1)，真实随机 ~10% 概率把
+    // anxious 翻成 calm——钉死 random=0.99 使 adjustEmotion 恒不转换，断言确定性
+    const randSpy = vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const anxious = multimodalEmotionEngine.analyzeBehaviorModality({ clickFrequency: 20, dwellTime: 2, scrollSpeed: 10 });
     expect(anxious.emotion).toBe('anxious');
     expect(anxious.confidence).toBeGreaterThan(0.4);
 
     const calm = multimodalEmotionEngine.analyzeBehaviorModality({ clickFrequency: 1, dwellTime: 30, scrollSpeed: 10 });
     expect(calm.emotion).toBe('calm');
+    randSpy.mockRestore();
   });
 
   it('analyzePhysiologicalModality：心率/皮电/表情', () => {

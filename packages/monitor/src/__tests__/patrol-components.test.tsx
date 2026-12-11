@@ -191,16 +191,18 @@ describe('PatrolHistory', () => {
   });
 
   it('isMobile：隐藏通过/警告/严重计数（健康分/触发方式/耗时保留）', () => {
-    const rows = [result({ id: 'm1', healthScore: 96, passCount: 12, warningCount: 3, criticalCount: 1, duration: 4, triggeredBy: 'manual' })];
+    // 2026-12-12 CI 修复: 原用 passCount:12 + 整卡 not.toContain('12') —— NOW(2030-01-01T00:00Z)
+    // 在 UTC-5 时区渲染为 12/31, 日期里的 "12" 与计数撞串(时区依赖)。改用时区中性数字 34。
+    const rows = [result({ id: 'm1', healthScore: 96, passCount: 34, warningCount: 3, criticalCount: 1, duration: 4, triggeredBy: 'manual' })];
     const desktop = render(<PatrolHistory history={rows} onViewReport={() => {}} />);
     expect(desktop.container.textContent).toContain('96');
-    expect(desktop.container.textContent).toContain('12');
+    expect(desktop.container.textContent).toContain('34');
     expect(desktop.container.textContent).toContain('3');
     desktop.unmount();
     cleanup();
     const mobile = render(<PatrolHistory history={rows} onViewReport={() => {}} isMobile />);
     expect(mobile.container.textContent).toContain('96');
-    expect(mobile.container.textContent).not.toContain('12');
+    expect(mobile.container.textContent).not.toContain('34');
     expect(mobile.container.textContent).not.toContain('3');
     expect(mobile.container.textContent).toContain('手动');
     expect(mobile.container.textContent).toContain('4s');

@@ -107,7 +107,7 @@ describe("useModelProvider", () => {
     expect(zhipu?.label).toBe("Updated Z.ai");
   });
 
-  it("should remove builtin provider (all providers are now removable)", () => {
+  it("should not remove builtin provider (isBuiltin guard in removeProvider)", () => {
     const { result } = renderHook(() => useModelProvider());
 
     const initialLength = result.current.providers.length;
@@ -116,8 +116,10 @@ describe("useModelProvider", () => {
       result.current.removeProvider("zhipu");
     });
 
-    expect(result.current.providers.length).toBe(initialLength - 1);
-    expect(result.current.providers.find((p) => p.id === "zhipu")).toBeUndefined();
+    // 回归（缺陷 S2 修复）：数据层对 isBuiltin early-return，内置服务商不可删
+    // （与 migrateProviders 的 builtin 合并契约一致；自定义 provider 仍可删）
+    expect(result.current.providers.length).toBe(initialLength);
+    expect(result.current.providers.find((p) => p.id === "zhipu")).toBeDefined();
   });
 
   it("should remove custom provider", () => {

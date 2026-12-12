@@ -438,7 +438,7 @@ describe("FollowUpEditDialog", () => {
   // ----------------------------------------------------------
 
   describe("新建任务 ID 生成", () => {
-    it("创建任务时应生成新的 id", () => {
+    it("创建任务时 id 留空（由 slice.addFollowUp 统一生成，防 update 静默丢失）", () => {
       const onSave = vi.fn();
       render(
         <FollowUpEditDialog
@@ -455,7 +455,9 @@ describe("FollowUpEditDialog", () => {
       fireEvent.click(screen.getByText("创建任务"));
 
       const savedData = onSave.mock.calls[0][0] as FollowUpRecord;
-      expect(savedData.id).toMatch(/^fu-\d+$/);
+      // 回归（缺陷 M1 修复）：新建模式 dialog 不再自造 id —— handleSave 以空 id 走 addFollowUp，
+      // 避免对不存在 id 执行 updateFollowUp 导致新任务静默丢失
+      expect(savedData.id).toBe("");
     });
 
     it("创建任务时应生成新的 taskId", () => {

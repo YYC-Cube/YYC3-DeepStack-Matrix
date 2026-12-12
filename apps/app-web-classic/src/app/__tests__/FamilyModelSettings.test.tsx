@@ -25,8 +25,11 @@ vi.mock("react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 
-vi.mock("@yyc3-deepstack/store/provider-slice", () => ({
-  useProviderSlice: () => ({
+vi.mock("@yyc3-deepstack/store/provider-slice", () => {
+  // selector 感知 mock：组件既有无参调用（useProviderSlice()）也有带 selector 调用
+  // （useProviderSlice((s) => s.fetchOllamaModels)，稳定引用治 effect 死循环）——mock 忽略
+  // selector 会把整个 state 对象赋给 fetchOllamaModels，挂载 effect 即崩 "is not a function"
+  const providerState = {
     providers: [
       { id: "openai", label: "OpenAI", baseUrl: "https://api.openai.com/v1", models: ["gpt-4o", "gpt-4o-mini"], isLocal: false },
       { id: "deepseek", label: "DeepSeek", baseUrl: "https://api.deepseek.com/v1", models: ["deepseek-chat"], isLocal: false },
@@ -38,15 +41,18 @@ vi.mock("@yyc3-deepstack/store/provider-slice", () => ({
       { id: "cm-1", providerId: "openai", providerLabel: "OpenAI", model: "gpt-4o", apiKey: "sk-test-key", baseUrl: "https://api.openai.com/v1", status: "active" },
       { id: "cm-2", providerId: "deepseek", providerLabel: "DeepSeek", model: "deepseek-chat", apiKey: "sk-ds-test", baseUrl: "https://api.deepseek.com/v1", status: "active" },
     ],
-    fetchOllamaModels: vi.fn(),
+    fetchOllamaModels: vi.fn(async () => []),
     addModel: vi.fn(),
     updateModel: vi.fn(),
     removeModel: vi.fn(),
     testConnection: vi.fn(async () => { }),
     testAllConnections: vi.fn(async () => []),
     presetModels: vi.fn(),
-  }),
-}));
+  };
+  const useProviderSlice = (selector?: (s: typeof providerState) => unknown) =>
+    selector ? selector(providerState) : providerState;
+  return { useProviderSlice };
+});
 
 vi.mock("@yyc3/ai-family/store", () => {
   const state = {

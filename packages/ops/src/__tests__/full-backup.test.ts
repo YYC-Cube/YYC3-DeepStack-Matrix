@@ -54,6 +54,7 @@ describe('exportFullBackup', () => {
     localStorage.setItem('offline_snapshot:v1', 'snap');
     localStorage.setItem('unrelated', 'no');
     localStorage.setItem('yyc3-empty', ''); // 空值跳过
+    localStorage.setItem('yyc3-user-password', 'p@ssw0rd'); // 敏感键（回归：治理覆盖率战役 #1）
 
     const json = await exportFullBackup();
     const data = JSON.parse(json);
@@ -61,19 +62,41 @@ describe('exportFullBackup', () => {
     expect(data._version).toBe(1);
     expect(data._tool).toBe('yyc3-full-backup');
     expect(typeof data._exportedAt).toBe('string');
-    // TODO(defect): full-backup.ts:82 注释承诺「脱敏: 跳过包含 password/apiKey 的值」，
-    //   但实现直接原样导出 lsData[key] = value，敏感值明文入库备份文件。按真实行为断言；
-    //   建议对键名含 password/token/secret/apiKey 的键做值脱敏或排除。
+    // 修复后：敏感键值脱敏为 ***REDACTED***，非敏感键原样导出
     expect(data.localStorage).toEqual({
       'yyc3-theme': 'dark',
       yyc3: 'bare',
       network_config: '{"a":1}',
       'offline_snapshot:v1': 'snap',
+      'yyc3-user-password': '***REDACTED***',
     });
     expect(data.indexedDB).toEqual({ store_a: [{ id: '1' }], store_b: [] });
     expect(data.globalStore).toBe('{"globalStore":true}');
     // 双空格 pretty JSON
     expect(json).toContain('{\n  "_version": 1');
+  });
+
+  it('脱敏：键名含 password/apiKey/secret/token（大小写不敏感）→ 值替换为 ***REDACTED***，备份文件无明文凭据', async () => {
+    localStorage.setItem('yyc3-db-password', 'super-secret');
+    localStorage.setItem('yyc3-provider-APIKEY', 'sk-abc123'); // 大写变体
+    localStorage.setItem('network_config_clientSecret', 's3cr3t');
+    localStorage.setItem('offline_snapshot_sessionToken', 'tok-456');
+    localStorage.setItem('yyc3-theme', 'dark'); // 非敏感键不受影响
+
+    const json = await exportFullBackup();
+    const data = JSON.parse(json);
+
+    expect(data.localStorage['yyc3-db-password']).toBe('***REDACTED***');
+    expect(data.localStorage['yyc3-provider-APIKEY']).toBe('***REDACTED***');
+    expect(data.localStorage['network_config_clientSecret']).toBe('***REDACTED***');
+    expect(data.localStorage['offline_snapshot_sessionToken']).toBe('***REDACTED***');
+    expect(data.localStorage['yyc3-theme']).toBe('dark');
+    // 敏感键保留（结构完整），但整个备份串中不出现任何明文敏感值
+    expect(Object.keys(data.localStorage)).toContain('yyc3-db-password');
+    expect(json).not.toContain('super-secret');
+    expect(json).not.toContain('sk-abc123');
+    expect(json).not.toContain('s3cr3t');
+    expect(json).not.toContain('tok-456');
   });
 
   it('IndexedDB 读取失败时降级为空对象，不阻断导出', async () => {

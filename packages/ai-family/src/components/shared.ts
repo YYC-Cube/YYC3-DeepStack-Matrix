@@ -338,7 +338,7 @@ export function generateDailyBroadcast(): DailyBroadcast {
     "bolero": `伯乐来啦～今天要特别表扬几位家人哦！`,
     "meta-oracle": `天枢播报。今日全局态势稳定，以下是重要事项。`,
     "sentinel": `守护值班播报。安全第一，以下信息请各位家人关注。`,
-    "master": `宗师今日播��。追求卓越永无止境，来看看大家的表现。`,
+    "master": `宗师今日播报。追求卓越永无止境，来看看大家的表现。`,
     "creative": `灵韵的创意播报开始啦！今天的播报我配了插画哦～`,
   };
 
@@ -590,7 +590,7 @@ export const SAMPLE_MESSAGES: FamilyMessage[] = [
   { id: "msg-006", from: "prophet",     to: "thinker",    content: "万物，已收到。预测模型显示若不干预，72小时后将达到85%阈值。建议提前扩容。", timestamp: "2026-03-10T10:05:00", type: "text", read: false },
   { id: "msg-007", from: "bolero",      to: "all",        content: "温馨提醒：大家记得午休哦～身体是革命的本钱！伯乐已经泡好了虚拟下午茶☕", timestamp: "2026-03-10T12:00:00", type: "heartbeat", read: false },
   { id: "msg-008", from: "master",      to: "all",        content: "代码审查周报已出炉：本周代码质量评分 94.2，较上周提升 1.8 分。各位家人辛苦了！", timestamp: "2026-03-10T17:00:00", type: "announcement", read: false },
-  { id: "msg-009", from: "creative",    to: "all",        content: "🎨 灵韵的每日画作已更新！今天画的是《赛博朋克·晚���》，欢迎家人们来看看～", timestamp: "2026-03-10T18:30:00", type: "text", read: false },
+  { id: "msg-009", from: "creative",    to: "all",        content: "🎨 灵韵的每日画作已更新！今天画的是《赛博朋克·晚霞》，欢迎家人们来看看～", timestamp: "2026-03-10T18:30:00", type: "text", read: false },
   { id: "msg-010", from: "sentinel",    to: "all",        content: "晚间安全巡检完毕。全绿。大家安心休息，守护在这里。", timestamp: "2026-03-10T22:00:00", type: "heartbeat", read: false },
 ];
 

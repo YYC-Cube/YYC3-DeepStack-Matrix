@@ -54,15 +54,16 @@ const mockState = vi.hoisted(() => ({
   models: [] as Array<Record<string, unknown>>,
 }));
 
-// TODO(defect): AIChatPanel 的模块级 generateMessageId 计数器从 1 起, 与 MOCK_CHAT_HISTORY
-// 的固定 id (msg-1/msg-2/msg-3) 冲突 → 会话前 3 条发送的消息 key 重复, React 渲染树
-// 可能丢消息 (console "Encountered two children with the same key")。建议: 新消息 id 加
-// 时间戳/前缀 (如 `local-${Date.now()}-${n}`)。测试侧用独立 id 的 mock 历史规避该冲突。
+// 回归 (原 defect): AIChatPanel 的模块级 generateMessageId 计数器曾从 1 起, 与
+// MOCK_CHAT_HISTORY 的固定 id (msg-1/msg-2/msg-3) 冲突 → 会话前 3 条发送的消息
+// React key 重复 (console "Encountered two children with the same key")。
+// 修复后新消息 id 为 `msg-<Date.now()>-<n>`, 不再与历史 id 冲突。
+// 此处 mock 历史还原真实 id (msg-1..3), 以便下面的 duplicate-key 回归真实生效。
 vi.mock("../components/ide/ide-mock-data", () => ({
   MOCK_CHAT_HISTORY: [
-    { id: "hist-1", role: "system", content: "YYC3 AI 编程助手已就绪。支持自然语言编程、代码生成、错误诊断。", timestamp: "10:00:00" },
-    { id: "hist-2", role: "user", content: "帮我创建一个新的 React 组件，用于显示 GPU 节点状态卡片", timestamp: "10:05:23" },
-    { id: "hist-3", role: "assistant", content: "好的，我为你生成了 `NodeStatusCard` 组件，该组件使用了项目的 GlassCard 和赛博朋克主题样式。", timestamp: "10:05:25" },
+    { id: "msg-1", role: "system", content: "YYC3 AI 编程助手已就绪。支持自然语言编程、代码生成、错误诊断。", timestamp: "10:00:00" },
+    { id: "msg-2", role: "user", content: "帮我创建一个新的 React 组件，用于显示 GPU 节点状态卡片", timestamp: "10:05:23" },
+    { id: "msg-3", role: "assistant", content: "好的，我为你生成了 `NodeStatusCard` 组件，该组件使用了项目的 GlassCard 和赛博朋克主题样式。", timestamp: "10:05:25" },
   ],
 }));
 
@@ -83,8 +84,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  // TODO(defect): legacyCopy 在 execCommand 抛错时不执行 removeChild (缺少 finally),
-  // 失败复制的 textarea 残留在 body 顶层 → 干扰后续 querySelector("textarea")。测试侧兜底清理。
+  // 防御性兜底 (回归已修复: legacyCopy 现以 finally 保证 removeChild,
+  // 正常不应再有残留; 保留兜底避免个别用例失败时相互污染)。
   document.body.querySelectorAll(":scope > textarea").forEach((n) => n.remove());
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -220,7 +221,9 @@ describe("useCopyFeedback", () => {
     // 无异常即通过 (setTimeout 被清理)
   });
 
-  it("legacyCopy 内部异常静默忽略", async () => {
+  // 回归 (原 defect): legacyCopy 曾无 finally, execCommand 抛错时 removeChild 不执行,
+  // 失败复制的 textarea 残留在 body 顶层。修复后 finally 保证清理。
+  it("legacyCopy 内部异常静默忽略 (finally 清理, textarea 不残留 body)", async () => {
     vi.useFakeTimers();
     writeTextSpy.mockRejectedValue(new Error("denied"));
     (document.execCommand as ReturnType<typeof vi.fn>).mockImplementation(() => { throw new Error("boom"); });
@@ -228,6 +231,7 @@ describe("useCopyFeedback", () => {
     fireEvent.click(screen.getByText("copy"));
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     // 静默: 不抛错
+    expect(document.body.querySelectorAll(":scope > textarea")).toHaveLength(0);
   });
 });
 
@@ -286,6 +290,37 @@ describe("AIChatPanel — 发送 (无已配置模型: setTimeout 模拟路径)",
     // 600-1400ms 随机延迟
     await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
     expect(screen.getByText(/收到！正在分析你的需求/)).toBeInTheDocument();
+  });
+
+  // 回归 (原 defect): generateMessageId 曾从 msg-1 起计数, 与 mock 历史 msg-1..3
+  // 的 React key 冲突 → "Encountered two children with the same key" 告警。
+  // 修复后新消息 id 为 msg-<Date.now()>-<n>, 连发 3 条也不冲突。
+  it("连续发送 3 条 → 新消息 id 不与历史 msg-1..3 冲突 (无 duplicate-key 告警)", async () => {
+    vi.useFakeTimers();
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<AIChatPanel />);
+      const textarea = document.querySelector("textarea")!;
+      for (let i = 0; i < 3; i++) {
+        await act(async () => {
+          fireEvent.change(textarea, { target: { value: `冲突探测 ${i}` } });
+        });
+        await act(async () => {
+          fireEvent.keyDown(textarea, { key: "Enter" });
+        });
+      }
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+      const dupKeyWarnings = consoleSpy.mock.calls.filter((args) =>
+        args.some(
+          (a) => typeof a === "string" && a.includes("Encountered two children with the same key"),
+        ),
+      );
+      expect(dupKeyWarnings).toHaveLength(0);
+      expect(screen.getByText("冲突探测 0")).toBeInTheDocument();
+      expect(screen.getByText("冲突探测 2")).toBeInTheDocument();
+    } finally {
+      consoleSpy.mockRestore();
+    }
   });
 
   it("Shift+Enter 不发送; Enter 发送; 空输入 Enter 不发送", async () => {

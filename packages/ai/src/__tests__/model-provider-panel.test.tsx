@@ -133,9 +133,9 @@ describe('ModelProviderPanel', () => {
     // 内置徽标 ×3
     const badges = screen.getAllByText('内置');
     expect(badges.length).toBe(3);
-    // 编辑/删除按钮
+    // 编辑按钮 ×3；内置服务商无删除按钮（回归：isBuiltin 双层守卫 — UI 隐藏 + slice early-return）
     expect(screen.getAllByTitle('编辑服务商')).toHaveLength(3);
-    expect(screen.getAllByTitle('删除服务商')).toHaveLength(3);
+    expect(screen.queryByTitle('删除服务商')).toBeNull();
 
     fireEvent.click(screen.getByText('收起'));
     expect(screen.getByText('展开')).toBeTruthy();
@@ -168,27 +168,44 @@ describe('ModelProviderPanel', () => {
     expect(zhipu?.baseUrl).toBe('https://open.bigmodel.cn/api/edited');
   });
 
-  it('删除服务商：confirm 拒绝 → 不删除；confirm 允许 → 从 slice 与列表移除', async () => {
+  it('删除服务商：内置不可删（按钮隐藏 + slice 守卫）；自定义 confirm 拒绝 → 不删除，允许 → 从 slice 与列表移除', async () => {
     render(<ModelProviderPanel />);
-    expandRegistry();
 
-    // 拒绝
+    // 先新增一个自定义服务商（内置 3 个不可删，删除按钮仅出现在自定义行）
+    fireEvent.click(screen.getByText('自定义服务商'));
+    fireEvent.change(screen.getByPlaceholderText('例如: Claude API / 本地 vLLM...'), {
+      target: { value: 'Deletable' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('https://api.example.com/v1'), {
+      target: { value: 'http://10.9.9.9:8000/v1' },
+    });
+    fireEvent.click(screen.getByText('添加服务商'));
+    await waitFor(() => {
+      expect(useProviderSlice.getState().providers).toHaveLength(4);
+    });
+
+    expandRegistry();
+    // 仅自定义服务商有删除按钮
+    expect(screen.getAllByTitle('删除服务商')).toHaveLength(1);
+
+    // confirm 拒绝 → 不删除
     fireEvent.click(screen.getAllByTitle('删除服务商')[0]);
     await waitFor(() => {
       expect(window.confirm).toHaveBeenCalled();
     });
-    expect(useProviderSlice.getState().providers).toHaveLength(3);
-    expect(screen.getByText('服务商注册表 (3)')).toBeTruthy();
+    expect(useProviderSlice.getState().providers).toHaveLength(4);
+    expect(screen.getByText('服务商注册表 (4)')).toBeTruthy();
 
-    // 允许（第 0 行 zhipu）
+    // confirm 允许 → 自定义服务商从 slice 与列表移除，内置 3 个保留
     vi.mocked(window.confirm).mockReturnValue(true);
     fireEvent.click(screen.getAllByTitle('删除服务商')[0]);
     await waitFor(() => {
-      expect(useProviderSlice.getState().providers).toHaveLength(2);
+      expect(useProviderSlice.getState().providers).toHaveLength(3);
     });
-    expect(screen.getByText('服务商注册表 (2)')).toBeTruthy();
-    // zhipu 行消失，deepseek 仍在
-    expect(screen.queryByText('https://open.bigmodel.cn/api/coding/paas/v4')).toBeNull();
+    expect(screen.getByText('服务商注册表 (3)')).toBeTruthy();
+    expect(useProviderSlice.getState().providers.every((p) => p.isBuiltin)).toBe(true);
+    expect(screen.queryByText('http://10.9.9.9:8000/v1')).toBeNull();
+    expect(screen.getByText('https://open.bigmodel.cn/api/coding/paas/v4')).toBeTruthy();
     expect(screen.getByText('https://api.deepseek.com/v1')).toBeTruthy();
   });
 
@@ -244,7 +261,8 @@ describe('ModelProviderPanel', () => {
     expect(row).toBeTruthy();
     expect(row!.textContent).toContain('glm-4-flash');
     expect(row!.textContent).toContain('Z.ai (智谱)');
-    // 默认未测试状态（状态仅以图标呈现，label 未渲染 → 断言 slice 状态）
+    // 默认未测试状态：状态图标带 title 文案「未测试」（回归：statusConfig label 必须渲染为可访问提示）
+    expect(screen.getByTitle('未测试')).toBeTruthy();
     expect(useProviderSlice.getState().configuredModels[0].status).toBe('unchecked');
 
     // 统计：总模型数 1 / 活跃 0
@@ -287,7 +305,8 @@ describe('ModelProviderPanel', () => {
     );
     expect(screen.getByText('请检查 Z.ai (智谱) 的 API Key 是否正确')).toBeTruthy();
     expect(screen.getByText('网络可达性', { exact: false })).toBeTruthy();
-    // 状态转 error（行内仅渲染状态图标，label 未渲染 → 断言 slice 状态）
+    // 状态转 error：状态图标带 title 文案「异常」（回归：状态文案可达）
+    expect(screen.getByTitle('异常')).toBeTruthy();
     expect(useProviderSlice.getState().configuredModels[0].status).toBe('error');
     // 失败步骤 ❌
     expect(container.textContent).toContain('❌');
@@ -319,9 +338,9 @@ describe('ModelProviderPanel', () => {
       },
       { timeout: 8000 },
     );
-    // 全部步骤 pass → 正常
+    // 全部步骤 pass → 正常（状态图标带 title 文案「正常」，回归：状态文案可达）
     await waitFor(() => {
-      expect(container.textContent).toContain('正常');
+      expect(screen.getByTitle('正常')).toBeTruthy();
     });
     expect(container.textContent).toContain('✅');
     const zhipuModels = useProviderSlice.getState().configuredModels;

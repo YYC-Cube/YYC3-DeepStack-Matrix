@@ -4,7 +4,7 @@
  * @author: YanYuCloudCube Team
  * @version: v2.0.0
  * @created: 2026-04-15
- * @updated: 2026-04-17
+ * @updated: 2026-12-12
  * @status: active
  * @tags: [store],[slice],[app]
  *
@@ -52,6 +52,8 @@ interface AppSlice {
   setFps: (fps: number) => void;
   setMemoryUsage: (usage: number) => void;
   addRecentOp: (op: RecentOpEntry) => void;
+  updateRecentOp: (id: string, updates: Partial<RecentOpEntry>) => void;
+  removeRecentOp: (id: string) => void;
   clearRecentOps: () => void;
 }
 
@@ -73,5 +75,15 @@ export const useAppSlice = create<AppSlice>()((set) => ({
   setMemoryUsage: (usage) => set({ memoryUsage: usage }),
   addRecentOp: (op) =>
     set((s) => ({ recentOps: [op, ...s.recentOps].slice(0, 50) })),
+  // 修复（2026-12-12 覆盖率战役缺陷 #2）：编辑保存原先用 addRecentOp({ id: editingId, ... })
+  // 前插 → 同 id 记录翻倍（React key 冲突 + 数据重复）；改为按 id 原位替换
+  updateRecentOp: (id, updates) =>
+    set((s) => ({
+      recentOps: s.recentOps.map((o) => (o.id === id ? { ...o, ...updates } : o)),
+    })),
+  // 修复（2026-12-12 覆盖率战役缺陷 #1）：RecentOpsTab 删除按钮原先空操作只弹 toast；
+  // 提供 removeAlert 对称的按 id 移除 action
+  removeRecentOp: (id) =>
+    set((s) => ({ recentOps: s.recentOps.filter((o) => o.id !== id) })),
   clearRecentOps: () => set({ recentOps: [] }),
 }));

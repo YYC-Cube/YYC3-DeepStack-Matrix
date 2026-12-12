@@ -116,8 +116,8 @@ describe('AlertRulesPanel', () => {
     expect(countRules()).toBe(2);
     fireEvent.click(screen.getByText('信息'));
     expect(countRules()).toBe(1);
-    // TODO(defect): alerts i18n 缺失 severityError key → 过滤按钮渲染原始 key「alerts.severityError」
-    fireEvent.click(screen.getByText('alerts.severityError'));
+    // 回归（缺陷修复）：zh-CN alerts 补 severityError key → error 过滤按钮渲染中文「错误」而非原始 key
+    fireEvent.click(screen.getByText('错误'));
     expect(countRules()).toBe(0);
     fireEvent.click(screen.getByText('全部'));
     expect(countRules()).toBe(6);

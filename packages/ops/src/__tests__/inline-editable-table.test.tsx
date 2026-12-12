@@ -62,7 +62,9 @@ describe('SQL 生成纯函数', () => {
     expect(formatSQLValue('')).toBe('NULL');
     expect(formatSQLValue('NULL')).toBe('NULL');
     expect(formatSQLValue('42')).toBe('42');
-    expect(formatSQLValue(' 7 ')).toBe(' 7 '); // 真实行为：数值判定通过后返回未 trim 的原串（SQL 语义不受影响）
+    // 修复后（治理覆盖率战役 #7a）：数值分支返回 trim 后的规范字面量，不再残留原串空白
+    expect(formatSQLValue(' 7 ')).toBe('7');
+    expect(formatSQLValue('  128 ')).toBe('128');
     expect(formatSQLValue('true')).toBe('true');
     expect(formatSQLValue('false')).toBe('false');
     expect(formatSQLValue('hello')).toBe("'hello'");

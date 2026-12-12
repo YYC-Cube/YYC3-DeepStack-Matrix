@@ -198,16 +198,19 @@ describe('BottomNav', () => {
     expect(screen.getByTestId('loc-probe').textContent).toBe('/patrol');
   });
 
-  it('「更多」抽屉：打开显示 7 分类网格；点击子项导航并自动关闭抽屉', async () => {
+  it('「更多」抽屉：挂载后立即打开不被误关（路由 effect 首挂修复回归）；显示 7 分类网格；点击子项导航并自动关闭抽屉', async () => {
     renderAt(<BottomNav />, '/');
-    // 挂载期路由 effect 的 setTimeout(0) 关闭定时器先落定
+    // 修复前：挂载即调度 setTimeout(0) 关闭 — 与挂载后立即点开抽屉竞态误关；
+    // 修复后挂载不调度关闭，立即点开应保持打开
+    fireEvent.click(screen.getByTestId('bottom-nav-more-btn'));
+    expect(await waitFor(() => screen.getByText('运维管理'))).toBeTruthy();
+
+    // 等过宏任务边界，确认无挂载期遗留定时器误关抽屉
     await act(async () => {
       await new Promise((r) => setTimeout(r, 10));
     });
-    fireEvent.click(screen.getByTestId('bottom-nav-more-btn'));
+    expect(screen.getByText('运维管理')).toBeTruthy();
 
-    // 抽屉打开（分类标题）
-    expect(await waitFor(() => screen.getByText('运维管理'))).toBeTruthy();
     expect(screen.getByText('监控中心')).toBeTruthy();
     expect(screen.getByText('AI 智能')).toBeTruthy();
     expect(screen.getByText('业务空间')).toBeTruthy();
@@ -217,7 +220,7 @@ describe('BottomNav', () => {
     expect(screen.getByText('文件管理')).toBeTruthy();
     expect(screen.getByText('数据监控')).toBeTruthy();
 
-    // 点击子项 → 导航 + 抽屉关闭（路由变化 effect setTimeout(0)）
+    // 点击子项 → 导航 + 抽屉关闭（路由变化 effect setTimeout(0)，仅路由变化后触发）
     fireEvent.click(screen.getByText('文件管理'));
     expect(screen.getByTestId('loc-probe').textContent).toBe('/files');
     await waitFor(() => {
@@ -227,9 +230,7 @@ describe('BottomNav', () => {
 
   it('抽屉遮罩点击与 X 按钮均可关闭', async () => {
     const { container } = renderAt(<BottomNav />, '/');
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 10));
-    });
+    // 挂载不再调度关闭 → 立即打开
     fireEvent.click(screen.getByTestId('bottom-nav-more-btn'));
     await waitFor(() => {
       expect(screen.getByText('运维管理')).toBeTruthy();

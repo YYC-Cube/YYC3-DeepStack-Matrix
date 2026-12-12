@@ -63,13 +63,14 @@ describe('MultiTurnDialogManager', () => {
     expect(like.intent).toBe('like_song');
     expect(like.action!.type).toBe('play');
 
-    // TODO(defect): 意图按注册顺序先匹配 like_song（/好听/），“不好听”含“好听”
-    //   被误判为 like_song；dislike_song 永远无法通过含“好听”的否定句触发。
-    //   按真实行为断言；修复后应为 dislike_song + action next。
+    // 修复回归断言：意图按匹配分支数计分而非注册顺序——“不好听，换一首”
+    // 命中 dislike_song 两个分支（不好听+换一首）胜过 like_song 的一个（好听），
+    // 不再被误判为 like_song。
     const dislike = multiTurnDialogManager.processInput('不好听，换一首');
-    expect(dislike.intent).toBe('like_song');
+    expect(dislike.intent).toBe('dislike_song');
+    expect(dislike.action!.type).toBe('next');
 
-    // 不含“好听”的否定句可正确命中 dislike_song
+    // 否定句仍正确命中 dislike_song
     const dislike2 = multiTurnDialogManager.processInput('难听，跳过这首');
     expect(dislike2.intent).toBe('dislike_song');
     expect(dislike2.action!.type).toBe('next');
@@ -101,10 +102,11 @@ describe('MultiTurnDialogManager', () => {
 
   it('help 意图返回功能列表', () => {
     multiTurnDialogManager.start();
-    // TODO(defect): “怎么使用”中的“怎么”先命中 ask_about_recommendation，
-    //   help 意图只能由不含“怎么”的“帮助”触发。按真实行为断言。
-    const misrouted = multiTurnDialogManager.processInput('怎么使用');
-    expect(misrouted.intent).toBe('ask_about_recommendation');
+    // 修复回归断言：“怎么使用”命中 help 两个分支（怎么+使用）胜过
+    // ask_about_recommendation 的一个（怎么），不再误路由。
+    const routed = multiTurnDialogManager.processInput('怎么使用');
+    expect(routed.intent).toBe('help');
+    expect(routed.systemResponse).toContain('推荐音乐');
 
     const t = multiTurnDialogManager.processInput('帮助');
     expect(t.intent).toBe('help');
@@ -161,20 +163,30 @@ describe('MultiTurnDialogManager', () => {
     expect(multiTurnDialogManager.getContext().currentEmotion).toBe('calm');
   });
 
-  it('轮次上限：达到 maxTurns 后自动结束；再输入会静默开新会话', () => {
+  it('轮次上限：达到 maxTurns 后自动结束；达限后的输入被拒绝且不静默重开', () => {
     const mgr = new (Object.getPrototypeOf(multiTurnDialogManager).constructor)({ maxTurns: 2 });
     mgr.start();
     mgr.processInput('你好');
     mgr.processInput('推荐首歌'); // 第 2 轮后 currentTurn >= maxTurns → end()
     expect(mgr.isDialogActive()).toBe(false);
 
-    // TODO(defect): “对话已达最大轮次”分支不可达 —— end() 置 isActive=false 后
-    //   下一次 processInput 走自动 start() 重置轮次，上限保护被静默绕过。
-    //   按真实行为断言：新输入开启全新会话而非拒绝。
+    // 修复回归断言：达 maxTurns 的 end() 不再被下次 processInput 的自动 start()
+    // 静默重置——“对话已达最大轮次”保护分支现在可达，轮次计数不被重置。
+    // （语义选择：达限为硬上限，须显式 start()/reset() 重开；未达限的用户主动
+    // 结束（再见）仍自动重开，见 processInput 未激活时自动 start 用例。）
     const t3 = mgr.processInput('还想听');
-    expect(t3.turnNumber).toBe(1); // 新会话第一轮
-    expect(t3.intent).toBe('request_recommendation');
+    expect(t3.intent).toBe('unknown');
+    expect(t3.systemResponse).toContain('已达最大轮次');
+    expect(mgr.isDialogActive()).toBe(false);
+    expect(mgr.getTurnCount()).toBe(2); // 不重置
+    const t4 = mgr.processInput('再来一首');
+    expect(t4.systemResponse).toContain('已达最大轮次'); // 持续拒绝直至显式重开
+    expect(mgr.getTurnCount()).toBe(2);
+
+    // 显式 start() 可重开新会话
+    mgr.start();
     expect(mgr.isDialogActive()).toBe(true);
+    expect(mgr.getTurnCount()).toBe(0);
   });
 
   it('reset：清空状态回到 idle', () => {

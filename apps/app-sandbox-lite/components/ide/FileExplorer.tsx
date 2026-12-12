@@ -379,6 +379,16 @@ export function FileExplorer({ onFileSelect, activeFileId }: FileExplorerProps) 
     });
   }, []);
 
+  const handleNewFolderRoot = useCallback(() => {
+    setCreatingIn({ parentId: "src-app", type: "folder" });
+    setExpandedFolders((prev) => {
+      const newSet = new Set(prev);
+      newSet.add("src");
+      newSet.add("src-app");
+      return newSet;
+    });
+  }, []);
+
   return (
     <div className="flex flex-col h-full" style={{ background: "rgba(4,10,22,0.5)" }}>
       {/* Tab switcher: Explorer / Git */}
@@ -430,6 +440,7 @@ export function FileExplorer({ onFileSelect, activeFileId }: FileExplorerProps) 
                 <FilePlus className="w-3 h-3" />
               </button>
               <button
+                onClick={handleNewFolderRoot}
                 className="p-1 rounded text-[rgba(0,212,255,0.3)] hover:text-[#00d4ff] hover:bg-[rgba(0,212,255,0.08)] transition-all"
                 title={t("ide.newFolder")}
               >

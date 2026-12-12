@@ -393,6 +393,10 @@ export function FamilyModelSettings() {
   const assignments = useFamilySettingsSlice((s) => s.modelAssignments);
   const voiceProfiles = useFamilySettingsSlice((s) => s.voiceProfiles);
   const providerSlice = useProviderSlice();
+  // action 在 zustand store 中为稳定引用：仅订阅该函数作为 effect 依赖，
+  // 避免依赖整个 providerSlice（其内部 set ollamaLoading 等状态会导致引用
+  // 必变 → effect 无条件重入 fetchOllamaModels → 「Maximum update depth」死循环）
+  const fetchOllamaModels = useProviderSlice((s) => s.fetchOllamaModels);
 
   const apiKeys = useMemo(() => {
     const keys: Record<string, string> = {};
@@ -435,14 +439,22 @@ export function FamilyModelSettings() {
   const [activeTab, setActiveTab] = useState<"members" | "keys" | "overview">("members");
 
   useEffect(() => {
-    providerSlice.fetchOllamaModels();
-  }, [providerSlice]);
+    fetchOllamaModels();
+  }, [fetchOllamaModels]);
 
   // Handlers
   const handleKeyChange = useCallback((providerId: string, key: string) => {
     const existing = providerSlice.configuredModels.find(cm => cm.providerId === providerId);
     if (existing) {
       providerSlice.updateModel(existing.id, { apiKey: key });
+    } else if (key) {
+      // 该服务商尚无已配置模型：以其首个内置模型新建条目承接 Key，
+      // 避免输入被静默丢弃（受控 input 恒空）
+      const provider = providerSlice.providers.find(p => p.id === providerId);
+      const firstModel = provider?.models[0];
+      if (provider && firstModel) {
+        providerSlice.addModel(providerId, firstModel, key);
+      }
     }
   }, [providerSlice]);
 
@@ -681,7 +693,7 @@ export function FamilyModelSettings() {
               {/* Stats grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                  { label: "AI 提��商", value: PROVIDERS.length, color: "#00d4ff" },
+                  { label: "AI 提供商", value: PROVIDERS.length, color: "#00d4ff" },
                   { label: "可用模型", value: PROVIDERS.reduce((s, p) => s + p.models.length, 0), color: "#a855f7" },
                   { label: "密钥配置", value: Object.values(apiKeys).filter(Boolean).length, color: "#10b981" },
                   { label: "测试通过", value: testedCount, color: "#f59e0b" },

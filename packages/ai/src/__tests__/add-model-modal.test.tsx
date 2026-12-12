@@ -218,7 +218,7 @@ describe('AddModelModal', () => {
     expect(screen.queryByPlaceholderText('输入模型名称，回车确认...')).toBeNull();
   });
 
-  it('选择 ollama → 显示端点输入并自动拉取模型，无 API Key/代理/自定义入口', async () => {
+  it('选择 ollama → 显示端点输入并自动拉取模型，无 API Key/自定义入口；代理 URL 可配（回归：代理不再受 requiresApiKey 限制）', async () => {
     const props = baseProps();
     render(<AddModelModal {...props} />);
     fireEvent.click(screen.getByTestId('provider-select'));
@@ -232,8 +232,41 @@ describe('AddModelModal', () => {
       expect(props.onFetchOllama).toHaveBeenCalledWith('http://localhost:11434');
     });
     expect(screen.queryByTestId('api-key-input')).toBeNull();
-    expect(screen.queryByText('输入代理 URL')).toBeNull();
+    // 回归：无 Key 服务商（Ollama）也渲染代理 URL 入口
+    expect(screen.getByText('输入代理 URL')).toBeTruthy();
     expect(screen.queryByText('输入自定义模型名')).toBeNull();
+  });
+
+  it('ollama 场景代理输入可用 → 提交透传 proxyUrl（onAdd 第 5 参）', async () => {
+    const props = baseProps();
+    render(
+      <AddModelModal
+        {...props}
+        ollamaModels={[makeOllamaModel('qwen2.5:7b', '7.6B', 'Q4_K_M', 4_683_087_332)]}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('provider-select'));
+    fireEvent.click(screen.getByTestId('provider-option-ollama'));
+    await vi.waitFor(() => {
+      expect(props.onFetchOllama).toHaveBeenCalled();
+    });
+    // 推进 setTimeout(0) 清空定时器，避免误清后续选择
+    await flushMacrotasks();
+
+    // 展开代理输入并填入（trim 后透传）
+    fireEvent.click(screen.getByText('输入代理 URL'));
+    fireEvent.change(screen.getByPlaceholderText('输入代理 URL，回车确认...'), {
+      target: { value: '  http://proxy-local:7890  ' },
+    });
+
+    fireEvent.click(screen.getByTestId('model-select'));
+    fireEvent.click(screen.getByTestId('model-option-qwen2.5:7b'));
+    fireEvent.click(screen.getByTestId('submit-add-model'));
+
+    expect(props.onAdd).toHaveBeenCalledWith('ollama', 'qwen2.5:7b', '', 'http://localhost:11434', 'http://proxy-local:7890');
+    expect(props.onClose).toHaveBeenCalledTimes(1);
+    // 表单已重置：代理输入折叠
+    expect(screen.queryByPlaceholderText('输入代理 URL，回车确认...')).toBeNull();
   });
 
   it('ollama 端点修改 → 重新拉取；刷新按钮点击也拉取', async () => {

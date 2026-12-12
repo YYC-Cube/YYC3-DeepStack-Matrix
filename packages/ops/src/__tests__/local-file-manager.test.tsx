@@ -129,18 +129,40 @@ describe('LocalFileManager 集成', () => {
     expect(screen.queryByLabelText('code-editor-patrol.json')).toBeNull();
   });
 
-  it('日志 Tab：LogViewer 渲染统一日志，级别过滤联动', () => {
+  it('日志 Tab：LogViewer 渲染统一日志，级别过滤联动列表', () => {
     render(<LocalFileManager />);
     fireEvent.click(screen.getByTestId('tab-logs'));
     expect(screen.getByTestId('log-viewer')).toBeTruthy();
     expect(screen.getByTestId('log-viewer').textContent).toContain('(2 条)');
     expect(screen.getByTestId('log-entry-lg2').textContent).toContain('FATAL');
 
+    // 修复后（治理覆盖率战役 #4）：传入过滤后的 fs.logs，fatal 过滤仅剩 lg2
     fireEvent.click(screen.getByTestId('level-fatal'));
-    // TODO(defect): LocalFileManager 给 LogViewer 传入的是未过滤的 unifiedLogs，
-    //   级别过滤按钮只更新 hook 状态，不影响列表展示（计数保持 2 条）。
-    //   按真实行为断言；建议改为传入 fs.logs（filteredLogs）以联动过滤。
+    expect(screen.getByTestId('log-viewer').textContent).toContain('(1 条)');
+    expect(screen.queryByTestId('log-entry-lg1')).toBeNull();
+    expect(screen.getByTestId('log-entry-lg2')).toBeTruthy();
+
+    // 恢复「全部」→ 全量回归
+    fireEvent.click(screen.getByTestId('level-all'));
     expect(screen.getByTestId('log-viewer').textContent).toContain('(2 条)');
+    expect(screen.getByTestId('log-entry-lg1')).toBeTruthy();
+
+    // 来源过滤同样联动：lg1 来源 system，lg2 来源 GPU-A100-01
+    fireEvent.change(screen.getByTestId('source-filter'), { target: { value: 'GPU-A100-01' } });
+    expect(screen.getByTestId('log-viewer').textContent).toContain('(1 条)');
+    expect(screen.queryByTestId('log-entry-lg1')).toBeNull();
+    expect(screen.getByTestId('log-entry-lg2')).toBeTruthy();
+
+    // 搜索过滤联动（先还原来源过滤）
+    fireEvent.change(screen.getByTestId('source-filter'), { target: { value: 'all' } });
+    fireEvent.change(screen.getByTestId('log-search'), { target: { value: 'GPU 驱动崩溃' } });
+    expect(screen.getByTestId('log-viewer').textContent).toContain('(1 条)');
+    expect(screen.queryByTestId('log-entry-lg1')).toBeNull();
+    expect(screen.getByTestId('log-entry-lg2')).toBeTruthy();
+
+    // 无命中 → 空态
+    fireEvent.change(screen.getByTestId('log-search'), { target: { value: '不存在的消息xyz' } });
+    expect(screen.getByText('暂无匹配日志')).toBeTruthy();
   });
 
   it('报告 Tab：生成（fake timers）→ 已生成列表 + 预览', async () => {

@@ -280,16 +280,16 @@ describe('YYC3ClusterManager', () => {
     expect(task.results.get('yyc3-99')!.success).toBe(true);
   });
 
-  it('executeTaskOnAllNodes 只分配在线节点', async () => {
+  it('executeTaskOnAllNodes 只分配在线节点；无在线节点时任务明确失败', async () => {
     const task = await mgr.executeTaskOnAllNodes(
       mkTask({ taskType: 'health-check', payload: null, priority: 'low' }) as Parameters<YYC3ClusterManager['executeTaskOnAllNodes']>[0],
     );
     expect(task.assignedNodes).toHaveLength(0);
-    // TODO(defect): executeTask 对 assignedNodes=[] 的空任务按 0/0 判定走 "completed"
-    //   分支（successCount === assignedNodes.length 即 0===0），且 progress = 0/0*100 = NaN。
-    //   无人在线却报告任务完成。按真实行为断言，修复后应为 failed + progress 0。
-    expect(task.status).toBe('completed');
-    expect(task.progress).toBeNaN();
+    // 修复回归断言：空节点列表不再按 0/0 误判 completed / progress=NaN，
+    // 而是明确 failed 且 progress 为有限数值 0。
+    expect(task.status).toBe('failed');
+    expect(task.progress).toBe(0);
+    expect(Number.isFinite(task.progress)).toBe(true);
   });
 
   it('performHealthCheck：未知节点抛错；已知节点返回检查结构', async () => {

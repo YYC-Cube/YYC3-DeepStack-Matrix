@@ -961,16 +961,24 @@ export class YYC3ClusterManager {
       }
 
       // 更新任务状态
-      const allResults = Array.from(task.results.values());
-      const successCount = allResults.filter((r) => r.success).length;
-      task.progress = Math.round((successCount / task.assignedNodes.length) * 100);
-
-      if (successCount === task.assignedNodes.length) {
-        task.status = "completed";
-      } else if (successCount > 0) {
-        task.status = "partially-completed";
-      } else {
+      // 修复（2026-12-12）：空节点列表（如 executeTaskOnAllNodes 在无在线节点时）
+      // 原按 0/0 误判走 completed 分支且 progress = 0/0*100 = NaN；
+      // 无执行目标应明确失败，progress 记 0（有限数值）。
+      if (task.assignedNodes.length === 0) {
+        task.progress = 0;
         task.status = "failed";
+      } else {
+        const allResults = Array.from(task.results.values());
+        const successCount = allResults.filter((r) => r.success).length;
+        task.progress = Math.round((successCount / task.assignedNodes.length) * 100);
+
+        if (successCount === task.assignedNodes.length) {
+          task.status = "completed";
+        } else if (successCount > 0) {
+          task.status = "partially-completed";
+        } else {
+          task.status = "failed";
+        }
       }
 
       task.completedAt = Date.now();

@@ -190,6 +190,8 @@ export const useProviderSlice = create<ProviderSlice>()(
       },
 
       removeProvider: (id) => {
+        // 内置服务商不可删除：与 migrateProviders 的 builtin 合并契约一致（否则会话内删除、刷新后复活）
+        if (get().providers.some((p) => p.id === id && p.isBuiltin)) { return; }
         set((s) => ({
           providers: s.providers.filter((p) => p.id !== id),
           configuredModels: s.configuredModels.filter((m) => m.providerId !== id),

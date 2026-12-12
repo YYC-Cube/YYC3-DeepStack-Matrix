@@ -102,22 +102,24 @@ describe('AIFamilySyncEngine', () => {
     const result = await p;
 
     expect(result.success).toBe(true);
-    // TODO(defect): fullSync 的“远端变更”是 pullChanges() 读回的同一批本地变更：
-    //   2 条变更被计入两次（entitiesSynchronized=4），且每条都与自身时间戳相同
-    //   触发自冲突（conflictsDetected=2）。按真实行为断言；理想值应为 2 与 0。
-    expect(result.entitiesSynchronized).toBe(4);
-    expect(result.conflictsDetected).toBe(2);
+    // 修复回归断言：fullSync 的"远端变更"是 pullChanges() 读回的同一批本地变更，
+    // 按版本并集去重后不再双重计数（原 entitiesSynchronized=2×实际=4），
+    // 且同一 payload 与自身比较不再触发自冲突（原 conflictsDetected=2）。
+    expect(result.entitiesSynchronized).toBe(2);
+    expect(result.conflictsDetected).toBe(0);
     expect(completed).toHaveBeenCalledTimes(1);
     expect((await eng.pullChanges())).toHaveLength(0); // clearSyncedChanges
     // fullSync 只清 localChanges，不清 syncQueue → 状态仍为 pending（队列语义）
     expect(eng.getSyncStatus()).toBe('pending');
   });
 
-  it('fullSync 冲突检测：时间戳接近(<1s)触发 last-write-wins', async () => {
+  it('fullSync 冲突检测：同实体两个版本且时间戳接近(<1s)触发 last-write-wins', async () => {
     const eng = onlineEngine();
     await eng.pushChange('memories', 'm1', { v: 'local' });
+    await eng.pushChange('memories', 'm1', { v: 'edited' });
 
-    // fullSync 内部 pullChanges 只回本地变更（模拟实现），时间戳相同 → 冲突
+    // fullSync 内部 pullChanges 读回本地变更：同一 payload 自身（version 相同）跳过；
+    // 同实体不同版本（p1 vs p2）时间戳相同 → 冲突
     const p = eng.fullSync();
     await vi.advanceTimersByTimeAsync(500);
     const result = await p;
@@ -150,13 +152,16 @@ describe('AIFamilySyncEngine', () => {
     expect(eng.getSyncStatus()).toBe('synced');
   });
 
-  it('冲突策略 manual：emit 手动解决事件且不自动置 resolvedAt', async () => {
+  it('冲突策略 manual：emit 手动解决事件；手动解决按 conflict.id 命中', async () => {
     const eng = new AIFamilySyncEngine({ autoSync: false, conflictStrategy: 'manual' });
     eng.registerCurrentDevice(mkDevice());
     await eng.pushChange('memories', 'm1', { v: 1 });
+    await eng.pushChange('memories', 'm1', { v: 2 }); // 同实体两版本 → 真实冲突
 
     const manualSpy = vi.fn();
+    const resolvedSpy = vi.fn();
     eng.on('conflict:requires-manual-resolution', manualSpy);
+    eng.on('conflict:resolved', resolvedSpy);
 
     const p = eng.fullSync();
     await vi.advanceTimersByTimeAsync(500);
@@ -167,11 +172,18 @@ describe('AIFamilySyncEngine', () => {
     expect(conflicts[0]!.resolvedWith).toBeUndefined();
     expect(eng.getSyncStatistics().conflictsResolved).toBe(0);
 
+    // 修复回归断言：conflicts 表以 `${entityType}:${entityId}` 为键，
+    // 手动解决按 conflict.id 匹配（原实现把 id 当表键查询永远 miss，静默失效）。
     eng.manuallyResolveConflict(conflicts[0]!.id, 'merge', { v: 'merged' });
-    // TODO(defect): conflicts 表以 `${entityType}:${entityId}` 为键存入，而
-    //   manuallyResolveConflict 用 conflict.id 查询 → 永远查不到，手动解决静默失效。
-    //   按真实行为断言；修复后应命中并置 resolvedWith='merge'。
-    expect(eng.getConflicts()[0]!.resolvedWith).toBeUndefined();
+    expect(eng.getConflicts()[0]!.resolvedWith).toBe('merge');
+    expect(eng.getConflicts()[0]!.resolvedAt).toBeGreaterThan(0);
+    expect(eng.getSyncStatistics().conflictsResolved).toBe(1);
+    expect(resolvedSpy).toHaveBeenCalledTimes(1);
+    // merge 决议回写一条 conflict-resolve 变更
+    const pushed = await eng.pullChanges('memories');
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0]!.operation).toBe('conflict-resolve');
+    expect(pushed[0]!.data).toEqual({ v: 'merged' });
   });
 
   it('手动解决未知冲突静默忽略', () => {
@@ -183,6 +195,7 @@ describe('AIFamilySyncEngine', () => {
     const eng = new AIFamilySyncEngine({ autoSync: false, conflictStrategy: 'first-write-wins' });
     eng.registerCurrentDevice(mkDevice());
     await eng.pushChange('memories', 'm1', { v: 1 });
+    await eng.pushChange('memories', 'm1', { v: 2 }); // 同实体两版本 → 真实冲突
 
     const p = eng.fullSync();
     await vi.advanceTimersByTimeAsync(500);
@@ -263,16 +276,17 @@ describe('AIFamilySyncEngine', () => {
     eng2.destroy();
   });
 
-  it('destroy 清理状态', () => {
+  it('destroy 清理状态且先广播 destroyed 再清监听器', () => {
     const eng = onlineEngine();
     const destroyed = vi.fn();
     eng.on('destroyed', destroyed);
     eng.destroy();
-    // TODO(defect): destroy() 先 eventListeners.clear() 再 emit("destroyed")，
-    //   destroyed 事件永远无人可收。按真实行为断言；修复后应收到 1 次。
-    expect(destroyed).not.toHaveBeenCalled();
+    // 修复回归断言：destroy() 先 emit("destroyed")（监听器仍在场）再清理，
+    // 监听器应收到 1 次；重复 destroy 幂等（监听器已清，不再重发）。
+    expect(destroyed).toHaveBeenCalledTimes(1);
     expect(eng.getRegisteredDevices()).toHaveLength(0);
     eng.destroy(); // 幂等
+    expect(destroyed).toHaveBeenCalledTimes(1);
   });
 
   it('autoSync 定时器：online 时周期性处理队列', async () => {

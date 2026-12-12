@@ -339,9 +339,10 @@ export function IntegratedTerminal({ open, onClose }: IntegratedTerminalProps) {
     ? window.innerHeight * MAX_HEIGHT_RATIO
     : panelHeight;
 
+  // 空串 (未登录) 与 null/undefined 都兜底为 admin — `??` 对 "" 不生效, 须用 `||`
   const promptUser = ghost
     ? "ghost"
-    : (auth.userEmail?.split("@")[0] ?? "admin");
+    : (auth.userEmail?.split("@")[0] || "admin");
 
   const activeTab = tabs.find((t) => t.id === activeTabId);
 

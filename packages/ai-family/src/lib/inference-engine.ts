@@ -254,10 +254,16 @@ export class OllamaBackend {
         };
       }
     } catch (err: unknown) {
-      this._status = "error";
-      if (err instanceof Error && err.name === "AbortError") {
+      // 修复（2026-12-12）：abort 分支先于通用错误分支处理——用户主动中止
+      // 不是错误，状态复位为 ready（abort() 已复位，这里兜底防竞态覆盖），
+      // 不再被后续 catch 重新标记为 error。
+      // 注意按 name 判定而非 instanceof Error：jsdom 的 DOMException 与
+      // Error 跨 realm，instanceof 恒为 false，原检查永远不命中。
+      if ((err as { name?: string } | null)?.name === "AbortError") {
+        this._status = "ready";
         throw err;
       }
+      this._status = "error";
       throw new Error(`[OllamaBackend] ${(err as Error).message}`);
     } finally {
       active.delete(controller);

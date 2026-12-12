@@ -31,14 +31,22 @@ interface DataFlowDiagramProps {
 }
 
 export function DataFlowDiagram({ nodes, edges, isMobile }: DataFlowDiagramProps) {
+  // 修复（2026-12-12 治理覆盖率战役 #5）：悬空边（对端节点不存在）先统一过滤，
+  // 节点卡连线数与下方连线列表共用同一口径，不再出现「卡片 2 条 / 列表 1 行」的不一致
+  const renderedEdges = edges.flatMap((e) => {
+    const fromNode = nodes.find((n) => n.type === e.from);
+    const toNode = nodes.find((n) => n.type === e.to);
+    return fromNode && toNode ? [{ edge: e, fromNode, toNode }] : [];
+  });
+
   return (
     <div data-testid="data-flow-diagram">
       {/* ======== Nodes Grid ======== */}
       <div className={`grid gap-3 mb-4 ${isMobile ? "grid-cols-2" : "grid-cols-4"}`}>
         {nodes.map((node) => {
           const Icon = nodeIcon[node.type] ?? Server;
-          const relEdges = edges.filter(
-            (e) => e.from === node.type || e.to === node.type
+          const relEdges = renderedEdges.filter(
+            ({ edge }) => edge.from === node.type || edge.to === node.type
           );
 
           return (
@@ -70,11 +78,7 @@ export function DataFlowDiagram({ nodes, edges, isMobile }: DataFlowDiagramProps
 
       {/* ======== Edges List ======== */}
       <div className="space-y-1.5" data-testid="flow-edges">
-        {edges.map((edge, i) => {
-          const fromNode = nodes.find((n) => n.type === edge.from);
-          const toNode = nodes.find((n) => n.type === edge.to);
-          if (!fromNode || !toNode) {return null;}
-
+        {renderedEdges.map(({ edge, fromNode, toNode }, i) => {
           return (
             <div
               key={i}

@@ -238,20 +238,24 @@ export function IntegratedTerminal({ open, onClose }: IntegratedTerminalProps) {
 
   const closeTab = useCallback(
     (tabId: string) => {
-      setTabs((prev) => {
-        const next = prev.filter((t) => t.id !== tabId);
-        if (next.length === 0) {
-          // 关最后一个 tab = 关整个终端
-          onClose();
-          return [{ id: "tab-1", label: "cpim", createdAt: Date.now() }];
-        }
-        if (activeTabId === tabId) {
-          setActiveTabId(next[next.length - 1].id);
-        }
-        return next;
-      });
+      // 修复（覆盖率战役）：原「关最后一个 tab → onClose」分支不可达 — tab X 按钮
+      // 仅在 tabs.length>1 时渲染，next.length===0 永不成立（死代码）。现语义定为
+      // 「关最后一个 tab = 关整个终端」（X 恒渲染，与窗口关闭按钮同语义），并把
+      // onClose 副作用移出 setTabs 更新器（更新器应保持纯函数，StrictMode 下不重复触发）。
+      const next = tabs.filter((t) => t.id !== tabId);
+      if (next.length === 0) {
+        onClose();
+        // 重置为全新初始 tab 并同步激活态（否则 findIndex=-1 → 状态栏 "Tab 0/1"）
+        setTabs([{ id: "tab-1", label: "cpim", createdAt: Date.now() }]);
+        setActiveTabId("tab-1");
+        return;
+      }
+      setTabs(next);
+      if (activeTabId === tabId) {
+        setActiveTabId(next[next.length - 1].id);
+      }
     },
-    [activeTabId, onClose]
+    [tabs, activeTabId, onClose]
   );
 
   // ── 面板高度 ──
@@ -341,9 +345,11 @@ export function IntegratedTerminal({ open, onClose }: IntegratedTerminalProps) {
     ? window.innerHeight * MAX_HEIGHT_RATIO
     : panelHeight;
 
+  // 修复（覆盖率战役）：空串非 nullish，`??` 不兜底 — userEmail="" 时提示符空前缀；
+  // 改用 `||` 使空串/undefined 均兜底为 admin
   const promptUser = ghost
     ? "ghost"
-    : (auth.userEmail?.split("@")[0] ?? "admin");
+    : (auth.userEmail?.split("@")[0] || "admin");
 
   const activeTab = tabs.find((t) => t.id === activeTabId);
 
@@ -405,18 +411,16 @@ export function IntegratedTerminal({ open, onClose }: IntegratedTerminalProps) {
                     {ghost && activeTabId === tab.id && (
                       <Ghost className="w-2.5 h-2.5 text-[rgba(0,212,255,0.3)] shrink-0" />
                     )}
-                    {/* Close tab button */}
-                    {tabs.length > 1 && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          closeTab(tab.id);
-                        }}
-                        className="ml-0.5 p-0.5 rounded opacity-0 group-hover/tab:opacity-100 hover:bg-[rgba(255,51,102,0.12)] hover:text-[#ff3366] transition-all"
-                      >
-                        <X className="w-2.5 h-2.5" />
-                      </button>
-                    )}
+                    {/* Close tab button（X 恒渲染：关最后一个 tab = 关整个终端） */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        closeTab(tab.id);
+                      }}
+                      className="ml-0.5 p-0.5 rounded opacity-0 group-hover/tab:opacity-100 hover:bg-[rgba(255,51,102,0.12)] hover:text-[#ff3366] transition-all"
+                    >
+                      <X className="w-2.5 h-2.5" />
+                    </button>
                   </div>
                 ))}
                 {/* Add tab button */}

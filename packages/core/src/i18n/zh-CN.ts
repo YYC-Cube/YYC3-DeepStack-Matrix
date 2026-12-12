@@ -1065,6 +1065,7 @@ const zhCN = {
     eventsTab: "告警事件",
     filterAll: "全部",
     severityCritical: "严重",
+    severityError: "错误",
     severityWarning: "警告",
     severityInfo: "信息",
     enable: "启用",

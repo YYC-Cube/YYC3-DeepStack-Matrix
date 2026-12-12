@@ -257,6 +257,9 @@ export function IDETerminal({ isCollapsed, onToggleCollapse }: IDETerminalProps)
   const [tabIndex, setTabIndex] = useState(-1);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // 补全前的原始输入前缀: 连续 Tab 依据它过滤候选, 否则补全后的完整输入
+  // 会把候选集坍缩为 1 个, 循环切换只走一次
+  const completionPrefixRef = useRef<string>("");
 
   const activeTab = tabs.find((t) => t.id === activeTabId);
 
@@ -313,18 +316,26 @@ export function IDETerminal({ isCollapsed, onToggleCollapse }: IDETerminalProps)
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
+      completionPrefixRef.current = "";
       executeCommand(input);
     } else if (e.key === "Tab") {
       e.preventDefault();
-      // Tab completion
-      const matches = COMPLETIONS.filter((c) => c.startsWith(input.toLowerCase()));
+      // Tab completion — filter against the original typed prefix so repeated
+      // Tabs cycle through all matches instead of collapsing to a single one
+      if (!completionPrefixRef.current) {
+        completionPrefixRef.current = input.toLowerCase();
+      }
+      const matches = COMPLETIONS.filter((c) => c.startsWith(completionPrefixRef.current));
       if (matches.length === 1) {
         setInput(matches[0]);
+        completionPrefixRef.current = "";
       } else if (matches.length > 1) {
         // Cycle through matches
         const nextIdx = (tabIndex + 1) % matches.length;
         setInput(matches[nextIdx]);
         setTabIndex(nextIdx);
+      } else {
+        completionPrefixRef.current = "";
       }
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -353,6 +364,7 @@ export function IDETerminal({ isCollapsed, onToggleCollapse }: IDETerminalProps)
         })
       );
     } else {
+      completionPrefixRef.current = "";
       setTabIndex(-1);
     }
   }, [activeTabId, input, executeCommand, tabIndex]);
@@ -467,7 +479,7 @@ export function IDETerminal({ isCollapsed, onToggleCollapse }: IDETerminalProps)
               ref={inputRef}
               type="text"
               value={input}
-              onChange={(e) => { setInput(e.target.value); setTabIndex(-1); }}
+              onChange={(e) => { setInput(e.target.value); setTabIndex(-1); completionPrefixRef.current = ""; }}
               onKeyDown={handleKeyDown}
               className="flex-1 bg-transparent text-[#e0f0ff] outline-none font-mono"
               style={{ fontSize: "0.68rem" }}

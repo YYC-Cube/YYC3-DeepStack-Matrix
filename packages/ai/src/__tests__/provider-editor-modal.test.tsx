@@ -140,7 +140,7 @@ describe('ProviderEditorModal', () => {
     expect(screen.getByText('保存修改')).toBeTruthy();
   });
 
-  it('认证方式下拉 → 切换无认证：requiresApiKey=false 且 isLocal 联动勾选', () => {
+  it('认证方式下拉 → 切换无认证：requiresApiKey=false 且 isLocal 联动勾选；切回 bearer 后 isLocal 复位 false', () => {
     const props = baseProps();
     render(<ProviderEditorModal {...props} />);
     // 默认 Bearer Token
@@ -156,6 +156,19 @@ describe('ProviderEditorModal', () => {
     expect(screen.getByText('无认证 (本地)')).toBeTruthy();
     const checkbox = screen.getByRole('checkbox') as HTMLInputElement;
     expect(checkbox.checked).toBe(true);
+
+    // 回归（缺陷修复）：无认证 → 切回 bearer/api-key 时 isLocal 必须复位为 false，云端服务商不被误标本地
+    fireEvent.click(screen.getByText('无认证 (本地)'));
+    fireEvent.click(screen.getByText('Bearer Token'));
+    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByText('Bearer Token'));
+    fireEvent.click(screen.getByText('API Key Header'));
+    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+
+    // 再切回无认证完成保存（isLocal 重新联动为 true）
+    fireEvent.click(screen.getByText('API Key Header'));
+    fireEvent.click(screen.getByText('无认证 (本地)'));
+    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
 
     fill('例如: Claude API / 本地 vLLM...', 'Local Only');
     fill('https://api.example.com/v1', 'http://127.0.0.1:9000');

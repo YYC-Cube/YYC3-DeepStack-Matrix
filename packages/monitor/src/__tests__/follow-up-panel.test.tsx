@@ -1,6 +1,6 @@
 /**
  * @file: follow-up-panel.test.tsx
- * @description: FollowUpPanel 组件深测 — 挂载种子注入/状态映射环回（quickFix investigating 丢失）/严重度与状态过滤/抽屉联动/markResolved 闭环
+ * @description: FollowUpPanel 组件深测 — 挂载种子注入/状态映射环回（quickFix investigating 回读排查中）/严重度与状态过滤/抽屉联动/markResolved 闭环
  * @author: YanYuCloudCube Team
  * @version: v1.0.0
  * @created: 2026-12-12
@@ -112,7 +112,7 @@ describe('FollowUpPanel', () => {
     return Boolean(el);
   }
 
-  it('状态过滤：活跃/分析中/标记解决/忽略 → 状态映射（pending|in_progress→活跃，completed→已解决，cancelled→忽略）', () => {
+  it('状态过滤：活跃/分析中/标记解决/忽略 → 状态映射（pending→活跃，in_progress→分析中，completed→已解决，cancelled→忽略）', () => {
     useFollowUpSliceSeed([
       fuRecord('p1', 'critical', 'pending', 'P1 告警'),
       fuRecord('p2', 'high', 'in_progress', 'P2 告警'),
@@ -120,25 +120,29 @@ describe('FollowUpPanel', () => {
       fuRecord('p4', 'low', 'cancelled', 'P4 告警'),
     ]);
     const { container } = render(<FollowUpPanel />);
-    // 状态过滤按钮使用 i18n 文案：在线(pwa.online)/分析中/标记解决/忽略
+    // 状态过滤按钮使用 i18n 文案：在线(pwa.online)/分析中...(ai.analyzing)/标记解决/忽略
     const statusBtn = (label: string) =>
       screen.getAllByText((_, el) => Boolean(el) && el!.children.length === 0 && el!.textContent === label)
         .find((el) => el.tagName === 'BUTTON');
-    // 活跃（pending+in_progress → active）→ P1/P2（默认 all）
+    // 活跃（pending → active）→ 仅 P1（回归：in_progress 不再折叠为 active）
     fireEvent.click(statusBtn('在线')!);
     expect(container.textContent).toContain('P1 告警');
-    expect(container.textContent).toContain('P2 告警');
+    expect(container.textContent).not.toContain('P2 告警');
     expect(container.textContent).not.toContain('P3 告警');
+    // investigating（in_progress → investigating，与写入映射互逆）→ P2
+    fireEvent.click(statusBtn('分析中...')!);
+    expect(container.textContent).toContain('P2 告警');
+    expect(container.textContent).not.toContain('P1 告警');
     // resolved → P3
     fireEvent.click(statusBtn('标记解决')!);
     expect(container.textContent).toContain('P3 告警');
-    expect(container.textContent).not.toContain('P1 告警');
+    expect(container.textContent).not.toContain('P2 告警');
     // ignored → P4
     fireEvent.click(statusBtn('忽略')!);
     expect(container.textContent).toContain('P4 告警');
   });
 
-  it('quickFix：切片状态变 in_progress 但卡片仍显示「活跃」（映射环回丢失 investigating）', async () => {
+  it('quickFix：切片状态变 in_progress，卡片回读为「排查中」（investigating 环回一致）', async () => {
     useFollowUpSliceSeed([fuRecord('q1', 'critical', 'pending', '待修复告警')]);
     render(<FollowUpPanel />);
     const card = screen.getByText('待修复告警').closest('.overflow-hidden') as HTMLElement;
@@ -147,13 +151,11 @@ describe('FollowUpPanel', () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 650));
     });
-    // slice 层：quickFix → investigating → 映射为 in_progress
+    // slice 层：quickFix → investigating → 映射为 in_progress（写入映射不变）
     expect(useFollowUpSlice.getState().followUps.find((r) => r.id === 'q1')?.status).toBe('in_progress');
-    // 渲染层：in_progress 回映射为 active → 卡片仍显示「活跃」
-    // TODO(defect): useAlerts 状态映射（global-store.ts:172-181）不支持 investigating：
-    // quickFix 期望进入「排查中」，但 FollowUpRecord 无法表达该状态，
-    // in_progress 回读被折叠为 active → UI 永远显示「活跃」，排查中语义静默丢失。
-    expect(screen.getByTestId('followupcard-status-label').textContent).toBe('活跃');
+    // 回归（缺陷修复）：渲染层 in_progress 回读还原为 investigating（useAlerts 读映射与写入互逆）
+    // → 卡片显示「排查中」而非「活跃」，排查中语义不再丢失
+    expect(screen.getByTestId('followupcard-status-label').textContent).toBe('排查中');
   });
 
   it('卡片快捷动作：标记解决 → slice completed + 卡片变「已解决」+ 统计联动（真实延迟 600ms）', async () => {

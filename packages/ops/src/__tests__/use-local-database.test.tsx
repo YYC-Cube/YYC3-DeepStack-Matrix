@@ -8,6 +8,7 @@
  * @tags: [ops],[use-local-database],[hook],[fake-timers],[network-stub],[test]
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StrictMode } from 'react';
 import { act, cleanup, render } from './rtl';
 import { toast } from 'sonner';
 
@@ -54,6 +55,17 @@ function probeHook<T>(useHook: () => T): { current: T } {
     return null;
   }
   render(<Probe />);
+  return ref;
+}
+
+/** StrictMode 渲染探针：dev 模式下双调用 setState updater，用于验证持久化不双写 */
+function probeHookStrict<T>(useHook: () => T): { current: T } {
+  const ref: { current: T } = { current: undefined as unknown as T };
+  function Probe() {
+    ref.current = useHook();
+    return null;
+  }
+  render(<StrictMode><Probe /></StrictMode>);
   return ref;
 }
 
@@ -208,6 +220,23 @@ describe('useLocalDatabase — 模拟模式（enableBackend=false）', () => {
       await p;
     });
     expect(h.current.connections).toHaveLength(2);
+  });
+
+  it('StrictMode 下 detectDatabases 持久化恰好一次（persistAllConnections 已移出 setState updater）', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const h = probeHookStrict(useLocalDatabase);
+
+    act(() => { void h.current.detectDatabases(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
+
+    // 状态只落 2 个连接（去重逻辑不受 updater 双调用影响）
+    expect(h.current.connections).toHaveLength(2);
+    await act(async () => {});
+    // 回归（治理覆盖率战役 #6）：修复前 updater 内持久化被 StrictMode 双调用 →
+    // idbClear/idbPutMany 各 2 次；修复后各恰好 1 次
+    expect(idbClear).toHaveBeenCalledTimes(1);
+    expect(idbPutMany).toHaveBeenCalledTimes(1);
+    expect(Object.keys(idbStores.dbConnections ?? {})).toHaveLength(2);
   });
 
   it('testConnection：未知 id → false；模拟成功/失败两分支', async () => {

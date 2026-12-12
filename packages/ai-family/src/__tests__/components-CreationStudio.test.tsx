@@ -141,10 +141,9 @@ describe('CreationStudio', () => {
     expect(screen.getByText('编曲设计中...')).toBeTruthy();
     expect(screen.getByText('生成的歌词')).toBeTruthy();
     await advance(1100);
-    // TODO(defect): setQuickComposing('done') 与 finally{setQuickGenerating(false)} 在同一微任务批处理，
-    // 按钮立即回退「一键创作」— getProgressLabel('done') 的「创作完成!」阶段在 UI 上不可达（quick/master/remix 三路同样）
-    expect(screen.getByText('一键创作')).toBeTruthy();
-    expect(screen.queryByText('创作完成!')).toBeNull();
+    // 修复后：done 阶段（2500ms 起）保持生成态 2s，按钮渲染「创作完成!」
+    expect(screen.getByText('创作完成!')).toBeTruthy();
+    expect(screen.queryByText('一键创作')).toBeNull();
     // 作品已入库，歌词仍展示，尚未自动回退
     const works = useFamilySettingsSlice.getState().musicWorks;
     expect(works).toHaveLength(1);
@@ -211,8 +210,9 @@ describe('CreationStudio', () => {
     await advance(2100);
     expect(screen.getByText('编曲设计中...')).toBeTruthy();
     await advance(1600);
-    // 同 quick：done 阶段不可达，按钮回退「大师创作」，歌词仍在
-    expect(screen.getByText('大师创作')).toBeTruthy();
+    // 同 quick：done 阶段（3500ms 起）可达，按钮渲染「创作完成!」，歌词仍在
+    expect(screen.getByText('创作完成!')).toBeTruthy();
+    expect(screen.queryByText('大师创作')).toBeNull();
     expect(screen.getByText('生成的歌词')).toBeTruthy();
     const works = useFamilySettingsSlice.getState().musicWorks;
     expect(works).toHaveLength(1);
@@ -233,8 +233,9 @@ describe('CreationStudio', () => {
     expect(screen.getByText('编曲设计中...')).toBeTruthy();
     expect(screen.getByText('改编歌词')).toBeTruthy();
     await advance(1100);
-    // done 阶段不可达（同 quick），按钮回退「开始改编」
-    expect(screen.getByText('开始改编')).toBeTruthy();
+    // 同 quick：done 阶段（2500ms 起）可达，按钮渲染「创作完成!」
+    expect(screen.getByText('创作完成!')).toBeTruthy();
+    expect(screen.queryByText('开始改编')).toBeNull();
     const works = useFamilySettingsSlice.getState().musicWorks;
     expect(works).toHaveLength(1);
     expect(works[0].mode).toBe('remix');

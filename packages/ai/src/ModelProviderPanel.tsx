@@ -332,17 +332,19 @@ export function ModelProviderPanel() {
                   >
                     <Edit3 className="w-3.5 h-3.5 text-[rgba(0,212,255,0.4)]" />
                   </button>
-                  <button
-                    onClick={() => {
-                      if (confirm(`确定要删除服务商「${p.label}」吗？\n删除后可在「自定义服务商」中重新添加。`)) {
-                        removeProvider(p.id);
-                      }
-                    }}
-                    className="p-1.5 rounded-lg hover:bg-[rgba(255,51,102,0.08)] transition-all"
-                    title="删除服务商"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 text-[rgba(255,51,102,0.5)]" />
-                  </button>
+                  {!p.isBuiltin && (
+                    <button
+                      onClick={() => {
+                        if (confirm(`确定要删除服务商「${p.label}」吗？\n删除后可在「自定义服务商」中重新添加。`)) {
+                          removeProvider(p.id);
+                        }
+                      }}
+                      className="p-1.5 rounded-lg hover:bg-[rgba(255,51,102,0.08)] transition-all"
+                      title="删除服务商"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 text-[rgba(255,51,102,0.5)]" />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -456,7 +458,10 @@ export function ModelProviderPanel() {
                     className="flex items-center gap-3 p-3 rounded-xl bg-[rgba(0,40,80,0.06)] hover:bg-[rgba(0,40,80,0.12)] transition-all"
                     data-testid={`configured-model-${cm.id}`}
                   >
-                    <StIcon className="w-4 h-4 shrink-0" style={{ color: stCfg.color }} />
+                    {/* 回归（治理登记缺陷 #4）：健康状态必须有可读文字提示 — title 承载 statusConfig.label（LucideProps 类型不含 title → 外层 span 承载） */}
+                    <span title={stCfg.label} className="shrink-0 flex">
+                      <StIcon className="w-4 h-4" style={{ color: stCfg.color }} />
+                    </span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[#e0f0ff]" style={{ fontSize: "0.78rem" }}>

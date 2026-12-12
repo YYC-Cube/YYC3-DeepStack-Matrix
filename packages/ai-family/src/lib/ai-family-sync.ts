@@ -275,7 +275,12 @@ export class AIFamilySyncEngine {
       }
 
       // 5. 更新状态
-      entitiesCount = allLocalChanges.length + remoteChanges.length;
+      // 修复（2026-12-12）：本模拟实现中 pullChanges() 读回的是刚 push 的同一批
+      // 本地变更（无真实远端源），按并集去重计数，避免同一批变更被计入两次
+      // （原 entitiesSynchronized = 2× 实际变更数）。
+      entitiesCount = new Set(
+        [...allLocalChanges, ...remoteChanges].map((p) => p.version)
+      ).size;
       this.lastFullSyncAt = Date.now();
 
       // 6. 清理已同步的变更
@@ -371,8 +376,13 @@ export class AIFamilySyncEngine {
   // 冲突检测与解决
   // ============================================================
 
+  /** conflicts 表键构造（每实体至多一条冲突，后到覆盖先到）——写入/读取统一使用 */
+  private conflictKeyOf(entityType: string, entityId: string): string {
+    return `${entityType}:${entityId}`;
+  }
+
   private async detectAndResolveConflict(remotePayload: SyncPayload): Promise<SyncConflict | null> {
-    const conflictKey = `${remotePayload.entityType}:${remotePayload.entityId}`;
+    const conflictKey = this.conflictKeyOf(remotePayload.entityType, remotePayload.entityId);
 
     // 查找本地对应的变更
     const localPayloads = this.localChanges.get(remotePayload.entityType) || [];
@@ -380,6 +390,13 @@ export class AIFamilySyncEngine {
 
     if (!localPayload) {
       // 无冲突，直接应用远程变更
+      return null;
+    }
+
+    // 修复（2026-12-12）：fullSync 的"远端变更"是 pullChanges() 读回的本地变更本身，
+    // 同一 payload（version 相同）与自己比较不构成冲突，跳过以消除自冲突。
+    // 同实体的不同版本（如两次未同步的本地编辑）仍按时间戳接近正常检测冲突。
+    if (localPayload.version === remotePayload.version) {
       return null;
     }
 
@@ -456,7 +473,12 @@ export class AIFamilySyncEngine {
     resolution: "local" | "remote" | "merge",
     mergedData?: unknown
   ): void {
-    const conflict = this.conflicts.get(conflictId);
+    // 修复（2026-12-12）：conflicts 表以 `${entityType}:${entityId}` 为键存入，
+    // 原实现直接把 conflictId 当表键查询永远 miss，手动解决静默失效；
+    // 现按 conflict.id 遍历匹配（键构造统一由 conflictKeyOf 管理）。
+    const conflict =
+      Array.from(this.conflicts.values()).find((c) => c.id === conflictId) ??
+      this.conflicts.get(conflictId);
     if (!conflict) {return;}
 
     conflict.resolvedWith = resolution;
@@ -782,14 +804,16 @@ export class AIFamilySyncEngine {
     this.saveDeviceState();
     this.saveQueueState();
 
+    // 修复（2026-12-12）：先广播 destroyed（此时监听器仍在场），再清理资源；
+    // 原先 eventListeners.clear() 后 emit 导致 destroyed 事件永远无人可收。
+    this.emit("destroyed");
+
     // 清理资源
     this.syncQueue = [];
     this.localChanges.clear();
     this.conflicts.clear();
     this.memberDevices.clear();
     this.eventListeners.clear();
-
-    this.emit("destroyed");
   }
 }
 

@@ -329,7 +329,15 @@ export const useFamilySettingsSlice = create<FamilySettingsSlice>()(
           const raw = localStorage.getItem('yyc3-family-settings');
           if (!raw) { return { totalSize: 0, items: [] }; }
           const totalSize = new Blob([raw]).size;
-          const parsed = JSON.parse(raw);
+          const parsed = JSON.parse(raw) as Record<string, unknown>;
+          // zustand persist 落盘为信封格式 { state: {...}, version }；
+          // 数据域挂在 state 下。兼容信封与平铺两种格式取字段。
+          const envelopeState = parsed && typeof parsed === 'object'
+            && (parsed as { state?: unknown }).state !== undefined
+            && typeof (parsed as { state?: unknown }).state === 'object'
+            ? (parsed as { state: Record<string, unknown> }).state
+            : null;
+          const data: Record<string, unknown> = envelopeState ?? parsed;
           const fieldToKey: Record<string, string> = {
             commMessages: 'yyc3-family-comm-messages',
             voiceProfiles: 'yyc3-family-voice-profiles',
@@ -341,7 +349,7 @@ export const useFamilySettingsSlice = create<FamilySettingsSlice>()(
           };
           const items: { key: string; size: number }[] = [];
           for (const [field, displayKey] of Object.entries(fieldToKey)) {
-            const value = parsed[field];
+            const value = data[field];
             if (value !== undefined) {
               items.push({ key: displayKey, size: new Blob([JSON.stringify(value)]).size });
             }

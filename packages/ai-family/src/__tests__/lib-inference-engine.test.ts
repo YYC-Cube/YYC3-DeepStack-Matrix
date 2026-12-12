@@ -111,7 +111,7 @@ describe('OllamaBackend', () => {
     expect(backend.status).toBe('idle');
   });
 
-  it('abort：中止在途请求并把 inferencing 状态复位', async () => {
+  it('abort：中止在途请求且最终状态为 ready（不标 error）', async () => {
     vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
       const s = (init as RequestInit).signal;
       const e = () => reject(new DOMException('This operation was aborted', 'AbortError'));
@@ -123,8 +123,10 @@ describe('OllamaBackend', () => {
     void p.catch(() => {});
     backend.abort(); // 先把 inferencing 复位为 ready
     await expect(p).rejects.toThrow(/AbortError|aborted/);
-    // 但随后的 rejection 走 catch 分支再次置为 error（最终态）
-    expect(backend.status).toBe('error');
+    // 修复回归断言：rejection 的 catch 分支不再覆盖 abort 的 ready 复位——
+    // AbortError 分支先于通用错误分支处理，最终状态保持 ready（可继续推理）。
+    expect(backend.status).toBe('ready');
+    expect(backend.isReady).toBe(true);
     await backend.unload();
     expect(backend.status).toBe('idle');
   });

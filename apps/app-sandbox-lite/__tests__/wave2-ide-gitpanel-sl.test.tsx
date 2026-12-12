@@ -350,7 +350,9 @@ describe("GitPanel — Refresh / Pull / Push", () => {
     utils.unmount();
   });
 
-  it("Pull 成功 → 触发刷新 (handleRefresh 的 lastAction 覆盖 pull 消息)", async () => {
+  // 回归 (原 defect): handlePull 成功后 await handleRefresh() 曾把 lastAction
+  // 覆盖为 '🔄 Refreshed'。修复后 handleRefresh({ silent: true }) 不覆盖 pull 消息。
+  it("Pull 成功 → 触发静默刷新, pull 消息保留不被覆盖, 5s 后清除", async () => {
     vi.useFakeTimers();
     const utils = render(<GitPanel />);
     await act(async () => {
@@ -363,9 +365,11 @@ describe("GitPanel — Refresh / Pull / Push", () => {
     });
     expect(mockService.pull).toHaveBeenCalledTimes(1);
     expect(mockService.refreshStatus.mock.calls.length).toBeGreaterThan(before);
-    // TODO(defect): GitPanel.tsx:278-280 — handlePull 成功后 await handleRefresh(),
-    // handleRefresh 会把 lastAction 覆盖为 '🔄 Refreshed', pull 的 ✅ 消息一闪而过。
-    expect(screen.getByText("🔄 Refreshed")).toBeInTheDocument();
+    expect(screen.getByText("✅ Pulled ok")).toBeInTheDocument();
+    expect(screen.queryByText("🔄 Refreshed")).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5100);
+    });
     expect(screen.queryByText("✅ Pulled ok")).toBeNull();
     utils.unmount();
   });
@@ -414,6 +418,9 @@ describe("GitPanel — Refresh / Pull / Push", () => {
     });
     expect(mockService.push).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/代码已成功推送到远程/)).toBeInTheDocument();
+    // 回归: 静默刷新不覆盖 push 消息
+    expect(screen.getByText("✅ Pushed ok")).toBeInTheDocument();
+    expect(screen.queryByText("🔄 Refreshed")).toBeNull();
     expect(mockService.refreshStatus).toHaveBeenCalled();
     utils.unmount();
   });
@@ -528,16 +535,43 @@ describe("GitPanel — 网络状态与平台指示", () => {
     expect(screen.getByTitle("Pull")).not.toBeDisabled();
   });
 
-  // TODO(defect): GitPanel.tsx:142 — 'offline' 事件监听写成了 () => setIsOffline(false),
-  // 断网时反而把 isOnline 置 true, 永远不会显示 WifiOff / offline care message。
-  // 正确应为 setIsOffline(true)。此处按真实行为断言。
-  it("offline 事件: 真实行为是把 isOnline 置 true (defect)", async () => {
+  // 回归 (原 defect): GitPanel.tsx — 'offline' 事件监听曾写成 () => setIsOffline(false),
+  // 断网时反而把 isOnline 置 true。修复后 offline 事件 → 离线态:
+  // Pull/Push 禁用 + offline 关怀消息出现; online 事件 → 恢复可用。
+  it("offline 事件 → 进入离线态 (Pull/Push 禁用 + 关怀消息); online 事件恢复", async () => {
     await renderPanel();
     await act(async () => {
       window.dispatchEvent(new Event("offline"));
     });
-    expect(screen.getByTitle("Pull")).not.toBeDisabled(); // defect: 未禁用
-    expect(screen.queryByText(/网络暂时断开了/)).toBeNull(); // defect: 不出现 offline 关怀
+    expect(screen.getByTitle("Pull")).toBeDisabled();
+    expect(screen.getByTitle("Push")).toBeDisabled();
+    expect(screen.getByText(/网络暂时断开了/)).toBeInTheDocument();
+
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(screen.getByTitle("Pull")).not.toBeDisabled();
+    expect(screen.getByTitle("Push")).not.toBeDisabled();
+  });
+
+  // 回归 (原 defect): online/offline 曾以匿名监听器注册, 卸载后无法移除 → 泄漏。
+  // 修复后具名注册, unmount 时以同一函数引用 removeEventListener。
+  it("online/offline 监听器具名注册, 卸载时按同一引用移除 (无泄漏)", async () => {
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const removeSpy = vi.spyOn(window, "removeEventListener");
+    const { unmount } = await renderPanel();
+
+    const onlineCall = addSpy.mock.calls.find(([type]) => type === "online");
+    const offlineCall = addSpy.mock.calls.find(([type]) => type === "offline");
+    expect(onlineCall).toBeDefined();
+    expect(offlineCall).toBeDefined();
+
+    unmount();
+    // 同一具名引用被移除 (匿名监听器无法满足此断言)
+    expect(removeSpy.mock.calls).toContainEqual(onlineCall);
+    expect(removeSpy.mock.calls).toContainEqual(offlineCall);
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
   });
 
   it("platform=pwa → Globe 分支, 无崩溃", async () => {

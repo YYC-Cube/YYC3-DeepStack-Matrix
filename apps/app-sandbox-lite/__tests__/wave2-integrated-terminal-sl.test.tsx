@@ -64,6 +64,7 @@ vi.mock("@yyc3-deepstack/core/authContext", () => ({
 
 import { IntegratedTerminal } from "../components/IntegratedTerminal";
 import { isGhostMode } from "../lib/supabaseClient";
+import { AuthContext } from "@yyc3-deepstack/core/authContext";
 
 const STORAGE_KEY = "yyc3_terminal_height";
 
@@ -119,9 +120,10 @@ describe("IntegratedTerminal — 开合与基础渲染", () => {
     expect(screen.getByText("LOCAL")).toBeInTheDocument();
     // "cpim" 同时出现在 tab 标签与状态栏
     expect(screen.getAllByText("cpim").length).toBeGreaterThanOrEqual(2);
-    // 真实行为: AuthContext 默认 userEmail="" → "".split("@")[0]=""
-    // ?? "admin" 兜底对空字符串不生效 (nullish 判断), prompt 呈现 "@cpim"
-    expect(screen.getAllByText("@cpim").length).toBeGreaterThan(0);
+    // 回归 (原 defect): promptUser 兜底曾用 `?? "admin"`, 对空串不生效
+    // ("".split("@")[0] === "" 触发 nullish 判断失败) → prompt 呈现 "@cpim"。
+    // 修复后改用 `|| "admin"`, 空串也兜底为 admin。
+    expect(screen.getAllByText("admin@cpim").length).toBeGreaterThan(0);
     expect(screen.getByText("Tab 1/1")).toBeInTheDocument();
     expect(screen.getByTitle("新建终端 Tab")).toBeInTheDocument();
   });
@@ -148,6 +150,19 @@ describe("IntegratedTerminal — 开合与基础渲染", () => {
     expect(screen.getAllByText("cpim").length).toBeGreaterThanOrEqual(2);
     unmount();
     cleanup();
+  });
+
+  it("AuthContext.userEmail 提供时 prompt 取邮箱前缀 (provider 注入)", () => {
+    render(
+      <MemoryRouter>
+        <AuthContext.Provider
+          value={{ logout: () => {}, userEmail: "dev@yyc3.io", userRole: "admin", isGhost: false }}
+        >
+          <IntegratedTerminal open={true} onClose={vi.fn()} />
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByText("dev@cpim").length).toBeGreaterThan(0);
   });
 
   it("拖拽手柄 / 窗口提示 (goto / ai) / Ctrl+` 提示", () => {
@@ -272,7 +287,8 @@ describe("IntegratedTerminal — TerminalTabPane 交互", () => {
   it("点击滚动区聚焦输入框", () => {
     const focusSpy = vi.spyOn(HTMLInputElement.prototype, "focus").mockImplementation(() => {});
     renderTerm();
-    fireEvent.click(screen.getAllByText("@cpim")[0]);
+    // promptUser 兜底修复后 prompt 文本为 "admin@cpim" (原为 "@cpim")
+    fireEvent.click(screen.getAllByText("admin@cpim")[0]);
     expect(focusSpy).toHaveBeenCalled();
     focusSpy.mockRestore();
   });

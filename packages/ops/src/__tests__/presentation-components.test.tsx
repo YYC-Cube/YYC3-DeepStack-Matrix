@@ -224,12 +224,12 @@ describe('LoopStageCard', () => {
 });
 
 describe('DataFlowDiagram', () => {
-  it('节点卡渲染连线数统计；孤儿边不渲染行', () => {
+  it('节点卡渲染连线数统计；孤儿边不计入卡片统计也不渲染行（口径一致）', () => {
     render(<DataFlowDiagram nodes={NODES} edges={EDGES} />);
-    // TODO(defect): DataFlowDiagram.tsx:40-42 节点卡连线数统计包含悬空边（对端节点不存在），
-    //   而连线列表（:76）会过滤悬空边 → 卡片显示 2 条、列表仅渲染 1 行，口径不一致。
-    //   按真实行为断言；建议统计时与列表同口径（双端节点均存在才计数）。
-    expect(screen.getByTestId('flow-node-device').textContent).toContain('2 条连线');
+    // 修复后（治理覆盖率战役 #5）：悬空边 device→missing-node 不计入节点卡连线数，
+    // device 卡与列表行同为 1 条（此前卡片 2 条 / 列表 1 行口径不一致）
+    expect(screen.getByTestId('flow-node-device').textContent).toContain('1 条连线');
+    expect(screen.getByTestId('flow-node-device').textContent).not.toContain('2 条连线');
     expect(screen.getByTestId('flow-node-storage').textContent).toContain('1 条连线');
     expect(screen.getByTestId('flow-node-unknown-kind').textContent).toContain('未知节点');
     expect(screen.getByTestId('flow-edge-device-storage').textContent).toContain('指标采集');

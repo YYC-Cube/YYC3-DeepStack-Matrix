@@ -756,13 +756,18 @@ export class AIFamilyTelemetryManager {
       }
     }
 
-    // 清理资源
+    // 停止媒体流
     this.stopAllStreams();
+
+    // 修复（2026-12-12）：先广播 destroyed（此时监听器仍在场），再清理资源；
+    // 原先 eventListeners.clear() 后 emit 导致 destroyed 事件永远无人可收
+    // （与 ai-family-sync 同型缺陷）。
+    this.emit("destroyed");
+
+    // 清理资源
     this.activeConnections.clear();
     this.sessions.clear();
     this.eventListeners.clear();
-
-    this.emit("destroyed");
   }
 }
 

@@ -71,9 +71,11 @@ describe('AlertBanner', () => {
     const { container } = renderBanner();
     expect(screen.getByTestId('alert-banner')).toBeTruthy();
     expect(container.textContent).toContain('GPU 高温临界');
-    expect(container.textContent).toContain('4 条告警 · 4 活跃');
+    // useAlerts 状态映射（修复后）：pending → active / in_progress → investigating（不再折叠为 active）
+    // → 4 条告警中 3 活跃（in_progress 的 d 计入排查中）
+    expect(container.textContent).toContain('4 条告警 · 3 活跃');
     expect(container.textContent).toContain('1 严重');
-    // useAlerts 映射：high → error / medium|low → warning / pending|in_progress → active
+    // useAlerts 映射：high → error / medium|low → warning
     expect(container.textContent).toContain('1 错误');
     expect(container.textContent).toContain('2 警告');
     expect(container.textContent).toContain('一键跟进');

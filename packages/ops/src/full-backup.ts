@@ -49,6 +49,20 @@ function shouldBackup(key: string): boolean {
 }
 
 // ============================================================
+// 敏感键脱敏
+// ============================================================
+
+/** 键名含 password/apiKey/secret/token（大小写不敏感）即视为敏感键 */
+const SENSITIVE_KEY_PATTERN = /password|apikey|secret|token/i;
+
+function isSensitiveKey(key: string): boolean {
+  return SENSITIVE_KEY_PATTERN.test(key);
+}
+
+/** 敏感值统一替换为该占位符（与 app-web-full EnvironmentConfig 的脱敏标记一致） */
+const REDACTED_VALUE = "***REDACTED***";
+
+// ============================================================
 // IndexedDB 数据读取
 // ============================================================
 
@@ -79,8 +93,9 @@ export async function exportFullBackup(): Promise<string> {
     if (key && shouldBackup(key)) {
       const value = localStorage.getItem(key);
       if (value) {
-        // 脱敏: 跳过包含 password/apiKey 的值中的实际内容
-        lsData[key] = value;
+        // 脱敏（2026-12-12 治理覆盖率战役 #1）：键名含 password/apiKey/secret/token 的键
+        // 不导出明文值，统一替换为 ***REDACTED*** 占位符（保留键结构，恢复后提示需重填凭据）
+        lsData[key] = isSensitiveKey(key) ? REDACTED_VALUE : value;
       }
     }
   }

@@ -975,7 +975,9 @@ function ModelPerfTab({ isMobile, searchQuery, editingId, editDraft, showAddForm
     <GlassCard className="p-4 overflow-x-auto">
       <div className="flex items-center justify-between mb-3">
         <p className="text-[#ffdd00]" style={{ fontSize: "0.75rem" }}>Dashboard 模型性能对比 · 影响首页柱状图</p>
-        <button onClick={() => { setModelPerf([]); toast.info("已恢复默认"); }} className="px-2 py-1 rounded-lg text-[#ffaa00] bg-[rgba(255,170,0,0.08)]" style={{ fontSize: "0.68rem" }}><RotateCcw className="w-3 h-3 inline mr-1" />重置</button>
+        {/* 修复（2026-12-12 覆盖率战役缺陷 #5）：metrics-slice 无按分区恢复默认 action（仅 resetAll 全量重置），
+            原按钮文案「重置/已恢复默认」但实际清空 — 破坏性最小方案：文案与语义对齐为「清空」 */}
+        <button onClick={() => { setModelPerf([]); toast.info("已清空"); }} className="px-2 py-1 rounded-lg text-[#ffaa00] bg-[rgba(255,170,0,0.08)]" style={{ fontSize: "0.68rem" }}><RotateCcw className="w-3 h-3 inline mr-1" />清空</button>
       </div>
       {showAddForm && (
         <div className="p-3 mb-3 rounded-xl bg-[rgba(255,221,0,0.04)] border border-[rgba(255,221,0,0.15)]">
@@ -1015,18 +1017,21 @@ function ModelPerfTab({ isMobile, searchQuery, editingId, editDraft, showAddForm
 
 // ── 操作记录 Tab ──
 function RecentOpsTab({ isMobile, searchQuery, editingId, editDraft, showAddForm, addDraft, startEdit, cancelEdit, setEditDraft, setAddDraft, setShowAddForm }: StoreTabProps) {
-  const { recentOps, addRecentOp, clearRecentOps } = useAppSlice();
+  const { recentOps, addRecentOp, updateRecentOp, removeRecentOp, clearRecentOps } = useAppSlice();
   const q = searchQuery.toLowerCase();
   const items = recentOps.filter((o: RecentOpEntry) => o.action.toLowerCase().includes(q) || o.target.toLowerCase().includes(q));
   const osc: Record<string, string> = { success: "#00ff88", running: "#00d4ff", pending: "#aa55ff", warning: "#ffdd00", error: "#ff3366" };
-  const save = () => { if (!editingId) {return;} addRecentOp({ id: editingId, action: editDraft.action, target: editDraft.target, user: editDraft.user, time: editDraft.time, status: (editDraft.status as RecentOpEntry["status"]) || "success" }); cancelEdit(); toast.success("已更新", { style: toastStyle }); };
+  // 修复（2026-12-12 覆盖率战役缺陷 #2）：编辑保存原先 addRecentOp({ id: editingId, ... }) 前插 → 同 id 翻倍；
+  // 改为 updateRecentOp 按 id 原位替换
+  const save = () => { if (!editingId) {return;} updateRecentOp(editingId, { action: editDraft.action, target: editDraft.target, user: editDraft.user, time: editDraft.time, status: (editDraft.status as RecentOpEntry["status"]) || "success" }); cancelEdit(); toast.success("已更新", { style: toastStyle }); };
   const add = () => { if (!addDraft.action?.trim()) {return;} addRecentOp({ id: newId('OP'), action: addDraft.action.trim(), target: addDraft.target || "", user: addDraft.user || "admin", time: new Date().toLocaleTimeString("zh-CN", { hour12: false }), status: (addDraft.status as RecentOpEntry["status"]) || "success" }); setShowAddForm(false); setAddDraft({}); toast.success("已添加", { style: toastStyle }); };
-  const del = (_id: string) => { void 0; toast.success("已删除", { style: toastStyle }); };
+  // 修复（2026-12-12 覆盖率战役缺陷 #1）：删除按钮原先空操作只弹 toast（假删除）；改为真实移除对应条目
+  const del = (id: string) => { removeRecentOp(id); toast.success("已删除", { style: toastStyle }); };
   return (
     <GlassCard className="p-4 overflow-x-auto">
       <div className="flex items-center justify-between mb-3">
         <p className="text-[#ff3366]" style={{ fontSize: "0.75rem" }}>Dashboard 最近操作 · 影响首页操作列表</p>
-        <button onClick={() => { clearRecentOps(); toast.info("已恢复默认"); }} className="px-2 py-1 rounded-lg text-[#ffaa00] bg-[rgba(255,170,0,0.08)]" style={{ fontSize: "0.68rem" }}><RotateCcw className="w-3 h-3 inline mr-1" />重置</button>
+        <button onClick={() => { clearRecentOps(); toast.info("已清空"); }} className="px-2 py-1 rounded-lg text-[#ffaa00] bg-[rgba(255,170,0,0.08)]" style={{ fontSize: "0.68rem" }}><RotateCcw className="w-3 h-3 inline mr-1" />清空</button>
       </div>
       {showAddForm && (
         <div className="p-3 mb-3 rounded-xl bg-[rgba(255,51,102,0.04)] border border-[rgba(255,51,102,0.15)]">
@@ -1077,7 +1082,7 @@ function RadarDataTab({ isMobile, searchQuery, editingId, editDraft, showAddForm
     <GlassCard className="p-4 overflow-x-auto">
       <div className="flex items-center justify-between mb-3">
         <p className="text-[#00ccaa]" style={{ fontSize: "0.75rem" }}>Dashboard 雷达对比数据 · 影响首页雷达图</p>
-        <button onClick={() => { setRadarData([]); toast.info("已恢复默认"); }} className="px-2 py-1 rounded-lg text-[#ffaa00] bg-[rgba(255,170,0,0.08)]" style={{ fontSize: "0.68rem" }}><RotateCcw className="w-3 h-3 inline mr-1" />重置</button>
+        <button onClick={() => { setRadarData([]); toast.info("已清空"); }} className="px-2 py-1 rounded-lg text-[#ffaa00] bg-[rgba(255,170,0,0.08)]" style={{ fontSize: "0.68rem" }}><RotateCcw className="w-3 h-3 inline mr-1" />清空</button>
       </div>
       {showAddForm && (
         <div className="p-3 mb-3 rounded-xl bg-[rgba(0,204,170,0.04)] border border-[rgba(0,204,170,0.15)]">
@@ -1129,7 +1134,7 @@ function ModelDistTab({ isMobile, searchQuery, editingId, editDraft, showAddForm
           <p className="text-[#cc66ff]" style={{ fontSize: "0.75rem" }}>Dashboard 模型分布 · 影响首页饼图</p>
           <span className="px-2 py-0.5 rounded-full bg-[rgba(204,102,255,0.08)] text-[rgba(204,102,255,0.6)]" style={{ fontSize: "0.6rem" }}>总计: {total}</span>
         </div>
-        <button onClick={() => { setModelDist([]); toast.info("已恢复默认"); }} className="px-2 py-1 rounded-lg text-[#ffaa00] bg-[rgba(255,170,0,0.08)]" style={{ fontSize: "0.68rem" }}><RotateCcw className="w-3 h-3 inline mr-1" />重置</button>
+        <button onClick={() => { setModelDist([]); toast.info("已清空"); }} className="px-2 py-1 rounded-lg text-[#ffaa00] bg-[rgba(255,170,0,0.08)]" style={{ fontSize: "0.68rem" }}><RotateCcw className="w-3 h-3 inline mr-1" />清空</button>
       </div>
       {showAddForm && (
         <div className="p-3 mb-3 rounded-xl bg-[rgba(204,102,255,0.04)] border border-[rgba(204,102,255,0.15)]">

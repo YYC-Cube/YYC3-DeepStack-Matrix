@@ -519,15 +519,36 @@ describe("IDELayout — SplitContainer 拖拽分割", () => {
     expect(panelWrappers()[0].style.width).toBe("35%");
   });
 
-  it("拖拽钳制最小值 (min 15%): 左侧拖到 0 也不会小于 15", () => {
+  it("拖拽钳制: 左侧不小于 min 15%, 且面板对总和保持初始份额 (不溢出 100%)", () => {
     renderLayout();
     const handle = document.querySelector<HTMLDivElement>("div.flex-shrink-0.z-10")!;
     fireEvent.mouseDown(handle, { clientX: 100, clientY: 0, preventDefault: () => {} });
     fireEvent.mouseMove(window, { clientX: -500, clientY: 0 }); // -60%
     const wrappers = panelWrappers();
+    // 回归 (原 defect): 曾只做下限钳制, 相邻面板 max(5, 45+60)=105 无上限 → 溢出。
+    // 修复后 pair 总和保持 25+45=70: 左侧钳到 min 15 → 相邻 55, 三栏总和仍 100%。
     expect(parseFloat(wrappers[0].style.width)).toBeGreaterThanOrEqual(15);
-    // 真实行为: 相邻面板只做下限钳制 (max(5, 45+60)=105), 无上限 → 溢出 100%
-    expect(parseFloat(wrappers[1].style.width)).toBeGreaterThan(55);
+    expect(parseFloat(wrappers[1].style.width)).toBeCloseTo(55);
+    const total = wrappers
+      .map((w) => parseFloat(w.style.width))
+      .reduce((s, v) => s + v, 0);
+    expect(total).toBeCloseTo(100);
+    fireEvent.mouseUp(window);
+  });
+
+  it("拖拽上限钳制: 左侧不会推过 pair 总和 (上限 = pairTotal - 相邻 min)", () => {
+    renderLayout();
+    const handle = document.querySelector<HTMLDivElement>("div.flex-shrink-0.z-10")!;
+    fireEvent.mouseDown(handle, { clientX: 100, clientY: 0, preventDefault: () => {} });
+    // +40% → 左侧 25+40=65 > 上限 70-15=55 → 钳到 55, 相邻 15 (min 15)
+    fireEvent.mouseMove(window, { clientX: 500, clientY: 0 });
+    const wrappers = panelWrappers();
+    expect(parseFloat(wrappers[0].style.width)).toBeCloseTo(55);
+    expect(parseFloat(wrappers[1].style.width)).toBeCloseTo(15);
+    // 继续右拖不再放大左侧
+    fireEvent.mouseMove(window, { clientX: 900, clientY: 0 }); // +80%
+    expect(parseFloat(panelWrappers()[0].style.width)).toBeCloseTo(55);
+    expect(parseFloat(panelWrappers()[1].style.width)).toBeCloseTo(15);
     fireEvent.mouseUp(window);
   });
 

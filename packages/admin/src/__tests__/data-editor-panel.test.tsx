@@ -396,7 +396,7 @@ describe('DataEditorPanel — store 驱动 Tab', () => {
     expect(useNodeSlice.getState().nodes.some((n) => n.id === 'GPU-A100-01')).toBe(true);
   });
 
-  it('模型性能 Tab（metrics-slice）：编辑 accuracy/save + 删除 + 重置清空', () => {
+  it('模型性能 Tab（metrics-slice）：编辑 accuracy/save + 删除 + 清空', () => {
     render(<DataEditorPanel />);
     gotoTab('模型性能');
     expect(screen.getByText('LLaMA-70B')).toBeTruthy();
@@ -414,15 +414,17 @@ describe('DataEditorPanel — store 驱动 Tab', () => {
     fireEvent.click(screen.getByText('Qwen-72B').closest('tr')!.querySelectorAll('button')[1]);
     expect(useMetricsSlice.getState().modelPerf).toHaveLength(1);
 
-    // 重置 → 清空（真实行为：setModelPerf([])，标签写"已恢复默认"但实际为清空）
+    // 回归（2026-12-12 覆盖率战役缺陷 #5）：原按钮文案「重置」+ toast「已恢复默认」但实际
+    // setModelPerf([]) 清空 — 文案已改为「清空/已清空」，行为不变（metrics-slice 无按分区恢复默认 action）
     fireEvent.click(cardResetButton('Dashboard 模型性能对比'));
+    expect(toastMock.info).toHaveBeenCalledWith('已清空');
     expect(useMetricsSlice.getState().modelPerf).toHaveLength(0);
     expect(screen.getByText('暂无数据')).toBeTruthy();
   });
 
-  it('操作记录 Tab（app-slice）：新增 op；删除按钮仅 toast 不删除', () => {
-    // TODO(defect) 真实行为断言：RecentOpsTab.del 忽略 id 且不调用任何移除动作（DataEditorPanel.tsx:1024 `const del = (_id) => { void 0; toast... }`），
-    // 删除按钮点了只弹「已删除」但记录仍在 —— 疑似缺陷，应改为从 recentOps 中移除对应条目。
+  it('操作记录 Tab（app-slice）：新增 op；删除按钮真实移除对应条目', () => {
+    // 回归（2026-12-12 覆盖率战役缺陷 #1）：RecentOpsTab.del 原为假删除（`void 0` 只弹 toast），
+    // 现接入 app-slice.removeRecentOp(id) — 点击后记录从 store 与界面真实移除。
     render(<DataEditorPanel />);
     gotoTab('操作记录');
     expect(screen.getByText('模型部署')).toBeTruthy();
@@ -436,11 +438,12 @@ describe('DataEditorPanel — store 驱动 Tab', () => {
     // 缺省用户 admin
     expect(useAppSlice.getState().recentOps[0].user).toBe('admin');
 
-    // 删除按钮：仅 toast，条目仍在（真实缺陷行为）
+    // 删除按钮：真实移除（store 条目消失 + 行消失），其余记录不受影响
     fireEvent.click(screen.getByText('缓存清理').closest('tr')!.querySelectorAll('button')[1]);
     expect(toastMock.success).toHaveBeenCalledWith('已删除', expect.anything());
-    expect(useAppSlice.getState().recentOps.some((o) => o.action === '缓存清理')).toBe(true);
-    expect(screen.getByText('缓存清理')).toBeTruthy();
+    expect(useAppSlice.getState().recentOps.some((o) => o.action === '缓存清理')).toBe(false);
+    expect(useAppSlice.getState().recentOps.some((o) => o.action === '模型部署')).toBe(true);
+    expect(screen.queryByText('缓存清理')).toBeNull();
   });
 
   it('雷达数据 Tab：新增指标（缺省 A=80/B=75）+ 差值符号展示', () => {

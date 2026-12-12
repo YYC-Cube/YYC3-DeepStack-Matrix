@@ -232,7 +232,12 @@ export function TopBar({
   }, [mobileMenuOpen]);
 
   const displayName = userEmail ? userEmail.split("@")[0] : "Admin";
-  const roleLabel = userRole === "admin" ? t("nav.userMgmt") : userRole === "developer" ? t("nav.devGuide") : t("nav.userMgmt");
+  // 修复（覆盖率战役）：空/未知角色原兜底到 admin 同款「用户管理」标签；改用通用「用户」兜底
+  const roleLabel = userRole === "admin"
+    ? t("nav.userMgmt")
+    : userRole === "developer"
+      ? t("nav.devGuide")
+      : t("userMgmt.colUser");
   const initials = displayName.slice(0, 2).toUpperCase();
 
   const isDesktop = !isMobile && !isTablet;

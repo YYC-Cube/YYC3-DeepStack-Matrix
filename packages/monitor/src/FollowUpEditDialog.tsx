@@ -63,8 +63,10 @@ export function FollowUpEditDialog({
     e.preventDefault();
 
     const assigneeUser = users.find((u) => u.id === formData.assignee);
+    // 新建模式不生成 id（留空由 FollowUpManager.handleSave → slice.addFollowUp 统一用 newId('fu') 生成），
+    // 仅编辑模式携带原 id 走 updateFollowUp，避免 handleSave 误判为更新而静默丢失新任务。
     const followUpData: FollowUpRecord = {
-      id: formData.id || `fu-${Date.now()}`,
+      id: formData.id || "",
       taskId: formData.taskId || `TASK-${Date.now()}`,
       taskName: formData.taskName || "",
       assignee: formData.assignee || "",

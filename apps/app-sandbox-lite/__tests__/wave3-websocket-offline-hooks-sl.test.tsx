@@ -236,14 +236,16 @@ describe("useWebSocketData — WS 连接与消息路由", () => {
     expect(ws.closed).toBe(true);
   });
 
-  it("WebSocket 构造抛错 → catch 降级 simulated + 模拟定时器兜底", async () => {
+  // 回归 (原 defect): connectWS 的 catch 分支与 mount useEffect 曾各自 setInterval,
+  // 先建的 interval 泄漏未被清除 → 每周期推进产生 2 个数据点。修复后创建前先清旧表,
+  // 共享同一个 interval, 每周期只推进 1 个数据点。
+  it("WebSocket 构造抛错 → catch 降级 simulated + 模拟定时器兜底 (无双 interval 泄漏)", async () => {
     vi.stubGlobal("WebSocket", vi.fn(() => { throw new Error("no ws support"); }));
     const { result } = renderHook(() => useWebSocketData());
     await advance(2100);
     expect(result.current.connectionState).toBe("simulated");
-    // TODO(defect): connectWS 的 catch 分支与 mount useEffect 各自 setInterval 一次,
-    // 第一次创建的 interval 泄漏未被清除 → 每周期推进产生 2 个数据点。
-    expect(result.current.throughputHistory.length).toBeGreaterThanOrEqual(1);
+    // 2100ms 内只有一个 2s 周期 → 恰好 1 个数据点 (泄漏时为 2)
+    expect(result.current.throughputHistory.length).toBe(1);
   });
 
   it("manualReconnect: 关旧连接 + 重建 WS (最终态 connecting); 卸载清理", async () => {

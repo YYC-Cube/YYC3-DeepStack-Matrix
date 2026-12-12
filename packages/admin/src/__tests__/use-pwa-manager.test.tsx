@@ -141,14 +141,28 @@ describe('usePWAManager', () => {
     expect(result.current.formatSize(SEED_SIZE)).toBe('5.1MB');
   });
 
-  it('TODO(defect) isOnline 冻结：useState 初始化直读 navigator.onLine 且未订阅 online/offline 事件（usePWAManager.ts:43-45），网络切换后永远不更新', () => {
-    const { result } = renderHook(() => usePWAManager());
+  it('isOnline 事件驱动（回归 2026-12-12 覆盖率战役缺陷 #4）：offline/online 切换实时更新，卸载后不再响应', () => {
+    // 回归说明：原 useState 初始化直读 navigator.onLine 且未订阅事件 → isOnline 永不更新；
+    // 现参照 NetworkConfig 2026-10-16 C12 修复改为 online/offline 事件订阅 + 卸载移除监听
+    const { result, unmount } = renderHook(() => usePWAManager());
     expect(result.current.isOnline).toBe(true);
-    // 真实行为断言：派发 offline 事件后 isOnline 仍为 true（无事件订阅）；
-    // 建议改为 window.addEventListener('online'/'offline') 驱动的响应式状态（参照 NetworkConfig 2026-10-16 C12 修复）
+    // 网络切换 → 断开
     act(() => {
       window.dispatchEvent(new Event('offline'));
     });
+    expect(result.current.isOnline).toBe(false);
+    expect(result.current.pwaState.isOnline).toBe(false);
+    // 恢复联网
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
     expect(result.current.isOnline).toBe(true);
+    expect(result.current.pwaState.isOnline).toBe(true);
+    // 卸载后监听已移除 → 派发事件不再崩溃/不再改状态
+    unmount();
+    expect(() => {
+      window.dispatchEvent(new Event('offline'));
+      window.dispatchEvent(new Event('online'));
+    }).not.toThrow();
   });
 });

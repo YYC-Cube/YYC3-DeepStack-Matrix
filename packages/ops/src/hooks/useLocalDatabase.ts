@@ -461,11 +461,11 @@ export function useLocalDatabase() {
         createdAt: Date.now(),
         color: DB_COLORS[d.type],
       }));
-      setConnections(prev => {
-        const all = [...prev, ...newConns];
-        persistAllConnections(all);
-        return all;
-      });
+      // 修复（2026-12-12 治理覆盖率战役 #6）：持久化移出 setState updater（与 addConnection
+      // 的「setState 后持久化」模式对齐），避免 StrictMode 双调用 updater 造成 IndexedDB 双写
+      const all = [...connections, ...newConns];
+      setConnections(all);
+      persistAllConnections(all);
       toast.success(`检测到 ${detected.length} 个数据库服务`);
       setDetecting(false);
       return;
@@ -487,17 +487,16 @@ export function useLocalDatabase() {
       },
     ];
 
-    setConnections(prev => {
-      const existing = new Set(prev.map(c => `${c.type}:${c.host}:${c.port}`));
-      const newOnes = mockDetected.filter(d => !existing.has(`${d.type}:${d.host}:${d.port}`));
-      const updated = [...prev, ...newOnes];
-      persistAllConnections(updated);
-      return updated;
-    });
+    // 修复（2026-12-12 治理覆盖率战役 #6）：同上，去重合并与持久化均移出 updater
+    const existing = new Set(connections.map(c => `${c.type}:${c.host}:${c.port}`));
+    const newOnes = mockDetected.filter(d => !existing.has(`${d.type}:${d.host}:${d.port}`));
+    const updated = [...connections, ...newOnes];
+    setConnections(updated);
+    persistAllConnections(updated);
 
     toast.success(`检测到 ${mockDetected.length} 个本地数据库`);
     setDetecting(false);
-  }, [persistAllConnections]);
+  }, [connections, persistAllConnections]);
 
   // ── 测试连接 ──
   const testConnection = useCallback(async (id: string) => {

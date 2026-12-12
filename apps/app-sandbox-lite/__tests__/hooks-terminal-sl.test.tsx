@@ -207,6 +207,9 @@ describe("useTerminal (sl 深测)", () => {
       act(() => result.current.execute("cpim config list"));
       const entry = lastEntry(result);
       expect(entry.output).toContain("系统配置:");
+      // 回归 (原 defect): patrol.interval 行曾是死三元
+      // `${env("ENABLE_MOCK_MODE") ? "15" : "15"}` (两分支相同), 修复后为字面量 15
+      expect(entry.output).toContain("patrol.interval         = 15");
       expect(entry.output).toContain(env("OLLAMA_BASE_URL"));
       act(() => result.current.execute("cpim config get ws.endpoint"));
       expect(lastEntry(result).output).toBe(`ws.endpoint = ${env("WS_ENDPOINT")}`);
@@ -312,18 +315,29 @@ describe("useTerminal (sl 深测)", () => {
       expect(lastEntry(result).output).toContain("用法: env set <KEY> <VALUE>");
     });
 
-    it("env set 未知变量报错; 非法数值报错", () => {
+    // 回归 (原 defect) hooks/useTerminal.ts — env set 对数值字段曾用
+    // `includes(".") ? parseFloat : parseInt`: 整数型字段 (SQL_MAX_HISTORY) 传
+    // "12.9" 被静默截成 12.9 存入配置。修复后按当前值推断字段整型性:
+    // 整数字段收到非整数 → 报错; 浮点字段不受影响。
+    it("env set 未知变量报错; 非法数值报错; 整数字段拒收非整数", () => {
       const { result } = renderHook(() => useTerminal());
       act(() => result.current.execute("env set NOT_A_KEY 1"));
       expect(lastEntry(result).output).toContain("未知变量: NOT_A_KEY");
       act(() => result.current.execute("env set DEFAULT_AI_TEMPERATURE abc"));
       expect(lastEntry(result).output).toContain("无效数值: abc");
-      // TODO(defect) hooks/useTerminal.ts:195 — 整数型字段 (SQL_MAX_HISTORY) 传 "12.9"
-      // 走 parseFloat 分支得到 12.9, 未按整数字段截断/校验, 产生非整数配置值。
-      // 按真实行为断言:
+      // 整数字段 (SQL_MAX_HISTORY 默认 20) 传 "12.9" → 报错, 配置不变
       act(() => result.current.execute("env set SQL_MAX_HISTORY 12.9"));
+      expect(lastEntry(result).status).toBe("error");
+      expect(lastEntry(result).output).toContain("无效数值");
+      expect(env("SQL_MAX_HISTORY")).toBe(20);
+      // 整数字段正常整数设置不受影响
+      act(() => result.current.execute("env set SQL_MAX_HISTORY 30"));
       expect(lastEntry(result).status).toBe("success");
-      expect(env("SQL_MAX_HISTORY")).toBe(12.9);
+      expect(env("SQL_MAX_HISTORY")).toBe(30);
+      // 浮点字段 (DEFAULT_AI_TEMPERATURE 默认 0.7) 仍可设小数
+      act(() => result.current.execute("env set DEFAULT_AI_TEMPERATURE 0.9"));
+      expect(lastEntry(result).status).toBe("success");
+      expect(env("DEFAULT_AI_TEMPERATURE")).toBe(0.9);
     });
 
     it("env set 值含空格可用空格拼接", () => {

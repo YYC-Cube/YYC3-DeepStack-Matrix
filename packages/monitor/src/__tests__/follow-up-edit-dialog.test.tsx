@@ -113,7 +113,7 @@ describe('FollowUpEditDialog', () => {
     expect(payload.assigneeName).toBe('李运维');
   });
 
-  it('提交 payload（新建）：id/taskId 兜底生成 + createdAt=now + completedAt 条件', () => {
+  it('提交 payload（新建）：id 留空（由 slice.addFollowUp 统一生成）+ taskId 兜底生成 + createdAt=now + completedAt 条件', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2030-01-01T00:00:00Z'));
     const now = Date.now();
@@ -125,7 +125,9 @@ describe('FollowUpEditDialog', () => {
     fireEvent.click(screen.getByText('创建任务'));
     expect(props.onSave).toHaveBeenCalledTimes(1);
     const payload = props.onSave.mock.calls[0][0] as FollowUpRecord;
-    expect(payload.id).toMatch(/^fu-\d+$/);
+    // 回归（缺陷修复）：新建模式 dialog 不再自造 id —— handleSave 以空 id 走 addFollowUp，
+    // 避免对不存在 id 执行 updateFollowUp 导致新任务静默丢失
+    expect(payload.id).toBe("");
     expect(payload.taskId).toMatch(/^TASK-\d+$/);
     expect(payload.taskName).toBe('新任务A');
     expect(payload.priority).toBe('medium');

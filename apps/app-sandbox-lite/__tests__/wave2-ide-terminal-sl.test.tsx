@@ -279,7 +279,10 @@ describe("IDETerminal — Tab 补全与历史导航", () => {
     expect((input as HTMLInputElement).value).toBe("whoami");
   });
 
-  it("多匹配 → 循环切换", () => {
+  // 回归 (原 defect): Tab 补全曾直接用当前输入过滤, 第一次补全后 input 变成
+  // "git status", 候选坍缩为 1 → 循环切换只走一次。修复后记录补全前原始前缀,
+  // 连续 Tab 在全部候选间循环 (status → log → branch → ...)。
+  it("多匹配 → 循环切换 (基于补全前前缀, 连续 Tab 依次轮换)", () => {
     renderTerm();
     const input = screen.getByPlaceholderText("ide.commandPlaceholder");
     fireEvent.change(input, { target: { value: "git " } });
@@ -287,9 +290,9 @@ describe("IDETerminal — Tab 补全与历史导航", () => {
     const first = (input as HTMLInputElement).value;
     expect(first).toBe("git status"); // 以 "git " 开头列表中的第一个
     fireEvent.keyDown(input, { key: "Tab" });
-    // 真实行为: 第一次补全后 input 已变成 "git status", 再次 Tab 的过滤
-    // 只剩下 ["git status"] 一个候选, 因此停在第一个匹配, 不会继续循环。
-    expect((input as HTMLInputElement).value).toBe("git status");
+    expect((input as HTMLInputElement).value).toBe("git log");
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect((input as HTMLInputElement).value).toBe("git branch");
   });
 
   it("无匹配 → 输入不变", () => {

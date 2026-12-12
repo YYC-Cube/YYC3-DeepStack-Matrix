@@ -192,8 +192,15 @@ function processEnvCommand(parts: string[]): CommandResult {
     if (typeof currentVal === "boolean") {
       newVal = rawVal === "true" || rawVal === "1";
     } else if (typeof currentVal === "number") {
-      newVal = rawVal.includes(".") ? parseFloat(rawVal) : parseInt(rawVal, 10);
-      if (isNaN(newVal as number)) return { status: "error", output: `无效数值: ${rawVal}` };
+      const parsed = Number(rawVal);
+      if (isNaN(parsed)) return { status: "error", output: `无效数值: ${rawVal}` };
+      if (Number.isInteger(currentVal)) {
+        // 整数字段 (如 SQL_MAX_HISTORY): 非整数输入报错, 不静默截断
+        if (!Number.isInteger(parsed)) {
+          return { status: "error", output: `无效数值: ${rawVal} (${k} 需要整数)` };
+        }
+      }
+      newVal = parsed;
     } else {
       newVal = rawVal.replace(/^["']|["']$/g, ""); // strip quotes
     }
@@ -485,7 +492,7 @@ AI 助手:
         return {
           status: "success",
           output: `系统配置:
-  patrol.interval         = ${env("ENABLE_MOCK_MODE") ? "15" : "15"}
+  patrol.interval         = 15
   patrol.auto_enabled     = true
   notification.email      = admin@cpim.local
   ws.endpoint             = ${env("WS_ENDPOINT")}

@@ -1100,6 +1100,23 @@ export function AIAssistant({ isMobile }: AIAssistantProps) {
                       ))}
                     </div>
                   )}
+                  {/* 异常消息区：catch 路径无步骤明细（steps 已重置为空），此前 connTestResult 写入 state
+                      但 JSX 从不渲染，用户只见「连接失败」无原因 — 现随错误状态展示格式化错误消息 */}
+                  {connTestStatus === "error" && connTestSteps.length === 0 && connTestResult && (
+                    <div
+                      data-testid="conn-test-result-msg"
+                      className="mt-2 p-2 rounded-lg whitespace-pre-wrap break-all"
+                      style={{
+                        background: "rgba(255,51,102,0.04)",
+                        border: "1px solid rgba(255,51,102,0.15)",
+                        color: "#ff3366",
+                        fontSize: "0.62rem",
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      {connTestResult}
+                    </div>
+                  )}
                 </div>
               )}
 

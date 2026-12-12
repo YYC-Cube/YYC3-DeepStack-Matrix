@@ -36,6 +36,27 @@ export function LocalFileManager() {
   const { logs: unifiedLogs } = useLogSlice();
   const logSources = useMemo(() => Array.from(new Set(unifiedLogs.map((l) => l.source))), [unifiedLogs]);
 
+  // 修复（2026-12-12 治理覆盖率战役 #4）：此前 LogViewer 收到未过滤的 unifiedLogs，
+  // 级别/来源/搜索控件只更新 hook 状态、不影响列表展示。数据源是统一日志
+  // （useLogSlice），因此按 fs 的过滤状态就地过滤 unifiedLogs 后再传入
+  // （useLocalFileSystem 自带的 fs.logs 过滤的是 hook 内部 mock 日志，非本视图数据源）。
+  const filteredUnifiedLogs = useMemo(() => {
+    let result = unifiedLogs;
+    if (fs.logLevelFilter !== "all") {
+      result = result.filter((l) => l.level === fs.logLevelFilter);
+    }
+    if (fs.logSourceFilter !== "all") {
+      result = result.filter((l) => l.source === fs.logSourceFilter);
+    }
+    if (fs.logSearchQuery) {
+      const q = fs.logSearchQuery.toLowerCase();
+      result = result.filter(
+        (l) => l.message.toLowerCase().includes(q) || l.source.toLowerCase().includes(q)
+      );
+    }
+    return result;
+  }, [unifiedLogs, fs.logLevelFilter, fs.logSourceFilter, fs.logSearchQuery]);
+
   const tabs: Array<{ key: ActiveTab; label: string }> = [
     { key: "files",   label: t("fileManager.fileBrowse") },
     { key: "logs",    label: t("fileManager.logViewer") },
@@ -136,8 +157,9 @@ export function LocalFileManager() {
       )}
 
       {activeTab === "logs" && (
+        // 来源下拉仍用全量 unifiedLogs 派生的 logSources，保证筛选项完整
         <LogViewer
-          logs={unifiedLogs}
+          logs={filteredUnifiedLogs}
           levelFilter={fs.logLevelFilter}
           sourceFilter={fs.logSourceFilter}
           searchQuery={fs.logSearchQuery}

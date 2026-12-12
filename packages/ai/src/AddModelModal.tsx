@@ -407,8 +407,8 @@ export function AddModelModal({
             </div>
           )}
 
-          {/* ===== 代理 URL (可选) ===== */}
-          {selectedProvider && selectedProvider.requiresApiKey && (
+          {/* ===== 代理 URL (可选，所有服务商均可配 — 含无 Key 的本地 Ollama) ===== */}
+          {selectedProvider && (
             <div>
               <button
                 onClick={() => setShowProxyInput(!showProxyInput)}

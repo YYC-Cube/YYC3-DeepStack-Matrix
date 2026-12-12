@@ -271,7 +271,8 @@ describe('global-store 分支缺口（batch 5）', () => {
       result.current.updateFollowUp(idOf('T4'), { status: 'ignored' }); // ignored → record.cancelled → 回读 ignored（映射表无 cancelled 入键 — 源码怪癖）
     });
     const after = result.current.followUps;
-    expect(after.find((i) => i.title === 'T1 改')!.status).toBe('active'); // investigating → in_progress → 回读 active
+    // 修复后环回一致：investigating → in_progress（写入）→ 回读还原 investigating（不再折叠为 active）
+    expect(after.find((i) => i.title === 'T1 改')!.status).toBe('investigating');
     expect(after.find((i) => i.title === 'T1 改')!.assignee).toBe('you');
     expect(after.find((i) => i.title === 'T3')!.status).toBe('resolved');
     expect(after.find((i) => i.title === 'T4')!.status).toBe('ignored');

@@ -104,11 +104,10 @@ describe('SecurityMonitor', () => {
     // 245760B → 240.0 KB；78643B → 76.8 KB（KB 档）
     expect(screen.getByText('240.0 KB → 76.8 KB')).toBeTruthy();
     expect(screen.getByText('~35% 图片优化建议')).toBeTruthy();
-    // 内存：泄漏风险 i18n key 缺失 → 原样渲染 key 路径（真实缺陷行为，见 TODO(defect) 报告）
-    // TODO(defect) 真实行为断言：SecurityMonitor.tsx:293 用 `security.memory${Cap(leakRisk)}` 拼 key（memorySafe/memoryWarning/memoryDanger），
-    // 但 zh-CN.ts 只有 memoryLow/memoryMedium/memoryHigh — 永远查不到 key，界面直接显示原始 key 字符串「security.memorySafe」。
-    // 同一 span 内拼接「泄漏风险: security.memorySafe」
-    expect(screen.getByText('泄漏风险: security.memorySafe')).toBeTruthy();
+    // 回归（2026-12-12 覆盖率战役缺陷 #3）：泄漏风险原先拼 `security.memory${Cap(leakRisk)}`
+    // （memorySafe 等语言包中不存在的 key）→ 界面渲染原始 key 路径；现映射到既有
+    // memoryLow/Medium/High（低/中/高），leakRisk=safe →「低」
+    expect(screen.getByText('泄漏风险: 低')).toBeTruthy();
     expect(screen.getByText('45.0 MB')).toBeTruthy();
     // Web Vitals 5 行全 good
     expect(screen.getByText('布局偏移 (CLS)')).toBeTruthy();

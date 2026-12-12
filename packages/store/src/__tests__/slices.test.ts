@@ -135,6 +135,30 @@ describe('app-slice', () => {
     useAppSlice.getState().clearRecentOps();
     expect(useAppSlice.getState().recentOps).toEqual([]);
   });
+
+  // 回归（2026-12-12 覆盖率战役缺陷 #1/#2）：updateRecentOp 原位替换 / removeRecentOp 按 id 移除
+  it('updateRecentOp 按 id 原位替换（不翻倍）；removeRecentOp 按 id 移除', () => {
+    useAppSlice.getState().clearRecentOps();
+    useAppSlice.getState().addRecentOp({ id: 'OP-A', action: '部署', target: 't1', user: 'admin', time: '10:00:00', status: 'success' });
+    useAppSlice.getState().addRecentOp({ id: 'OP-B', action: '扩容', target: 't2', user: 'ops_bot', time: '11:00:00', status: 'pending' });
+
+    // updateRecentOp：原位替换，条数不变、位置不变、其余字段保留
+    useAppSlice.getState().updateRecentOp('OP-B', { action: '缩容', status: 'warning' });
+    const ops = useAppSlice.getState().recentOps;
+    expect(ops).toHaveLength(2);
+    expect(ops[0]).toMatchObject({ id: 'OP-B', action: '缩容', status: 'warning', target: 't2', user: 'ops_bot' });
+    expect(ops[1]).toMatchObject({ id: 'OP-A', action: '部署' });
+    expect(new Set(ops.map((o) => o.id)).size).toBe(ops.length);
+
+    // removeRecentOp：仅移除目标 id
+    useAppSlice.getState().removeRecentOp('OP-A');
+    const after = useAppSlice.getState().recentOps;
+    expect(after).toHaveLength(1);
+    expect(after[0].id).toBe('OP-B');
+    // 移除不存在的 id → 无变化
+    useAppSlice.getState().removeRecentOp('OP-NOT-EXIST');
+    expect(useAppSlice.getState().recentOps).toHaveLength(1);
+  });
 });
 
 describe('log-slice', () => {
@@ -269,6 +293,18 @@ describe('provider-slice', () => {
     // 内置 reset
     useProviderSlice.getState().resetProvider('zhipu');
     expect(useProviderSlice.getState().providers.find((p) => p.id === 'zhipu')?.label).toBeTruthy();
+  });
+
+  it('内置服务商不可删除（removeProvider isBuiltin 守卫）', () => {
+    const before = useProviderSlice.getState().providers;
+    const beforeModels = useProviderSlice.getState().configuredModels;
+    // 内置 id → early-return，providers/configuredModels 原样（与 migrateProviders 的 builtin 合并契约一致）
+    useProviderSlice.getState().removeProvider('zhipu' as never);
+    useProviderSlice.getState().removeProvider('ollama' as never);
+    expect(useProviderSlice.getState().providers.map((p) => p.id)).toContain('zhipu');
+    expect(useProviderSlice.getState().providers.map((p) => p.id)).toContain('ollama');
+    expect(useProviderSlice.getState().providers).toHaveLength(before.length);
+    expect(useProviderSlice.getState().configuredModels).toBe(beforeModels);
   });
 
   it('configured model CRUD + setActive + getModelsByStatus', () => {

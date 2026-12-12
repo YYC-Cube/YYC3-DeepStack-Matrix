@@ -1,8 +1,8 @@
 /**
  * @file: components-FamilyModelSettings.test.tsx
  * @description: FamilyModelSettings 组件测试 — 8 位家人模型卡（展开/模型切换→store）/连接诊断状态机（缺 Key 失败与
- *   ollama 全通过）/密钥管理（configuredModels 联动 + 无配置模型时输入被丢弃的缺陷）/总览统计/导出配置/搜索过滤
- *   ；fetch 挂起桩阻断 fetchOllamaModels 的 effect 循环
+ *   ollama 全通过）/密钥管理（configuredModels 联动 + 无配置模型时 addModel 承接 Key）/总览统计/导出配置/搜索过滤
+ *   ；fetchOllamaModels 空转桩隔离网络，并断言挂载 effect 仅跑一次（依赖收敛修复后无重入）
  * @author: YanYuCloudCube Team
  * @version: v1.0.0
  * @created: 2026-12-12
@@ -18,7 +18,7 @@ import { BUILTIN_PROVIDERS, useProviderSlice } from '@yyc3-deepstack/store/provi
 import type { ConfiguredModel } from '@yyc3-deepstack/core/types';
 import { DEFAULT_MODEL_ASSIGNMENTS } from '../components/shared';
 
-/** fetchOllamaModels 空转桩 — 见下方 TODO(defect)：挂载 effect 每次都会 set 状态形成死循环 */
+/** fetchOllamaModels 空转桩 — jsdom 无 Ollama 服务，隔离网络；同时用调用数断言挂载 effect 仅跑一次 */
 const noopFetchOllama = vi.fn(async () => []);
 
 /** 恢复 slices 默认种子（模块级 zustand 单例 → setState 手动重置；assignments 必须重置为默认，
@@ -36,12 +36,12 @@ function resetSlices() {
     providers: BUILTIN_PROVIDERS.map((p) => ({ ...p, models: [...p.models] })),
     configuredModels: [], ollamaModels: [], ollamaLoading: false, ollamaError: null,
     activeModelId: null, testingIds: [],
-    // TODO(defect): FamilyModelSettings 的 useEffect 依赖整个 providerSlice 且无条件调用
-    // fetchOllamaModels()，而后者先 set({ollamaLoading:true}) 再 fetch → 每次 set 都更换
-    // state 引用 → effect 重入 → 「Maximum update depth exceeded」死循环。测试中以空转桩
-    // 替换该 action 阻断循环；生产挂载同样存在此缺陷。
+    // 空转桩替换真实 action：源码已修复（effect 依赖收敛为稳定的 fetchOllamaModels 引用，
+    // 不再依赖整个 providerSlice → ollamaLoading set 不会再触发 effect 重入死循环），
+    // 此处仅隔离 jsdom 下的真实网络请求。
     fetchOllamaModels: noopFetchOllama,
   });
+  noopFetchOllama.mockClear();
 }
 
 async function advance(ms: number) {
@@ -83,6 +83,12 @@ describe('FamilyModelSettings', () => {
       expect(screen.getByText(n)).toBeTruthy();
     }
     expect(screen.getByPlaceholderText('搜索家人...')).toBeTruthy();
+    // 修复后：挂载 effect 依赖收敛为稳定的 fetchOllamaModels 引用 → 仅跑一次；
+    // tab 切换触发重渲染也不重入
+    expect(noopFetchOllama).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('总览'));
+    fireEvent.click(screen.getByText('家人模型'));
+    expect(noopFetchOllama).toHaveBeenCalledTimes(1);
   });
 
   it('搜索过滤：宗师 → 仅 1 张卡片', () => {
@@ -176,21 +182,29 @@ describe('FamilyModelSettings', () => {
     expect(screen.getByText('2/3 接入')).toBeTruthy();
   });
 
-  it('密钥管理：无 configuredModel 的服务商输入被静默丢弃（TODO defect）', () => {
+  it('密钥管理：无 configuredModel 的服务商输入经 addModel 承接不丢失', () => {
     render(<FamilyModelSettings />);
     fireEvent.click(screen.getByText('密钥管理'));
     const deepseekInput = screen.getByPlaceholderText('输入 DeepSeek API Key...') as HTMLInputElement;
     fireEvent.change(deepseekInput, { target: { value: 'sk-orphan' } });
-    // TODO(defect): handleKeyChange 仅在存在 configuredModels[providerId] 时 updateModel，
-    // 否则输入值被静默丢弃（受控 input 永远为空），用户无法直接配置裸 API Key。
-    expect(deepseekInput.value).toBe('');
+    // 修复后：无 configuredModel 时走 addModel（以该服务商首个内置模型）新建条目承接 Key，
+    // 输入不再被静默丢弃（受控 input 回显 apiKeys 派生值）
+    expect(deepseekInput.value).toBe('sk-orphan');
+    const cms = useProviderSlice.getState().configuredModels;
+    expect(cms).toHaveLength(1);
+    expect(cms[0].providerId).toBe('deepseek');
+    expect(cms[0].model).toBe('deepseek-chat'); // BUILTIN_PROVIDERS deepseek models[0]
+    expect(cms[0].apiKey).toBe('sk-orphan');
+    // 头部接入计数：ollama（恒计入）+ deepseek（新承接到 Key）→ 2/3
+    expect(screen.getByText('2/3 接入')).toBeTruthy();
   });
 
   it('总览 tab：统计卡/家人→模型分配一览/一键测通按钮', () => {
     render(<FamilyModelSettings />);
     fireEvent.click(screen.getByText('总览'));
-    // TODO(defect): 源码中统计卡 label 为 mojibake「AI 提\uFFFD商」（应为「AI 提供商」）
-    expect(screen.getByText(/AI 提/).textContent).toContain('AI 提');
+    // 修复后：统计卡 label 乱码（U+FFFD）已清理为「AI 提供商」
+    expect(screen.getByText('AI 提供商')).toBeTruthy();
+    expect(screen.queryByText(/AI 提\uFFFD/)).toBeNull();
     expect(screen.getByText('可用模型')).toBeTruthy();
     expect(screen.getByText('密钥配置')).toBeTruthy();
     expect(screen.getByText('测试通过')).toBeTruthy();

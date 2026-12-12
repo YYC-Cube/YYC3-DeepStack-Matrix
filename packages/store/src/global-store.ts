@@ -173,7 +173,17 @@ export const useAlerts = () => {
     id: fu.id,
     title: fu.taskName,
     severity: (fu.priority === "critical" ? "critical" : fu.priority === "high" ? "error" : "warning") as FollowUpSeverity,
-    status: (fu.status === "completed" ? "resolved" : fu.status === "cancelled" ? "ignored" : "active") as FollowUpStatus,
+    // 与 updateFollowUp 写入映射（investigating→in_progress）互逆：读回 in_progress 还原为
+    // investigating，保证「写入排查中 → 读出排查中」环回一致（active 仅表达 pending）。
+    status: (
+      fu.status === "completed"
+        ? "resolved"
+        : fu.status === "cancelled"
+          ? "ignored"
+          : fu.status === "in_progress"
+            ? "investigating"
+            : "active"
+    ) as FollowUpStatus,
     source: fu.category,
     timestamp: fu.createdAt,
     chain: [],

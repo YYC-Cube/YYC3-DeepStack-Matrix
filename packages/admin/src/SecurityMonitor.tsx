@@ -40,6 +40,15 @@ function riskColor(risk: RiskLevel): string {
   return "#ff3366";
 }
 
+// 修复（2026-12-12 覆盖率战役缺陷 #3）：原先按 `security.memory${Cap(leakRisk)}` 拼 key
+// （memorySafe/memoryWarning/memoryDanger），语言包中不存在 → 界面渲染原始 key 路径。
+// 泄漏风险语义与既有 memoryLow/Medium/High（低/中/高）一致，映射到现有 key。
+const LEAK_RISK_LABEL_KEY: Record<RiskLevel, string> = {
+  safe: "security.memoryLow",
+  warning: "security.memoryMedium",
+  danger: "security.memoryHigh",
+};
+
 function statusIcon(status: "pass" | "warn" | "fail") {
   if (status === "pass") {return <CheckCircle2 className="w-4 h-4" style={{ color: "#00ff88" }} />;}
   if (status === "warn") {return <AlertTriangle className="w-4 h-4" style={{ color: "#ffaa00" }} />;}
@@ -290,7 +299,7 @@ function PerformanceTabContent({ state, t }: { state: ReturnType<typeof useSecur
             <span className="text-[#e0f0ff]" style={{ fontSize: "0.85rem" }}>{t("security.memoryTitle")}</span>
           </div>
           <span style={{ fontSize: "0.7rem", color: riskColor(memory.leakRisk) }}>
-            {t("security.memoryLeakRisk")}: {t(`security.memory${memory.leakRisk.charAt(0).toUpperCase() + memory.leakRisk.slice(1)}` as unknown as string)}
+            {t("security.memoryLeakRisk")}: {t(LEAK_RISK_LABEL_KEY[memory.leakRisk])}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-3 mb-3">

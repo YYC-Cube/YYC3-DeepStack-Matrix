@@ -93,24 +93,19 @@ function SplitContainer({
         const minSize = minSizesProp ? (minSizesProp[index] || 5) : 5;
         const minSizeNext = minSizesProp ? (minSizesProp[index + 1] || 5) : 5;
 
+        // 被拖拽面板对的份额总和保持初始值 (整体恒为 100%):
+        // 上限 = pairTotal - 相邻面板最小值, 下限 = 自身最小值 (min 钳制保留)
+        const pairTotal =
+          dragInfo.current.startSizes[index] + dragInfo.current.startSizes[index + 1];
+
         newSizes[index] = Math.max(
           minSize,
-          dragInfo.current.startSizes[index] + deltaPct,
+          Math.min(
+            pairTotal - minSizeNext,
+            dragInfo.current.startSizes[index] + deltaPct,
+          ),
         );
-        newSizes[index + 1] = Math.max(
-          minSizeNext,
-          dragInfo.current.startSizes[index + 1] - deltaPct,
-        );
-
-        // Clamp: ensure neither panel goes below its minimum
-        if (newSizes[index] < minSize) {
-          newSizes[index + 1] += newSizes[index] - minSize;
-          newSizes[index] = minSize;
-        }
-        if (newSizes[index + 1] < minSizeNext) {
-          newSizes[index] += newSizes[index + 1] - minSizeNext;
-          newSizes[index + 1] = minSizeNext;
-        }
+        newSizes[index + 1] = pairTotal - newSizes[index];
 
         setSizes(newSizes);
       };

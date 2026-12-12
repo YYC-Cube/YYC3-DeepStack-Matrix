@@ -50,7 +50,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useI18n } from "@yyc3-deepstack/core/i18n";
 
@@ -157,8 +157,14 @@ export function BottomNav() {
   // 判断当前是否在 "更多" 中某个页面
   const isInMoreSection = ALL_MORE_PATHS.includes(location.pathname);
 
-  // 路由变化时关闭抽屉
+  // 路由变化时关闭抽屉（修复（覆盖率战役）：跳过首次挂载 — 挂载时抽屉本就未开，
+  // 原实现挂载即调度 setTimeout(0) 关闭，与挂载后立即点开抽屉产生竞态误关）
+  const isFirstRouteRef = useRef(true);
   useEffect(() => {
+    if (isFirstRouteRef.current) {
+      isFirstRouteRef.current = false;
+      return;
+    }
     setTimeout(() => {
       setMoreOpen(false);
     }, 0);

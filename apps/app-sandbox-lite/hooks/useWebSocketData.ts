@@ -207,9 +207,12 @@ export function useWebSocketData(): WebSocketDataState {
     } catch {
       // WebSocket constructor error — fallback to simulation
       setConnectionState("simulated");
-      if (!simulateTimerRef.current) {
-        simulateTimerRef.current = setInterval(runSimulation, SIMULATE_INTERVAL_MS);
+      // 创建前先清已有定时器, 避免 catch 与 mount effect 双 interval 泄漏
+      if (simulateTimerRef.current) {
+        clearInterval(simulateTimerRef.current);
+        simulateTimerRef.current = null;
       }
+      simulateTimerRef.current = setInterval(runSimulation, SIMULATE_INTERVAL_MS);
     }
   }, [runSimulation]);
 
@@ -219,6 +222,11 @@ export function useWebSocketData(): WebSocketDataState {
     connectWS();
 
     // Start simulation immediately as fallback (will be stopped if WS connects)
+    // 同样先清后建: connectWS 的 catch 可能已建过一个 interval
+    if (simulateTimerRef.current) {
+      clearInterval(simulateTimerRef.current);
+      simulateTimerRef.current = null;
+    }
     simulateTimerRef.current = setInterval(runSimulation, SIMULATE_INTERVAL_MS);
 
     return () => {

@@ -86,9 +86,11 @@ function _generateMockResponse(prompt: string): string {
 }
 
 let messageIdCounter = 0;
+// 新消息 id 带时间戳: 避免与 MOCK_CHAT_HISTORY 的固定 id (msg-1..3) 冲突,
+// 防止 React key 重复导致渲染树丢消息
 const generateMessageId = (suffix: string = ""): string => {
   messageIdCounter += 1;
-  return `msg-${messageIdCounter}${suffix}`;
+  return `msg-${Date.now()}-${messageIdCounter}${suffix}`;
 };
 
 const getCurrentTimestamp = (): string => {

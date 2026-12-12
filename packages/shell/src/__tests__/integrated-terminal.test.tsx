@@ -184,8 +184,8 @@ describe('IntegratedTerminal', () => {
     expect(termInput().value).toBe('');
   });
 
-  it('多 Tab 管理：新增到 6 上限（新增按钮消失）/切换/关闭回退；关到 1 个无 X 按钮', () => {
-    renderTerminal();
+  it('多 Tab 管理：新增到 6 上限（新增按钮消失）/切换/关闭回退；关最后一个 tab = 关整个终端', () => {
+    const { onClose } = renderTerminal();
     expect(screen.getByText((_, el) => el?.children.length === 0 && el?.textContent === 'Tab 1/1')).toBeTruthy();
 
     // 新增到 6 个（初始 1 + 5 次）
@@ -209,13 +209,22 @@ describe('IntegratedTerminal', () => {
     fireEvent.click(xIcons[0].closest('button')!);
     expect(screen.getByText((_, el) => el?.children.length === 0 && /Tab \d\/5/.test(el?.textContent ?? ''))).toBeTruthy();
 
-    // 逐个关闭到剩 1 个 → 该 tab 不再渲染 X（closeTab 的空分支仅在 tabs>1 时可达）
+    // 逐个关闭到剩 1 个 → 该 tab 仍有 X（X 恒渲染，原 tabs>1 条件已移除）
     for (let i = 0; i < 4; i++) {
       const xs = screen.getAllByText((_, el) => el?.tagName === 'svg' && el.classList.contains('lucide-x'));
       fireEvent.click(xs[0].closest('button')!);
     }
     expect(screen.getByText((_, el) => el?.children.length === 0 && el?.textContent === 'Tab 1/1')).toBeTruthy();
-    expect(screen.getAllByText((_, el) => el?.tagName === 'svg' && el.classList.contains('lucide-x'))).toHaveLength(1);
+    // 最后 tab 的 X + 窗口关闭 X = 2 个 lucide-x
+    const lastXs = screen.getAllByText((_, el) => el?.tagName === 'svg' && el.classList.contains('lucide-x'));
+    expect(lastXs).toHaveLength(2);
+
+    // 修复回归：关最后一个 tab 触发 onClose（空分支原为不可达死代码）
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(lastXs[0].closest('button')!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // tabs 重置为全新 tab-1，状态栏仍 Tab 1/1
+    expect(screen.getByText((_, el) => el?.children.length === 0 && el?.textContent === 'Tab 1/1')).toBeTruthy();
   });
 
   it('窗口控制：关闭终端按钮触发 onClose；最小化写 terminalHeight=180；最大化切换', () => {
@@ -285,11 +294,12 @@ describe('IntegratedTerminal', () => {
     expect(screen.getByText('GHOST')).toBeTruthy();
   });
 
-  it('AuthContext 裸上下文（空邮箱）：提示符为空前缀不崩溃（真实行为）', () => {
+  it('AuthContext 裸上下文（空邮箱）：提示符空串兜底 admin（|| 修复回归）', () => {
     renderTerminal({}, false);
-    // userEmail="" → promptUser = "".split("@")[0] = ""（?? 不兜底空串）
-    expect(bodyText()).toContain('@cpim');
-    expect(screen.getAllByText('cpim').length).toBeGreaterThanOrEqual(2);
+    // userEmail="" → promptUser = "".split("@")[0] || "admin" = "admin"（原 `??` 不兜底空串）
+    expect(screen.getAllByText('admin@cpim').length).toBeGreaterThanOrEqual(1);
+    // 无空前缀残留（修复前当前输入行 span 文本恰为 "@cpim"）
+    expect(screen.queryByText('@cpim')).toBeNull();
   });
 
   it('清屏命令：clear 清空历史', () => {

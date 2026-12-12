@@ -263,7 +263,9 @@ export function useOperationCenter() {
         timestamp: Date.now(),
         category: tpl.category,
         action: `[${tpl.name}] ${tpl.steps[i]}`,
-        user: "admin",
+        // 修复（2026-12-12 治理覆盖率战役 #2）：与 executeAction 的 2026-10-16 #3 修复对齐，
+        // 模板步骤日志同样读取当前登录会话身份，不再硬编码 "admin"
+        user: getCurrentOperator(),
         status: "success",
         duration: 500 + Math.floor(Math.random() * 1500),
       };

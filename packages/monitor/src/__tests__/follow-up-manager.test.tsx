@@ -210,6 +210,8 @@ describe('FollowUpManager', () => {
     fireEvent.click(screen.getByText('保存修改'));
     expect(useFollowUpSlice.getState().followUps.find((r) => r.id === 'fu-a')?.taskName).toBe('改名任务');
     expect(dialogTitle()).not.toContain('编辑跟进任务');
+    // 编辑 → 原位更新，不新增
+    expect(useFollowUpSlice.getState().followUps).toHaveLength(3);
 
     // 新建
     fireEvent.click(screen.getByText('新建任务'));
@@ -218,13 +220,12 @@ describe('FollowUpManager', () => {
     fireEvent.change(nameInput2, { target: { value: '全新任务' } });
     fireEvent.click(screen.getByText('创建任务'));
     const state = useFollowUpSlice.getState();
-    // TODO(defect): FollowUpEditDialog.tsx:67 在新建模式也无条件生成 id（fu-<ts>），
-    // FollowUpManager.handleSave 因 followUp.id 恒为真值而走 updateFollowUp(id) 分支
-    // （FollowUpManager.tsx:125），对不存在的 id 执行 map 更新 → 无任何匹配 →
-    // 「新建任务」静默丢失（addFollowUp 分支为死代码）。修复建议：dialog 仅在编辑
-    // 模式携带 id，或 handleSave 以 followUp.createdAt/显式 mode 区分增改。
-    expect(state.followUps.find((r) => r.taskName === '全新任务')).toBeUndefined();
-    expect(state.followUps).toHaveLength(3);
+    // 回归（缺陷修复）：新建不再静默丢失 —— dialog 新建模式 id 留空（FollowUpEditDialog.tsx），
+    // handleSave 以空 id 走 addFollowUp，由 slice newId('fu') 生成真实 id
+    const created = state.followUps.find((r) => r.taskName === '全新任务');
+    expect(created).toBeTruthy();
+    expect(created?.id).toMatch(/^fu-\d+$/);
+    expect(state.followUps).toHaveLength(4);
   });
 
   it('弹窗关闭（取消/X）→ 编辑态复位', () => {

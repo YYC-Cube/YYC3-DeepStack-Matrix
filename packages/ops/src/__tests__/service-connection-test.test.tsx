@@ -149,6 +149,13 @@ describe('ServiceConnectionTest 集成', () => {
     expect(screen.getByText(/请检查 Z\.ai \(智谱\) 的 API Key 是否正确/)).toBeTruthy();
     expect(screen.getByText('网络可达性')).toBeTruthy();
     expect(screen.getByText('CORS 跨域检测')).toBeTruthy();
+
+    // 回归（治理覆盖率战役 #3）：authType=api-key 的服务商同样走 Bearer 头（死分支已合并）
+    const authCall = fetchMock.mock.calls.find(
+      ([u, init]) => String(u).includes('chat/completions') && (init?.method ?? 'GET').toUpperCase() === 'POST',
+    );
+    const authHeaders = ((authCall?.[1]?.headers ?? {}) as Record<string, string>);
+    expect(authHeaders['Authorization']).toBe('Bearer bad-key');
   });
 
   it('DB 连接测试：浏览器限制说明 + TCP/REST 端口探测 + 方案建议', async () => {

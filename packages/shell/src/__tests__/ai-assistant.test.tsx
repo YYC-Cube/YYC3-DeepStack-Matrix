@@ -601,7 +601,7 @@ describe('AIAssistant 配置 Tab（settings store 双向同步）', () => {
     expect(screen.getAllByText('10ms').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('测试模型连接（引擎 reject + timeout 文案）：走 catch 分支', async () => {
+  it('测试模型连接（引擎 reject）：catch 分支错误消息随状态渲染在结果区（connTestResult 死状态修复回归）', async () => {
     const { testAIConnection } = await import('@yyc3-deepstack/core/connection-test-engine');
     vi.mocked(testAIConnection).mockRejectedValueOnce(new Error('request timeout after 30s'));
 
@@ -610,9 +610,17 @@ describe('AIAssistant 配置 Tab（settings store 双向同步）', () => {
     switchTab('配置');
 
     fireEvent.click(screen.getByText('测试模型连接'));
-    // catch 分支：错误消息含 timeout → 状态转 error（connTestResult 仅入 state，UI 不渲染该字段）
     await waitFor(() => {
       expectButtonIncludes('连接失败');
+    });
+    // 修复前：错误消息（含「连接超时…」）仅写入 state，UI 从不渲染，用户只见「连接失败」无原因
+    expect(screen.getByTestId('conn-test-result-msg').textContent).toBe('连接超时，请检查网络或服务地址');
+
+    // 非 timeout 错误 → 直接展示原始消息（三元 else 分支）
+    vi.mocked(testAIConnection).mockRejectedValueOnce(new Error('ECONNREFUSED 127.0.0.1:11434'));
+    fireEvent.click(screen.getByText('连接失败').closest('button')!);
+    await waitFor(() => {
+      expect(screen.getByTestId('conn-test-result-msg').textContent).toBe('ECONNREFUSED 127.0.0.1:11434');
     });
   });
 

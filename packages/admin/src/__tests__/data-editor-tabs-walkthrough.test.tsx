@@ -177,7 +177,9 @@ describe('DataEditorPanel — store Tab 编辑闭环走查', () => {
     // time 为新增时的本地时间字符串
     expect(added.time).toBeTruthy();
 
-    // 行内全字段编辑 → 保存（addRecentOp 前插）
+    // 行内全字段编辑 → 保存（updateRecentOp 原位替换）
+    // 回归（2026-12-12 覆盖率战役缺陷 #2）：原 save 用 addRecentOp({ id: editingId, ... }) 前插，
+    // 编辑保存产生同 id 重复记录（React key 冲突 + 数据翻倍）；现按 id 原位替换，条数不变
     const row = screen.getByText('节点扩容').closest('tr')!;
     fireEvent.click(row.querySelectorAll('button')[0]);
     const inputs = row.querySelectorAll('input');
@@ -190,14 +192,13 @@ describe('DataEditorPanel — store Tab 编辑闭环走查', () => {
     expect(useAppSlice.getState().recentOps[0]).toMatchObject({
       action: '节点缩容', target: 'GPU-A100-05 下线', user: 'admin2', time: '15:00:00', status: 'warning',
     });
-    // TODO(defect) 真实行为断言：RecentOpsTab.save 用 addRecentOp({ id: editingId, ... }) 前插
-    // （DataEditorPanel.tsx:1022 + app-slice addRecentOp 为 prepend）——「编辑保存」实际产生
-    // 一条同 id 新记录且原记录保留 → 列表出现重复 id（React key 冲突 + 数据翻倍）。
-    // 建议：为 recentOps 提供 updateRecentOp(id, updates) 并在 save 中按 id 原位替换。
-    // 被编辑行（此处为新增的 op，id 同 recentOps[0]）出现两份
-    const editedId = useAppSlice.getState().recentOps[0].id;
-    const dupIds = useAppSlice.getState().recentOps.filter((o) => o.id === editedId);
-    expect(dupIds.length).toBe(2);
+    // 原位替换：条数不变（seed 1 + 新增 1）、被编辑 id 仍只有一份、无重复 id
+    const ops = useAppSlice.getState().recentOps;
+    expect(ops).toHaveLength(2);
+    expect(ops.filter((o) => o.id === added.id)).toHaveLength(1);
+    expect(new Set(ops.map((o) => o.id)).size).toBe(ops.length);
+    // 未编辑的种子记录不受影响
+    expect(ops[1]).toMatchObject({ action: '模型部署', user: 'admin' });
 
     // 搜索
     fireEvent.change(screen.getByPlaceholderText('搜索...'), { target: { value: '缩容' } });
@@ -206,7 +207,7 @@ describe('DataEditorPanel — store Tab 编辑闭环走查', () => {
     expect(screen.getByText('暂无操作记录')).toBeTruthy();
   });
 
-  it('雷达数据 Tab：表单（A/B）+ 行内编辑 + 删除 + 重置清空', () => {
+  it('雷达数据 Tab：表单（A/B）+ 行内编辑 + 删除 + 清空', () => {
     render(<DataEditorPanel />);
     gotoTab('雷达数据');
 
@@ -228,12 +229,14 @@ describe('DataEditorPanel — store Tab 编辑闭环走查', () => {
     expect(useMetricsSlice.getState().radarData.find((r) => r.metric === 'stability2')).toMatchObject({ A: 96, B: 94 });
     expect(screen.getByText('+2')).toBeTruthy();
 
-    // 删除 + 重置
+    // 删除 + 清空
     fireEvent.click(screen.getByText('stability2').closest('tr')!.querySelectorAll('button')[1]);
     expect(useMetricsSlice.getState().radarData).toHaveLength(1);
-    // 卡片头重置按钮
+    // 回归（2026-12-12 覆盖率战役缺陷 #5）：卡片头按钮原文案「重置」+「已恢复默认」但实际
+    // setRadarData([]) 清空 — 文案改为「清空/已清空」，行为不变
     const p = screen.getByText((_, el) => el?.tagName === 'P' && (el!.textContent ?? '').startsWith('Dashboard 雷达对比数据'));
     fireEvent.click(p.closest('div')!.parentElement!.querySelector('button')!);
+    expect(toastMock.info).toHaveBeenCalledWith('已清空');
     expect(useMetricsSlice.getState().radarData).toHaveLength(0);
     expect(screen.getByText('暂无雷达数据')).toBeTruthy();
   });

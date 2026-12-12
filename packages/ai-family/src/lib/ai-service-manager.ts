@@ -317,7 +317,14 @@ export class AIServiceManager {
       } catch (error) {
         lastError = error instanceof Error ? error : new Error(String(error));
 
-        if (attempt < this.config.maxRetries && this.shouldRetry(lastError)) {
+        // 修复（2026-12-12）：不可重试错误（用户取消的 AbortError、4xx 客户端错误等）
+        // 立即中断，不再退避后继续跑下一轮 callAPI
+        // （与 zhipu-ai-service 的「用户取消/4xx 不重试」范式统一）。
+        if (!this.shouldRetry(lastError)) {
+          break;
+        }
+
+        if (attempt < this.config.maxRetries) {
           const delay = calculateBackoff(attempt, this.config.retryBaseDelayMs, this.config.retryMaxDelayMs);
           await sleep(delay);
           request.retries++;
@@ -339,7 +346,13 @@ export class AIServiceManager {
     const body = this.buildRequestBody(model, messages, !!onChunk, temperature, maxTokens);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), this.config.timeoutMs);
+    // 修复（2026-12-12）：登记超时触发的 abort —— 转译为含 "timeout" 的可重试错误；
+    // 外部 signal 的取消保持 AbortError（不可重试，立即中断）。
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, this.config.timeoutMs);
 
     const combinedSignal = signal
       ? this.combineSignals([controller.signal, signal])
@@ -366,6 +379,9 @@ export class AIServiceManager {
       return await this.handleNormalResponse(res, model);
     } catch (error) {
       clearTimeout(timeoutId);
+      if (timedOut) {
+        throw new Error(`Request timeout after ${this.config.timeoutMs}ms`);
+      }
       throw error;
     }
   }
@@ -520,6 +536,9 @@ export class AIServiceManager {
   }
 
   private shouldRetry(error: Error): boolean {
+    // 用户主动取消（AbortError）不可重试，立即中断
+    if (error.name === "AbortError") { return false; }
+
     const retryableMessages = [
       "rate limit",
       "timeout",

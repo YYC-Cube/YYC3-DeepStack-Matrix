@@ -91,12 +91,18 @@ describe('HotelDashboard', () => {
     expect(screen.getAllByText('空闲').length).toBe(8);
     // 满意度 90% × 8
     expect(screen.getAllByText('90%').length).toBe(8);
-    // TODO(defect): renderStaffManagement 将 role 显示名（如「前台接待」）传入 getFamilyForMember，
-    // 而 STAFF_FAMILY_MAP 的键是原始 role id（如 front-desk）→ 家族徽标（shortName/家族 icon）永远不渲染，
-    // 始终回退 emoji 展示。按真实行为断言：无「千行」徽标、emoji 存在。
-    expect(screen.queryByText('千行')).toBeNull();
-    expect(container.textContent).toContain('🎫');
-    expect(container.textContent).toContain('🎩');
+    // 修复后：以原始 role id（staff.roleId）查 STAFF_FAMILY_MAP → 5 个已映射角色渲染家族徽标
+    //（front-desk→千行 / concierge→伯乐 / it-support→宗师 / manager→天枢 / guest-relations→先知），
+    // 未映射角色（主厨/活动协调/SPA康养）仍回退 emoji
+    for (const badge of ['千行', '伯乐', '宗师', '天枢', '先知']) {
+      expect(screen.getByText(badge)).toBeTruthy();
+    }
+    // front-desk/concierge 已由家族 icon 替代 → 对应 emoji 不再渲染
+    expect(container.textContent).not.toContain('🎫');
+    expect(container.textContent).not.toContain('🎩');
+    // 未映射角色回退 emoji 仍在
+    expect(container.textContent).toContain('👨‍🍳');
+    expect(container.textContent).toContain('💆');
   });
 
   it('对话中心：无对话时空态', () => {

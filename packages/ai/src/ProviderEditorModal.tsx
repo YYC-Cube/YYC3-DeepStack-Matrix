@@ -109,11 +109,11 @@ export function ProviderEditorModal({
     }
   };
 
-  // Auth type change syncs requiresApiKey
+  // Auth type change syncs requiresApiKey + isLocal（none=本地 ↔ 云端认证互斥，双向联动）
   const handleAuthTypeChange = (type: "bearer" | "api-key" | "none") => {
     setAuthType(type);
     setRequiresApiKey(type !== "none");
-    if (type === "none") {setIsLocal(true);}
+    setIsLocal(type === "none");
     setAuthDropOpen(false);
   };
 

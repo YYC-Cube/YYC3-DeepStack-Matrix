@@ -216,16 +216,20 @@ describe('Layout 移动端', () => {
     expect(screen.getByTestId('ai-assistant-float-btn')).toBeTruthy();
   });
 
-  it('移动端 BottomNav 抽屉与更多面板联运可用', async () => {
+  it('移动端 BottomNav 抽屉与更多面板联运可用（挂载即开不被误关 — 路由 effect 首挂修复回归）', async () => {
     const { container } = renderLayout('/');
-    // BottomNav 路由 effect 在挂载时也调度 setTimeout(0) 关闭抽屉 — 先等其落定避免竞态
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 10));
-    });
+    // 修复前：BottomNav 路由 effect 挂载即调度 setTimeout(0) 关闭 — 需先等其落定避免竞态；
+    // 修复后跳过首次执行，挂载后立即点开应保持打开
     fireEvent.click(screen.getByTestId('bottom-nav-more-btn'));
     await waitFor(() => {
       expect(screen.getByText('运维管理')).toBeTruthy();
     });
+    // 等过宏任务边界，确认无挂载期遗留定时器误关抽屉
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 10));
+    });
+    expect(screen.getByText('运维管理')).toBeTruthy();
+
     fireEvent.click(screen.getByText('文件管理'));
     expect(screen.getByTestId('loc-probe').textContent).toBe('/files');
     await waitFor(() => {

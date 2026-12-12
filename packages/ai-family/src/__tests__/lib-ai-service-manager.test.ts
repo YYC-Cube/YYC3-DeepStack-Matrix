@@ -211,15 +211,17 @@ describe('AIServiceManager', () => {
     mgr2.dispose();
   });
 
-  it('外部 signal 取消导致请求被拒（AbortError 不重试但会再走一轮 callAPI）', async () => {
-    // TODO(defect): executeRequest 对不可重试错误（如 AbortError）不加退避仍会
-    //   再调用一轮 callAPI（与 zhipu-ai-service 的 4xx 立即中断不同），最终仍 reject。
-    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
+  it('外部 signal 取消导致请求被拒（AbortError 不可重试，立即中断不再跑下一轮 callAPI）', async () => {
+    // 修复回归断言：executeRequest 对不可重试错误（AbortError）立即中断，
+    // 不再退避后再调用一轮 callAPI（与 zhipu-ai-service 的取消/4xx 立即中断范式统一）；
+    // maxRetries=1 下旧实现会再跑一轮（fetch 共 2 次），修复后仅 1 次。
+    const fetchMock = vi.fn((_url: string, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
       const s = (init as RequestInit).signal;
       const abortErr = () => reject(new DOMException('Aborted', 'AbortError'));
       if (s?.aborted) { abortErr(); return; }
       s?.addEventListener('abort', abortErr);
-    })));
+    }));
+    vi.stubGlobal('fetch', fetchMock);
 
     const controller = new AbortController();
     const p = mgr.sendRequest({ model, messages, priority: 'normal', temperature: 0.7, signal: controller.signal });
@@ -227,7 +229,28 @@ describe('AIServiceManager', () => {
     controller.abort();
     await vi.advanceTimersByTimeAsync(10);
     await expect(p).rejects.toThrow();
+    expect(fetchMock).toHaveBeenCalledTimes(1); // 不再重跑 callAPI
     expect(mgr.getStats().failedRequests).toBe(1);
+  });
+
+  it('超时触发的 abort 转译为可重试 timeout 错误（退避重试后仍失败）', async () => {
+    const timeoutMgr = new AIServiceManager({ maxRetries: 1, retryBaseDelayMs: 100, timeoutMs: 500, cacheEnabled: false });
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      const s = (init as RequestInit).signal;
+      const abortErr = () => reject(new DOMException('This operation was aborted', 'AbortError'));
+      if (s?.aborted) { abortErr(); return; }
+      s?.addEventListener('abort', abortErr);
+    })));
+
+    const p = timeoutMgr.sendRequest({ model, messages: [{ role: 'user', content: '超时' }], priority: 'normal', temperature: 0.7 });
+    void p.catch(() => {});
+    // 500ms 超时 + 100ms 退避 + 500ms 第二轮超时
+    await vi.advanceTimersByTimeAsync(2000);
+    await expect(p).rejects.toThrow(/Request timeout after 500ms/);
+    // 超时可重试：两轮 callAPI
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
+    expect(timeoutMgr.getStats().failedRequests).toBe(1);
+    timeoutMgr.dispose();
   });
 
   it('clearCache / updateConfig / getStats', () => {

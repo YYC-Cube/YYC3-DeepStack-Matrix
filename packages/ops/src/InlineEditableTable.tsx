@@ -57,7 +57,9 @@ export function formatSQLValue(value: unknown): string {
   if (str === "" || str === "NULL") {return "NULL";}
   const isNumeric = !isNaN(Number(str)) && str.trim() !== "";
   const isBool = str === "true" || str === "false";
-  if (isNumeric || isBool) {return str;}
+  // 修复（2026-12-12 治理覆盖率战役 #7a）：数值/布尔分支返回 trim 后的规范字面量，
+  // 避免 " 7 " 这类带空白输入生成 `SET col =  7 ` 的畸形 SQL
+  if (isNumeric || isBool) {return str.trim();}
   const escaped = str.includes("'") ? str.replace(/'/g, "''") : str;
   return `'${escaped}'`;
 }
@@ -119,6 +121,11 @@ export function InlineEditableTable({
   const inputRef = useRef<HTMLInputElement>(null);
 
   // ── IndexedDB 持久化: 加载 Undo 历史 ──
+  // 设计意图（2026-12-12 治理覆盖率战役 #7b 评估结论）：historyLoaded 门控是「每实例仅水合一次」
+  // 的有意设计，而非缺陷。tableName 变更不触发重新过滤是安全的，因为唯一消费方
+  // DatabaseManager 在 db.tables.map 中以 key={table.name} 渲染本组件（DatabaseManager.tsx:516/625），
+  // 已挂载实例的 tableName 恒定 —— 表名变化必然伴随 key 变化即重挂载，historyLoaded 重置并
+  // 按新表名重新水合。依赖数组保留 tableName 仅为防御性表达「水合结果依赖表名」。
   useEffect(() => {
     if (historyLoaded) {return;}
     idbGetAll<CommittedChange>("committedChanges").then((saved) => {

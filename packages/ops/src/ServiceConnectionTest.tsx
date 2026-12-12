@@ -288,13 +288,14 @@ export function ServiceConnectionTest() {
 
       // Step 3: Auth / API Key test
       if (apiKey) {
-        addStep("API Key 认证", "running", "验证 API Key...");
+        addStep("API Key 认证", "running", `验证 API Key (authType=${authType})...`);
         const headers: Record<string, string> = { "Content-Type": "application/json" };
-        if (authType === "api-key") {
-          headers["Authorization"] = `Bearer ${apiKey}`;
-        } else {
-          headers["Authorization"] = `Bearer ${apiKey}`;
-        }
+        // 修复（2026-12-12 治理覆盖率战役 #3）：原 authType === "api-key" 分支与 else 完全
+        // 相同（死条件）。本模块认证口径（core/connection-test-engine.ts:173 与下方诊断
+        // 参考卡）所有云服务商统一使用 Authorization: Bearer <key> —— 包括 authType 标记
+        // 为 api-key 的 Z.ai/智谱（官方 SDK 即 Bearer 模式），故合并为单分支。
+        // 保留 authType 参数供诊断信息展示与未来非 Bearer 服务商扩展。
+        headers["Authorization"] = `Bearer ${apiKey}`;
         const authBody = JSON.stringify({
           model,
           messages: [{ role: "user", content: "ping" }],

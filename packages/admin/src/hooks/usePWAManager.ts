@@ -9,7 +9,7 @@
  * @tags: [hook]
  */
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import type { SWStatus, CacheEntry, PWAState } from "@yyc3-deepstack/core/types";
 
@@ -40,9 +40,22 @@ export function usePWAManager() {
   const [isClearing, setIsClearing] = useState(false);
 
   // 在线状态
-  const [isOnline] = useState(
+  // 修复（2026-12-12 覆盖率战役缺陷 #4）：原 useState 初始化直读 navigator.onLine 且未订阅事件，
+  // 网络切换后 isOnline 永不更新；参照 NetworkConfig 2026-10-16 C12 修复，
+  // 改为 online/offline 事件驱动的响应式状态（卸载时移除监听）
+  const [isOnline, setIsOnline] = useState(
     typeof navigator !== "undefined" ? navigator.onLine : true
   );
+  useEffect(() => {
+    const on = () => setIsOnline(true);
+    const off = () => setIsOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
 
   // 缓存总大小
   const totalCacheSize = useMemo(

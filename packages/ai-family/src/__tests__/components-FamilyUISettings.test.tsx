@@ -154,20 +154,29 @@ describe('FamilyUISettings', () => {
     expect(useFamilySettingsSlice.getState().uiConfig.messageRetentionDays).toBe(90);
   });
 
-  it('数据管理：存储概览空态；持久化后总计增长但条目仍空', async () => {
+  it('数据管理：存储概览空态；持久化后解析 persist 信封展示 7 个数据域条目', async () => {
+    // resetSlices 的 setState 会经 persist 中间件立即落盘 → 再清一次键以获得空态
+    localStorage.clear();
     const view = renderWithRouter(<FamilyUISettings />);
     fireEvent.click(screen.getByText('数据管理'));
     expect(screen.getByText('存储概览')).toBeTruthy();
     expect(screen.getByText('暂无存储数据')).toBeTruthy();
-    expect(screen.getByText(/总计/).textContent).toMatch(/总计 \d+\.\dKB/);
+    expect(screen.getByText(/总计/).textContent).toMatch(/总计 0\.0KB/);
     view.unmount();
-    // 写入 persist 键（模拟一次 store set 后的落盘）→ 重挂载
+    // 写入 persist 键（模拟一次 store set 后的落盘，落盘格式为 {state:{...}} 信封）→ 重挂载
     useFamilySettingsSlice.getState().setUIConfig({ soundEnabled: false });
+    expect(localStorage.getItem('yyc3-family-settings')).toBeTruthy();
     const view2 = renderWithRouter(<FamilyUISettings />);
     fireEvent.click(screen.getByText('数据管理'));
-    // TODO(defect): getStorageStats 读取 persist 信封 {state:{...}} 却按顶层字段取值 →
-    // items 永远为空，条目区恒为「暂无存储数据」；totalSize（信封整体大小）正常。
-    expect(screen.getByText('暂无存储数据')).toBeTruthy();
+    // 修复后：getStorageStats 解析 persist 信封取 state 字段（兼容平铺格式）→
+    // 7 个数据域条目非空，空态消失，总计为信封整体大小
+    expect(screen.queryByText('暂无存储数据')).toBeNull();
+    for (const label of [
+      'ui-config', 'model-assignments', 'provider-keys', 'comm-messages',
+      'voice-profiles', 'voice-conversations', 'd-music-works',
+    ]) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
     expect(screen.getByText(/总计/).textContent).toMatch(/总计 \d+\.\dKB/);
     view2.unmount();
     void view;

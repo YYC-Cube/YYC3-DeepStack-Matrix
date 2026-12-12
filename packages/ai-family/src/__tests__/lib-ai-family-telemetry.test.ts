@@ -400,16 +400,17 @@ describe('AIFamilyTelemetryManager', () => {
     errSpy.mockRestore();
   });
 
-  it('destroy：结束全部会话并清空', async () => {
+  it('destroy：结束全部会话并清空，且先广播 destroyed 再清监听器', async () => {
     await mgr.createSession('voice-call', 'navigator', [participant('u1')]);
     const destroyed = vi.fn();
     mgr.on('destroyed', destroyed);
     mgr.destroy();
     expect(mgr.getAllActiveSessions()).toHaveLength(0);
-    // TODO(defect): destroy() 先 eventListeners.clear() 再 emit("destroyed")，
-    //   destroyed 事件永远无人可收（与 ai-family-sync 同型缺陷）。按真实行为断言。
-    expect(destroyed).not.toHaveBeenCalled();
+    // 修复回归断言：destroy() 先 emit("destroyed")（监听器仍在场）再清理，
+    // 监听器应收到 1 次；重复 destroy 幂等（监听器已清，不再重发）。
+    expect(destroyed).toHaveBeenCalledTimes(1);
     mgr.destroy(); // 幂等
+    expect(destroyed).toHaveBeenCalledTimes(1);
   });
 
   it('单例：getTelemetryInstance 复用，destroy 后重建', () => {

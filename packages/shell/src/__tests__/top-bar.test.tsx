@@ -194,13 +194,16 @@ describe('TopBar 桌面端', () => {
     });
   });
 
-  it('桌面 userRole 标签兜底：空角色显示「用户管理」标签', async () => {
+  it('桌面 userRole 标签兜底：空角色显示通用「用户」标签，不再与 admin 同标签', async () => {
     renderTopBar({ userRole: '' });
     fireEvent.click(screen.getByTestId('user-avatar-btn'));
     await waitFor(() => {
-      const labels = screen.getAllByText('用户管理');
-      expect(labels.length).toBeGreaterThanOrEqual(2); // 菜单项 + 角色标签
+      // 修复前：空角色兜底 t("nav.userMgmt") → 与 admin 同显「用户管理」；
+      // 修复后：通用兜底 t("userMgmt.colUser") → 角色标签为「用户」
+      expect(screen.getByText('用户')).toBeTruthy();
     });
+    // 「用户管理」仅剩菜单项 1 处（角色标签不再复用 admin 文案）
+    expect(screen.getAllByText('用户管理')).toHaveLength(1);
   });
 
   it('点击外部关闭用户菜单（document mousedown）', async () => {

@@ -165,7 +165,10 @@ class MultiTurnDialogManagerClass {
   }
 
   processInput(userInput: string): DialogTurn {
-    if (!this.isActive) {
+    // 修复（2026-12-12）：达 maxTurns 自动 end() 后不再静默重开新会话
+    // （currentTurn 已达上限，跳过自动 start），使"对话已达最大轮次"保护分支可达；
+    // 未达上限的用户主动结束（再见）仍保留自动重开语义。
+    if (!this.isActive && this.currentTurn < this.config.maxTurns) {
       this.start();
     }
 
@@ -190,18 +193,35 @@ class MultiTurnDialogManagerClass {
   }
 
   private parseIntent(userInput: string): DialogIntent {
+    // 修复（2026-12-12）：原按注册顺序先命中先判，"不好听"因含"好听"被 like_song
+    // 误判（dislike_song 排序在后永远抢不到否定句）；help/explain/change_mood 也需
+    // 精心措辞才能触达。改为按匹配度计分——统计每个意图命中的正则分支数
+    // （如"不好听，换一首"命中 dislike_song 的「不好听+换一首」2 个分支，
+    // 胜过 like_song 的「好听」1 个），得分相同按注册顺序兜底。
+    let bestIntent: DialogIntent = "unknown";
+    let bestScore = 0;
+
     for (const [intent, patterns] of Object.entries(INTENT_PATTERNS)) {
       if (intent === "unknown") {
         continue;
       }
 
+      let score = 0;
       for (const pattern of patterns) {
-        if (pattern.test(userInput)) {
-          return intent as DialogIntent;
+        for (const branch of pattern.source.split("|")) {
+          if (new RegExp(branch, pattern.flags).test(userInput)) {
+            score++;
+          }
         }
       }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestIntent = intent as DialogIntent;
+      }
     }
-    return "unknown";
+
+    return bestIntent;
   }
 
   private extractEntities(userInput: string): DialogEntities {

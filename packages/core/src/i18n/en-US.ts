@@ -1056,6 +1056,7 @@ const enUS: TranslationKeys = {
     eventsTab: "Events",
     filterAll: "All",
     severityCritical: "Critical",
+    severityError: "Error",
     severityWarning: "Warning",
     severityInfo: "Info",
     enable: "Enable",

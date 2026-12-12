@@ -60,16 +60,18 @@ export function useCopyFeedback<T>(): [T | null, (text: string, id: T) => void] 
 
 /** 降级复制方案 (兼容非 HTTPS / 旧浏览器) */
 function legacyCopy(text: string): void {
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
   try {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
     textarea.select();
     document.execCommand("copy");
-    document.body.removeChild(textarea);
   } catch {
     // 复制失败时静默忽略，仅保留 UI 反馈
+  } finally {
+    // execCommand 抛错也要移除临时 textarea, 不残留 body
+    document.body.removeChild(textarea);
   }
 }

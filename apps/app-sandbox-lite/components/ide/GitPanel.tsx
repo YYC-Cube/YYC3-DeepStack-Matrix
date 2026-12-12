@@ -100,9 +100,10 @@ export function GitPanel({
   useEffect(() => {
     initializeGit();
     detectPlatform();
-    setupNetworkListener();
+    const teardownNetworkListener = setupNetworkListener();
 
     return () => {
+      teardownNetworkListener();
       gitService.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,12 +136,21 @@ export function GitPanel({
   };
 
   const setupNetworkListener = () => {
-    if (typeof window !== 'undefined') {
-      setIsOnline(navigator.onLine);
+    if (typeof window === 'undefined') { return () => {}; }
 
-      window.addEventListener('online', () => setIsOnline(true));
-      window.addEventListener('offline', () => setIsOffline(false));
-    }
+    // 具名引用: 卸载时按同一引用移除, 避免匿名监听器泄漏
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOffline(true);
+
+    setIsOnline(navigator.onLine);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
   };
 
   const setIsOffline = (offline: boolean) => {
@@ -246,7 +256,7 @@ export function GitPanel({
     }
   }, [commitMsg, stagedChanges, gitService, showAIIntegration]);
 
-  const handleRefresh = useCallback(async () => {
+  const handleRefresh = useCallback(async (opts?: { silent?: boolean }) => {
     setIsLoading(true);
     try {
       await gitService.refreshStatus();
@@ -260,8 +270,11 @@ export function GitPanel({
       const branchList = await gitService.getBranches();
       setBranches(branchList);
 
-      setLastAction('🔄 Refreshed');
-      setTimeout(() => setLastAction(null), 3000);
+      // silent 模式 (pull/push 内部刷新): 不覆盖刚设置的操作结果消息
+      if (!opts?.silent) {
+        setLastAction('🔄 Refreshed');
+        setTimeout(() => setLastAction(null), 3000);
+      }
     } catch (error) {
       console.error('[GitPanel] Refresh failed:', error);
     } finally {
@@ -276,7 +289,7 @@ export function GitPanel({
       setLastAction(result.success ? `✅ ${result.message}` : `❌ ${result.message}`);
 
       if (result.success) {
-        await handleRefresh();
+        await handleRefresh({ silent: true });
       }
 
       setTimeout(() => setLastAction(null), 5000);
@@ -298,7 +311,7 @@ export function GitPanel({
       }
 
       if (result.success) {
-        await handleRefresh();
+        await handleRefresh({ silent: true });
       }
 
       setTimeout(() => setLastAction(null), 5000);
@@ -419,7 +432,7 @@ export function GitPanel({
           )}
 
           <button
-            onClick={handleRefresh}
+            onClick={() => handleRefresh()}
             disabled={isLoading}
             className="p-1 rounded text-[rgba(0,212,255,0.3)] hover:text-[#00d4ff] hover:bg-[rgba(0,212,255,0.08)] transition-all disabled:opacity-50"
             title="Refresh"

@@ -130,7 +130,9 @@ describe('useOperationCenter', () => {
     expect(h.current.allLogs).toHaveLength(12);
   });
 
-  it('runTemplate：lastUsed 更新 + 每步落一条 [模板名] 步骤日志', async () => {
+  it('runTemplate：lastUsed 更新 + 每步落一条 [模板名] 步骤日志（身份来自会话）', async () => {
+    // 修复后（治理覆盖率战役 #2）：模板步骤日志身份与 executeAction 一致，取自 getCurrentOperator
+    localStorage.setItem('yyc3_session', JSON.stringify({ user: { email: 'tpl-runner@yyc3.local' } }));
     const infoSpy = vi.spyOn(toast, 'info');
     const successSpy = vi.spyOn(toast, 'success');
     const h = probeHook(useOperationCenter);
@@ -152,10 +154,9 @@ describe('useOperationCenter', () => {
     expect(tplLogs[0].action).toBe('[模型部署标准流程] 切换流量'); // prepend → 最新步骤在最前
     expect(tplLogs[4].action).toBe('[模型部署标准流程] 选择目标节点');
     expect(tplLogs.every((l) => l.category === 'model' && l.status === 'success')).toBe(true);
-    // TODO(defect): useOperationCenter.ts:266 runTemplate 日志硬编码 user:"admin"，
-    //   与 executeAction 的 getCurrentOperator 修复（2026-10-16 #3）不一致，模板步骤日志无法追责。
-    //   按真实行为断言；建议改用 getCurrentOperator()。
-    expect(tplLogs.every((l) => l.user === 'admin')).toBe(true);
+    // 回归：不再硬编码 admin，每条步骤日志身份均来自会话邮箱
+    expect(tplLogs.every((l) => l.user === 'tpl-runner@yyc3.local')).toBe(true);
+    expect(tplLogs.some((l) => l.user === 'admin')).toBe(false);
   });
 
   it('runTemplate 未知模板 no-op', async () => {

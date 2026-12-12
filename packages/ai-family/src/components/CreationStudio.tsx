@@ -272,15 +272,18 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
 
       setQuickComposing('done');
       onHaptic?.('success');
-      
+
+      // 完成「创作完成!」阶段展示 2s 后再回退；期间保持 quickGenerating=true，
+      // 使按钮继续渲染 getProgressLabel('done')（若立即置 false 会与 done 同批回退，
+      // 完成态在 UI 上不可达）
       setTimeout(() => {
         setQuickComposing('idle');
+        setQuickGenerating(false);
         setActiveMode(null);
       }, 2000);
     } catch (err) {
       console.error('Quick create failed:', err);
       setQuickComposing('idle');
-    } finally {
       setQuickGenerating(false);
     }
   }, [quickTheme, quickPrompt, generateDemoLyrics, onHaptic, saveWork]);
@@ -310,15 +313,16 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
 
       setMasterComposing('done');
       onHaptic?.('success');
-      
+
+      // 同 quick：完成态保持 generating 直至 2s 后回退，保证「创作完成!」可达
       setTimeout(() => {
         setMasterComposing('idle');
+        setMasterGenerating(false);
         setActiveMode(null);
       }, 2000);
     } catch (err) {
       console.error('Master create failed:', err);
       setMasterComposing('idle');
-    } finally {
       setMasterGenerating(false);
     }
   }, [masterTheme, masterKeywords, masterLineCount, generateDemoLyrics, onHaptic, saveWork]);
@@ -350,15 +354,16 @@ export const CreationStudio: React.FC<CreationStudioProps> = ({
 
       setRemixComposing('done');
       onHaptic?.('success');
-      
+
+      // 同 quick：完成态保持 generating 直至 2s 后回退，保证「创作完成!」可达
       setTimeout(() => {
         setRemixComposing('idle');
+        setRemixGenerating(false);
         setActiveMode(null);
       }, 2000);
     } catch (err) {
       console.error('Remix failed:', err);
       setRemixComposing('idle');
-    } finally {
       setRemixGenerating(false);
     }
   }, [remixSourceTrack, remixTargetTheme, playlist, generateDemoLyrics, onHaptic, saveWork]);

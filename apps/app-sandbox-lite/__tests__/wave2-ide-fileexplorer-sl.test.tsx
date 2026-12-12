@@ -271,11 +271,16 @@ describe("FileExplorer — 头部工具按钮", () => {
     expect(screen.getByText("FromHeader.ts")).toBeInTheDocument();
   });
 
-  // TODO(defect): FileExplorer.tsx:432-437 — 头部 FolderPlus(新建文件夹) 按钮没有绑定 onClick,
-  // 点击无任何效果。此处按真实行为断言 (不出现创建输入框)。
-  it("New Folder 头部按钮无 onClick (defect): 点击无效果", () => {
+  // 回归 (原 defect): FileExplorer.tsx 头部 FolderPlus(新建文件夹) 按钮曾未绑定 onClick,
+  // 点击无任何效果。修复后与 New File 按钮一致, 触发 newFolder 创建流程。
+  it("New Folder 头部按钮 → 创建输入框出现在 src-app 下, Enter 后文件夹创建", () => {
     renderExplorer();
     fireEvent.click(screen.getByTitle("ide.newFolder"));
+    const input = screen.getByDisplayValue("new-folder") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "HeaderDir" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    // src / src-app 被自动展开, 新文件夹可见
+    expect(screen.getByText("HeaderDir")).toBeInTheDocument();
     expect(screen.queryByDisplayValue("new-folder")).toBeNull();
   });
 

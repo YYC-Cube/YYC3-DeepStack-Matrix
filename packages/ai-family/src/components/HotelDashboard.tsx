@@ -41,6 +41,9 @@ interface DashboardState {
 interface StaffCardData {
   id: string;
   name: string;
+  /** 原始 role id（如 front-desk）— STAFF_FAMILY_MAP / getFamilyForMember 以此为键 */
+  roleId: string;
+  /** 显示名（如「前台接待」） */
   role: string;
   emoji: string;
   status: string;
@@ -113,6 +116,7 @@ export const HotelDashboard: React.FC = () => {
       return {
         id: staff.id,
         name: staff.name,
+        roleId: staff.role,
         role: roleInfo.label,
         emoji: roleInfo.emoji,
         status: staff.status,
@@ -415,7 +419,8 @@ export const HotelDashboard: React.FC = () => {
       <div className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {staffList.map(staff => {
-            const family = getFamilyForMember(staffList.find(s => s.id === staff.id)?.role || "");
+            // 以原始 role id 查家族映射（此前误传显示名 → 映射恒 miss，家族徽标永不渲染）
+            const family = getFamilyForMember(staff.roleId);
             const FamilyIcon = family?.icon;
             return (
               <GlassCard

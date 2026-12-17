@@ -1197,7 +1197,7 @@ function EnvironmentDetectionPanel() {
             </span>
           </div>
           <p className="text-[rgba(224,240,255,0.5)] mb-2" style={{ fontSize: "0.65rem" }}>
-            Figma Make 沙箱的 localhost 指向云端服务器, 不是你的 Mac。因此无法直接连��你本机的 Ollama / PostgreSQL / Redis。
+            Figma Make 沙箱的 localhost 指向云端服务器, 不是你的 Mac。因此无法直接连接你本机的 Ollama / PostgreSQL / Redis。
           </p>
           <p className="text-[rgba(224,240,255,0.5)] mb-2" style={{ fontSize: "0.65rem" }}>
             将项目部署到本地 (192.168.3.x:3118) 后, 所有本地服务连接将可用。

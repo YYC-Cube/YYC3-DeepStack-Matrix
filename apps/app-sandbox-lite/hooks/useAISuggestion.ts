@@ -251,7 +251,7 @@ export function useAISuggestion() {
   const dismissPattern = useCallback((patternId: string) => {
     setPatterns((prev) => prev.filter((p) => p.id !== patternId));
     setRecommendations((prev) => prev.filter((r) => r.patternId !== patternId));
-    toast.info("异常模式��忽略");
+    toast.info("异常模式已忽略");
   }, []);
 
   return {

@@ -133,7 +133,7 @@ pnpm run build:electron
 ```
 1. Electron 加载 file:///path/to/dist/index.html
 2. HTML 包含 <script src="/assets/index.js">
-3. �览器解析为 file:///assets/index.js
+3. 浏览器解析为 file:///assets/index.js
 4. 文件不存在，加载失败 ❌
 ```
 

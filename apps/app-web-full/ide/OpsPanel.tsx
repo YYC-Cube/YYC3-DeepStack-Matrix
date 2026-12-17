@@ -2065,7 +2065,7 @@ function ErrorsTab() {
             <div className="text-center">
               <CheckCircle2 className="w-5 h-5 text-emerald-500/40 mx-auto mb-1" />
               <p className="text-[0.62rem] text-slate-600">
-                {events.length > 0 ? "当前筛选条件无匹���" : "暂无错误记录"}
+                {events.length > 0 ? "当前筛选条件无匹配项" : "暂无错误记录"}
               </p>
               <p className="text-[0.5rem] text-slate-700 mt-0.5">
                 {events.length > 0 ? "尝试调整筛选条件" : "系统运行正常"}

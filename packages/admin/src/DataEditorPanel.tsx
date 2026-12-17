@@ -1140,7 +1140,7 @@ function ModelDistTab({ isMobile, searchQuery, editingId, editDraft, showAddForm
         <div className="p-3 mb-3 rounded-xl bg-[rgba(204,102,255,0.04)] border border-[rgba(204,102,255,0.15)]">
           <div className={`grid gap-2 ${isMobile ? "grid-cols-1" : "grid-cols-2"}`}>
             <CellInput value={addDraft.name || ""} onChange={(v) => setAddDraft((p) => ({ ...p, name: v }))} placeholder="模型名称 *" />
-            <CellInput value={addDraft.value || ""} onChange={(v) => setAddDraft((p) => ({ ...p, value: v }))} type="number" placeholder="占���值" />
+            <CellInput value={addDraft.value || ""} onChange={(v) => setAddDraft((p) => ({ ...p, value: v }))} type="number" placeholder="占位值" />
           </div>
           <div className="flex gap-2 mt-2">
             <button onClick={add} disabled={!addDraft.name?.trim()} className="px-3 py-1.5 rounded-lg bg-[rgba(204,102,255,0.3)] text-white disabled:opacity-30" style={{ fontSize: "0.72rem" }}><Check className="w-3.5 h-3.5 inline mr-1" />添加</button>

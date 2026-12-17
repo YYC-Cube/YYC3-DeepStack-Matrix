@@ -1225,7 +1225,7 @@ const sidebarSections: SidebarSection[] = [
 
 ---
 
-## � AI浮窗插件模式设计
+## 🪟 AI浮窗插件模式设计
 
 ### 浮窗架构
 

@@ -88,7 +88,7 @@ describe("error-handler", () => {
       expect(appError.userAction).toBe("请重试");
     });
 
-    it("���覆盖自动分类", () => {
+    it("应覆盖自动分类", () => {
       const appError = captureError(new Error("test"), {
         category: "AUTH",
         severity: "critical",

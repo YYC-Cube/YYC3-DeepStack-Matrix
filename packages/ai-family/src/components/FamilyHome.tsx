@@ -200,7 +200,7 @@ export function FamilyHome() {
 
         {/* ═══ 家庭动态 & 今日概览 ═══ */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* ��庭动态 */}
+          {/* 家庭动态 */}
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2 mb-4">
               <Heart className="w-4 h-4 text-[#FF69B4]" />

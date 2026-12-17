@@ -196,7 +196,7 @@ export function deleteDbNode(id: string): boolean {
 }
 
 // ============================================================
-// ��置 — 恢复默认 Mock 数据
+// 重置 — 恢复默认 Mock 数据
 // ============================================================
 
 export function resetDbModels(): Model[] {

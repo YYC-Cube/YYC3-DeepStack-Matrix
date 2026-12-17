@@ -37,7 +37,7 @@ interface ShortcutConfig {
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform ?? "");
 const modLabel = isMac ? "⌘" : "Ctrl";
 
-/** ��整快捷键列表（用于帮助面板展示） */
+/** 调整快捷键列表（用于帮助面板展示） */
 export const SHORTCUT_LIST: RegisteredShortcut[] = [
   { id: "search",     keys: `${modLabel}+K`,           description: "快速搜索",     category: "全局" },
   { id: "alerts",     keys: `${modLabel}+Shift+A`,     description: "告警 / 一键跟进", category: "全局" },

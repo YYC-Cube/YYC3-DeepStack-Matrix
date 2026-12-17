@@ -261,7 +261,7 @@ export const EXTENSION_AUDITS: ExtensionAudit[] = [
     items: [
       { feature: "资源加载分析",       status: "DONE", component: "SecurityMonitor (性能监控 Tab)" },
       { feature: "内存泄漏检测",       status: "DONE", component: "SecurityMonitor (性能监控 Tab)" },
-      { feature: "用户���验指标 (FID/INP/CLS/TTFB/LCP)", status: "DONE", component: "SecurityMonitor (性能监控 Tab)" },
+      { feature: "用户体验指标 (FID/INP/CLS/TTFB/LCP)", status: "DONE", component: "SecurityMonitor (性能监控 Tab)" },
     ],
   },
   {
@@ -364,7 +364,7 @@ export const FIXES_APPLIED = [
   },
 ];
 
-// ──────────���──────────────────────────────────────────
+// ────────────────────────────────────────────────────────
 //  5. 架构完整性检查
 // ─────────────────────────────────────────────────────
 

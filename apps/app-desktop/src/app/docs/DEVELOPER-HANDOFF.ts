@@ -238,7 +238,7 @@ export const DIRECTORY_STRUCTURE = `
 │   │   │   ├── Sidebar.tsx         # 侧边栏 (桌面端, 5 类导航)
 │   │   │   ├── BottomNav.tsx       # 底部导航 (移动端 4+1)
 │   │   │   │
-│   │   │   ├── Login.tsx           # ��录页 (含 Ghost Mode)
+│   │   │   ├── Login.tsx           # 登录页 (含 Ghost Mode)
 │   │   │   ├── GlassCard.tsx       # 通用玻璃卡片
 │   │   │   ├── Dashboard.tsx       # 仪表盘卡片
 │   │   │   ├── DataMonitoring.tsx   # 数据监控主页
@@ -261,7 +261,7 @@ export const DIRECTORY_STRUCTURE = `
 │   │   │   ├── OperationLogStream.tsx # 实时操作日志
 │   │   │   │
 │   │   │   ├── LocalFileManager.tsx  # 本地文件管理器
-│   │   │   ├── FileBrowser.tsx       # 文件浏览���
+│   │   │   ├── FileBrowser.tsx       # 文件浏览器
 │   │   │   ├── LogViewer.tsx         # 日志查看器
 │   │   │   ├── ReportGenerator.tsx   # 报告生成器
 │   │   │   │
@@ -339,7 +339,7 @@ export const DIRECTORY_STRUCTURE = `
 `;
 
 
-// ━━━��━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 //  3. 路由与导航架构
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -382,7 +382,7 @@ React Router 7 Data Mode (createBrowserRouter)
 
 移动端/平板:
   • BottomNav.tsx: 4+1 "更多" 模式
-    - 固��� 4 个: 监控 / 跟进 / 巡查 / AI
+    - 固定 4 个: 监控 / 跟进 / 巡查 / AI
     - "更多" 弹出 Drawer (Motion 弹簧动画)
   • TopBar.tsx 移动端: hamburger → 全屏左侧滑入抽屉
     - 分类手风琴折叠
@@ -472,7 +472,7 @@ UI 与交互:
 
 业务逻辑:
   useFollowUp.ts          跟进系统状态管理
-  usePatrol.ts            ��查模式 (自动/手动巡检, 历史, 配置)
+  usePatrol.ts            巡查模式 (自动/手动巡检, 历史, 配置)
   useOperationCenter.ts   操作中心 (分类/模板/日志流)
   useAISuggestion.ts      AI 辅助决策 (模式分析/推荐/健康度)
   useModelProvider.ts     模型供应商 CRUD + Ollama 自动发现
@@ -569,7 +569,7 @@ export const TODO_LIST = `
 🟢 终端 ANSI 颜色 / 告警声音 / 高对比度模式
 `;
 
-// ━━━━━━━━━━━��━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // 12~15. 环境 / CI / 规范 / FAQ
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

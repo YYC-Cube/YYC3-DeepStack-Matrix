@@ -92,7 +92,7 @@ export default function ConnectivityIndicator({
       const result: ConnectivityResult = {
         status: "fail",
         latencyMs: null,
-        error: "找不��提供商配置",
+        error: "找不到提供商配置",
         timestamp: Date.now(),
       };
       setConnStatus("fail");

@@ -165,7 +165,7 @@ export default function App() {
     setAuthenticated(true);
   }, []);
 
-  /** ��灵登录 · 跳过认证直接进入 */
+  /** 幽灵登录 · 跳过认证直接进入 */
   const handleGhostLogin = useCallback(() => {
     const session = ghostSignIn();
     if (!session) { return; }

@@ -701,7 +701,7 @@ export function FamilyModelSettings() {
               {/* Stats grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                  { label: "AI 提��商", value: PROVIDERS.length, color: "#00d4ff" },
+                  { label: "AI 提供商", value: PROVIDERS.length, color: "#00d4ff" },
                   { label: "可用模型", value: PROVIDERS.reduce((s, p) => s + p.models.length, 0), color: "#a855f7" },
                   { label: "密钥配置", value: Object.values(apiKeys).filter(Boolean).length, color: "#10b981" },
                   { label: "测试通过", value: testedCount, color: "#f59e0b" },

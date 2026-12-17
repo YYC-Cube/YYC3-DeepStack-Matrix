@@ -494,7 +494,7 @@ export function useLocalDatabase() {
     return success;
   }, [connections]);
 
-  // ── ��加连接 ──
+  // ── 添加连接 ──
   const addConnection = useCallback((conn: Omit<DBConnection, "id" | "status" | "lastConnected" | "createdAt" | "color">) => {
     const newConn: DBConnection = {
       ...conn,

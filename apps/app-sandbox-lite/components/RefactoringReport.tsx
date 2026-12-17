@@ -291,7 +291,7 @@ const ISSUES: Issue[] = [
     description:
       "openDB() 缓存了 dbPromise 但未监听 IDBDatabase 的 onversionchange 事件。当另一个标签页升级了 DB_VERSION（如热更新部署新版本），旧标签页的缓存连接会变为 stale，后续操作可能抛出 InvalidStateError。",
     impact:
-      "多标签页场景下，应用热更新后旧标签页的 IndexedDB 操作静默失败（��� try-catch 吞掉），数据丢失不可追溯。",
+      "多标签页场景下，应用热更新后旧标签页的 IndexedDB 操作静默失败（全靠 try-catch 吞掉），数据丢失不可追溯。",
     rootCause: "openDB 实现较早，未考虑多标签页版本升级场景。",
     refactorPlan: [
       "在 openDB() 的 onsuccess 回调中添加 db.onversionchange = () => { db.close(); dbPromise = null; }",

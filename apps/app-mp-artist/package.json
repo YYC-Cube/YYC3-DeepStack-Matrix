@@ -35,7 +35,7 @@
     "@tarojs/runtime": "4.1.7",
     "@tarojs/shared": "4.1.7",
     "@tarojs/taro": "4.1.7",
-    "@yyc3/leisure-core": "file:../../packages/leisure-core",
+    "@yyc3/leisure-core": "workspace:*",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },

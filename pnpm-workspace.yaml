@@ -112,6 +112,15 @@ overrides:
   #    svgo，dev-only 不触达运行时），补丁线 8.1.0（8.x 为 ESM-only；Node≥20.19 的
   #    require(ESM) 与 webpack5 均可消费，以七端 build（含 Taro weapp）实证）
   css-what: ^8.1.0
+  # ── 2026-12-17 独立运行验证批次：fresh install（无 lockfile）漂移治理 ──
+  #    七端仓外闭环验证（/Volumes/Max/dsm-indie/）发现：recharts 3.11.x 声明 react-is
+  #    为非可选 peer；subset 树内 monitor 子树经 prop-types@15.8.1 解析到 react-is@16.13.1、
+  #    app 子树解析到 17.0.2，recharts 据此分裂为两个 .pnpm 实例 → NodeDetailModal 测试
+  #    vi.mock("recharts") 与组件导入落在不同物理副本，mock 失效。统一 react-is 到 18.3.1
+  #    （仓内 lock 实际生效版本）消除实例分裂；recharts 钉回仓内 lock 验证版本 3.10.1，
+  #    防 minor 行为漂移
+  recharts: 3.10.1
+  react-is: ^18.3.1
   # ── 2026-12-04 第二轮：无补丁链物理移除（Dependabot open 告警根治）──
   # download-git-repo（taro init 模板下载，上游 2021 停维护）→ decompress@4(2 crit+2 mod)
   # / git-clone@0.1(high) / got@8 / file-type@4 全部无补丁。taro init 已禁用（模板本地化），

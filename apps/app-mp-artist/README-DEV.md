@@ -49,3 +49,20 @@ pnpm test:coverage   # coverage provider @vitest/coverage-v8@5.0.4
 - 离线排队重传(B-08)未入本期(05 文档 B2 描述项,列 II 期 P0 离线兜底);当前失败 toast+手动重试。
 - 定位:Taro.getLocation(H5 环境失败即跳过,checkinGeoOk 由后端标记)。
 - scene 签名密钥 SCENE_HMAC_KEY 走后端 env(默认 dev 值,生产必须替换)。
+
+## 独立运行（仓外闭环）
+
+2026-12-17 七端仓外独立运行验证实测（独立区 `/Volumes/Max/dsm-indie/mp-artist/`，全新解析 lockfile）：
+
+| install | 包构建 | build | tsc | test |
+|---|---|---|---|---|
+| 0 错误 | 0 错误 | 0 错误（`build:h5`；`build:weapp` 需小程序工具链未跑） | 0 错误 | 1 文件/19 用例全绿 |
+
+- **依赖闭包（1 包）**：`@yyc3/leisure-core`（唯一内部依赖）。
+- **依赖形态变更（2026-12-17）**：`@yyc3/leisure-core` 已由 `file:` 链接改为 **`workspace:*`**（仓内 package.json 同步改 + 根 pnpm-lock.yaml 刷新）——上方快速启动的「npm 独立安装 + file: 链接」口径随之作废，仓内/独立区统一走 pnpm workspace（`apps/ + packages/` 同构布局）；本节为最新口径，与前文冲突处以本节为准。
+- **独立区最小搭建四要点**：
+  1. 布局：根 package.json（`packageManager: pnpm@12.11.2`,`engines.node>=22`）+ pnpm-workspace.yaml（`packages: apps/*+packages/*`）+ `apps/<端>/` + `packages/<闭包>/` + `tools/stubs/{download-git-repo,extract-zip}`（overrides 的 file: 引用必须实体存在）。
+  2. 仓根 pnpm-workspace.yaml 的 pnpm 策略段必须随迁（pnpm 12 不读 package.json 的 pnpm 字段）：allowBuilds（缺=ERR_PNPM_IGNORED_BUILDS/Taro postinstall 静默跳过——`@tarojs/binding`/`@tarojs/cli` 安装脚本不执行则编译器初始化失败）、overrides 50+ 条安全钉版、packageExtensions ~30 条 peer 补丁、blockExoticSubdeps、auditConfig。
+  3. G0 顺序：先 `pnpm -r --filter './packages/*' build`（exports 指向 dist 的包，本端闭包含 leisure-core）再端 build/test（theme/src 形制包除外）。
+  4. 独立区 lockfile 全新解析生成（不拷仓根 lockfile）。
+- **端特有说明**：`build:h5` 产物可静态托管，闭环口径已实测全绿；`build:weapp` 需微信小程序工具链（开发者工具），**不在仓外闭环口径**，仍在仓内/本机工具链环境执行。

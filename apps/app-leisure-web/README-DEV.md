@@ -56,3 +56,19 @@ cd apps/app-leisure-web
 - 后端 Decimal 过 API 为字符串:前端统一 `num()/fmtMoney()` 收敛,负余额红色
 - 金额写操作均带 Idempotency-Key(leisure-core `newIdempotencyKey` 单源)
 - UI 自动化:本机 IAB(webview)存在**输入事件分发失效**的环境限制(新标签复现;渲染/JS/网络全通)——交互层验证用真实浏览器人工核验或独立 Playwright;渲染层已截图验收(登录页/A1 桌面+移动/A15 现场屏)
+
+## 独立运行（仓外闭环）
+
+2026-12-17 七端仓外独立运行验证实测（独立区 `/Volumes/Max/dsm-indie/leisure-web/`，全新解析 lockfile）：
+
+| install | 包构建 | build | tsc | test |
+|---|---|---|---|---|
+| 0 错误 | 0 错误 | 0 错误（2.17s） | 0 错误 | 4 文件/40 用例全绿 |
+
+- **依赖闭包（3 包）**：`@yyc3-deepstack/ui` + `@yyc3/leisure-core` + `@yyc3/theme`（dependencies 全 `workspace:*`）——独立区须按 `apps/<端>/ + packages/<闭包>/` 同构布局全量拷入。
+- **独立区最小搭建四要点**：
+  1. 布局：根 package.json（`packageManager: pnpm@12.11.2`,`engines.node>=22`）+ pnpm-workspace.yaml（`packages: apps/*+packages/*`）+ `apps/<端>/` + `packages/<闭包>/` + `tools/stubs/{download-git-repo,extract-zip}`（overrides 的 file: 引用必须实体存在）。
+  2. 仓根 pnpm-workspace.yaml 的 pnpm 策略段必须随迁（pnpm 12 不读 package.json 的 pnpm 字段）：allowBuilds（缺=ERR_PNPM_IGNORED_BUILDS/esbuild postinstall 静默跳过）、overrides 50+ 条安全钉版、packageExtensions ~30 条 peer 补丁、blockExoticSubdeps、auditConfig。
+  3. G0 顺序：先 `pnpm -r --filter './packages/*' build`（exports 指向 dist 的包）再端 build/test（theme/src 形制包除外）。
+  4. 独立区 lockfile 全新解析生成（不拷仓根 lockfile）。
+- **端特有说明（软阻塞登记）**：`src/styles/tailwind.css` 含 `@source '../../../../packages/ui/src/**'`——Tailwind 内容扫描依赖 `apps/ + packages/` 同构布局；单端不带 packages 拷出时该相对路径落空、构建不报错但**静默丢 Tailwind 扫描**（组件类名样式缺失）。仓外拷贝须连同闭包目录同构摆放。

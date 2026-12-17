@@ -17,6 +17,9 @@ cd apps/app-leisure-web
 |---|---|
 | 类型检查 | `./node_modules/.bin/tsc --noEmit` |
 | 生产构建 | `./node_modules/.bin/vite build`(产物 dist/) |
+| 单元冒烟(P5) | `pnpm test`(vitest run;测试目录 `src/__tests__`) |
+
+> ⚠️ 覆盖率说明(P5 接入,2026-12-17):`test:coverage` 已接 `@vitest/coverage-v8@5.0.4`,但冒烟期**刻意未设 thresholds**——app-desktop 教训:「无 thresholds 的 exit=0 不代表达标」;排期覆盖率战役时先测实况再注入 thresholds 棘轮(参照 P2-P4 各端口径)。
 
 ## 默认账号(开发)
 

@@ -17,6 +17,15 @@ cd dist && python3 -m http.server 10087   # http://127.0.0.1:10087/
 npm run build:weapp
 ```
 
+## 单元冒烟测试(P5 接入,2026-12-17)
+
+```bash
+pnpm test            # vitest run(node 环境;Taro API 以 src/__tests__/setup.ts 桩替身)
+pnpm test:coverage   # coverage provider @vitest/coverage-v8@5.0.4
+```
+
+> ⚠️ 冒烟期**刻意未设 thresholds**——app-desktop 教训:「无 thresholds 的 exit=0 不代表达标」;排期覆盖率战役时先测实况再注入 thresholds 棘轮(参照 P2-P4 各端口径)。
+
 ## 默认演示路径(dev 骨架)
 
 后端未配 WX_APPID 时,`code 即 openid`(dev 专用):首次进入自动以稳定伪 code 登录 → NEED_BIND → 输入腰牌号(如 A1001/雨露 A1002)完成绑定 → 后续进入即为已绑定态。

@@ -10,12 +10,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@yyc3-deepstack/ui": "workspace:*",
     "@yyc3/leisure-core": "workspace:*",
     "@yyc3/theme": "workspace:*",
-    "@yyc3-deepstack/ui": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": ">=1.54.0",
@@ -34,9 +36,12 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "@vitest/coverage-v8": "5.0.4",
+    "jsdom": "^25.0.1",
     "tailwindcss": "^4.3.3",
     "tw-animate-css": "^1.4.0",
     "typescript": "^5.9.3",
-    "vite": "^6.4.5"
+    "vite": "^6.4.5",
+    "vitest": "^5.0.4"
   }
 }

@@ -325,9 +325,14 @@ describe("NetworkConfig — 组件", () => {
     await waitFor(() => {
       expect(screen.getAllByText("127.0.0.1").length).toBeGreaterThan(0);
     });
-    expect(screen.getByText(/wlan0 \(WiFi\)/)).toBeInTheDocument();
-    expect(screen.getByText("网络已连接")).toBeInTheDocument();
-    expect(screen.getByText(/检测到的网络类型：4g/)).toBeInTheDocument();
+    // CI 慢机上接口列表/在线状态/网络类型晚于本机 IP 一拍到达（独立异步流）——
+    // 同步 getByText 在 CI 两次同点位失败根因（run 49941434717/49948231078），
+    // 统一 waitFor 等待完整渲染批次
+    await waitFor(() => {
+      expect(screen.getByText(/wlan0 \(WiFi\)/)).toBeInTheDocument();
+      expect(screen.getByText("网络已连接")).toBeInTheDocument();
+      expect(screen.getByText(/检测到的网络类型：4g/)).toBeInTheDocument();
+    });
     fireEvent.click(screen.getByText("刷新检测"));
     await waitFor(() => {
       expect(screen.getAllByText("127.0.0.1").length).toBeGreaterThan(0);

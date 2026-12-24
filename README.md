@@ -3,6 +3,16 @@
 <img src="public/yyc3-family.png" width="1800" alt="YYC³ AI Family 家族顶图" title="YYC³ AI Family（原图 1800×450）" />
 
 # YYC³ CloudPivot Intelli-Matrix
+<!-- yyc3:standard-badges -->
+<p align="center">
+  <a href="https://github.com/YYC-Cube/YYC3-DeepStack-Matrix/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/YYC-Cube/YYC3-DeepStack-Matrix/deploy-pages.yml?branch=main&style=flat-square&label=Pages" alt="Pages"></a>
+  <a href="https://deepstack-matrix.yyc3.top"><img src="https://img.shields.io/badge/site-deepstack-matrix.yyc3.top-00d4ff?style=flat-square&logo=githubpages&logoColor=white" alt="Live Site"></a>
+  <a href="https://github.com/YYC-Cube/YYC3-DeepStack-Matrix"><img src="https://img.shields.io/github/last-commit/YYC-Cube/YYC3-DeepStack-Matrix?style=flat-square" alt="Last Commit"></a>
+  <a href="https://github.com/YYC-Cube/YYC3-DeepStack-Matrix"><img src="https://img.shields.io/github/languages/top/YYC-Cube/YYC3-DeepStack-Matrix?style=flat-square" alt="Top Language"></a>
+  <a href="https://github.com/YYC-Cube/YYC3-DeepStack-Matrix"><img src="https://img.shields.io/github/repo-size/YYC-Cube/YYC3-DeepStack-Matrix?style=flat-square" alt="Repo Size"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/version-v1.0.0-blue?style=flat-square" alt="Version"></a>
+</p>
+
 
 > **命名说明**(移交清单 #7 处置,2026-11-07):本仓 slug 为 **DeepStack-Matrix**——即 CloudPivot Matrix 家族的 monorepo 底座实现(后端服务/领域单源包/共享组件库);品牌叙事沿用家族名 CloudPivot Intelli-Matrix,两者并存不冲突。
 
@@ -498,3 +508,43 @@ YYC³ 遵循开源社区标准治理三件套，欢迎任何形式的贡献：
 **Copyright © 2025-2026 YanYuCloudCube™ Team** · <admin@0379.email>
 
 </div>
+
+<!-- yyc3:architecture -->
+## 🧭 图标可视化架构
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│  🖥️ 端层           web-full · sandbox · desktop(Electron)      │
+│                    web-classic · leisure-web · ai-assistant    │
+├──────────────────────────────────────────────────────────────┤
+│  🧩 共享包层       core · store · ui · ide · leisure-core      │
+│                    theme · business + 其他域包（13 包）          │
+├──────────────────────────────────────────────────────────────┤
+│  🛰️ 服务层         services/* · API / 后台能力                  │
+├──────────────────────────────────────────────────────────────┤
+│  ✅ 门禁与交付     gates · coverage · SAST · Lighthouse · CI     │
+└──────────────────────────────────────────────────────────────┘
+```
+
+- **应用端**：`apps/*` 承载多端形态（Web / 桌面 / 小程序）。
+- **共享包**：`packages/*` 提供领域与基础能力，工作区强制 `workspace:*`。
+- **服务**：`services/*`；`scripts/verify-gates.sh` 与 CI 四作业保证质量门禁。
+
+<!-- yyc3:dev-docs -->
+## 📚 开发文档
+
+| 文档 | 说明 |
+| --- | --- |
+| [00-项目现状审核报告](docs/yyc3-top-20261224/00-项目现状审核报告.md) | 基线、文档/CI/安全现状审核 |
+| [01-任务规划与节点目标](docs/yyc3-top-20261224/01-任务规划与节点目标.md) | 目标、节点与验收标准 |
+| [02-执行日志与进度跟踪](docs/yyc3-top-20261224/02-执行日志与进度跟踪.md) | 实施记录与验证证据 |
+| [03-总结文档与状态同步](docs/yyc3-top-20261224/03-总结文档与状态同步.md) | 交付总结、残留与交接 |
+
+社区规范：[贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [安全政策](SECURITY.md) · [许可证](LICENSE)
+
+---
+
+> ***YanYuCloudCube***
+> *言启象限 | 语枢未来*
+> *Words Initiate Quadrants, Language Serves as Core for Future*
+> *万象归元于云枢 | 深栈智启新纪元*
